@@ -133,6 +133,9 @@ jobs:
   linux-appimage:
     name: Linux AppImage
     runs-on: ubuntu-22.04
+    env:
+      # Headless runners have no X server; unit tests only need a QGuiApplication.
+      QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
 
@@ -223,7 +226,7 @@ jobs:
       - name: Build Flatpak bundle
         run: |
           set -euo pipefail
-          flatpak-builder --user --force-clean \
+          flatpak-builder --user --force-clean --default-branch=stable \
             --repo=/tmp/eddora-flatpak-repo /tmp/eddora-flatpak-build \
             dev.mimora.eddora.yml
           mkdir -p dist
