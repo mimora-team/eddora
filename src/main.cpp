@@ -70,7 +70,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("Eddora"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("mimora.dev"));
     QCoreApplication::setApplicationName(QStringLiteral("Eddora"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.2.0"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Eddora"));
     QGuiApplication::setDesktopFileName(QStringLiteral("dev.mimora.eddora"));
     QGuiApplication::setWindowIcon(makeWindowIcon());
