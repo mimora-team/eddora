@@ -219,6 +219,40 @@ private slots:
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), expected);
     }
 
+    void paragraphDirectionDetection()
+    {
+        MarkdownParser parser;
+        const QVariantList blocks = parser.parse(
+            QStringLiteral("# عنوان\n\nHello world.\n\n## سلام\n\nEnglish paragraph.\n\n"
+                           "- مرحبا\n- hello\n\n"
+                           "> سلام\n>\n> English quote\n\n"
+                           "```cpp\nint main() {}\n```"),
+            darkPalette());
+        QCOMPARE(blocks.size(), 7);
+
+        QCOMPARE(blocks.at(0).toMap().value("rtl").toBool(), true);
+        QCOMPARE(blocks.at(1).toMap().value("rtl").toBool(), false);
+        QCOMPARE(blocks.at(2).toMap().value("rtl").toBool(), true);
+        QCOMPARE(blocks.at(3).toMap().value("rtl").toBool(), false);
+
+        const QVariantList items = blocks.at(4).toMap().value("items").toList();
+        QCOMPARE(items.size(), 2);
+        QCOMPARE(items.at(0).toMap().value("rtl").toBool(), true);
+        QCOMPARE(items.at(1).toMap().value("rtl").toBool(), false);
+
+        const QVariantList quoteBlocks = blocks.at(5).toMap().value("blocks").toList();
+        QCOMPARE(quoteBlocks.size(), 2);
+        QCOMPARE(quoteBlocks.at(0).toMap().value("rtl").toBool(), true);
+        QCOMPARE(quoteBlocks.at(1).toMap().value("rtl").toBool(), false);
+
+        QCOMPARE(blocks.at(6).toMap().value("rtl").toBool(), false);
+
+        const QVariantList tableBlocks = parser.parse(
+            QStringLiteral("| الاسم | القيمة |\n| --- | --- |\n| a | 1 |"), darkPalette());
+        QCOMPARE(tableBlocks.size(), 1);
+        QCOMPARE(tableBlocks.at(0).toMap().value("rtl").toBool(), true);
+    }
+
     void editorDirectionPersists()
     {
         QTemporaryDir dir;
