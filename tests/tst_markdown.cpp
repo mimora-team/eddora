@@ -247,6 +247,39 @@ private slots:
             qputenv("EDDORA_TEST_SETTINGS", previous);
     }
 
+    void windowStatePersists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("window-state.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        {
+            AppController app;
+            const QVariantMap initial = app.windowState();
+            QCOMPARE(initial.value("width").toInt(), 0);
+            QCOMPARE(initial.value("height").toInt(), 0);
+            QCOMPARE(initial.value("maximized").toBool(), false);
+
+            app.saveWindowState(1280, 720, true);
+            app.saveWindowState(0, -10, false);
+        }
+
+        {
+            AppController restored;
+            const QVariantMap state = restored.windowState();
+            QCOMPARE(state.value("width").toInt(), 1280);
+            QCOMPARE(state.value("height").toInt(), 720);
+            QCOMPARE(state.value("maximized").toBool(), true);
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
+    }
+
     void arabicSampleIsDefaultRtlSample()
     {
         DocumentController doc;

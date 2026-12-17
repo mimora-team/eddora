@@ -148,3 +148,23 @@ void AppController::openUrl(const QString &rawUrl)
     if (!QDesktopServices::openUrl(url))
         emit notifyRequested(tr("Could not open the link"));
 }
+
+QVariantMap AppController::windowState() const
+{
+    auto settings = makeSettings();
+    QVariantMap state;
+    state.insert(QStringLiteral("width"), settings->value(QStringLiteral("windowWidth"), 0).toInt());
+    state.insert(QStringLiteral("height"), settings->value(QStringLiteral("windowHeight"), 0).toInt());
+    state.insert(QStringLiteral("maximized"), settings->value(QStringLiteral("windowMaximized"), false).toBool());
+    return state;
+}
+
+void AppController::saveWindowState(int width, int height, bool maximized)
+{
+    if (width <= 0 || height <= 0)
+        return;
+    auto settings = makeSettings();
+    settings->setValue(QStringLiteral("windowWidth"), width);
+    settings->setValue(QStringLiteral("windowHeight"), height);
+    settings->setValue(QStringLiteral("windowMaximized"), maximized);
+}

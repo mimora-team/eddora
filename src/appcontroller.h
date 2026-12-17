@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariantMap>
 
 // Persisted application preferences and small desktop helpers.
 class AppController : public QObject
@@ -39,6 +40,8 @@ public:
 
     Q_INVOKABLE void copyText(const QString &text, bool announce = true);
     Q_INVOKABLE void openUrl(const QString &url);
+    Q_INVOKABLE QVariantMap windowState() const;
+    Q_INVOKABLE void saveWindowState(int width, int height, bool maximized);
 
 signals:
     void darkChanged();

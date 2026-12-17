@@ -34,16 +34,68 @@ Window {
     property bool aboutOpen: false
     property string toastMessage: ""
     property bool toastIsError: false
+    property bool windowStateReady: false
+    property real normalWidth: 1360
+    property real normalHeight: 860
 
     // -----------------------------------------------------------------------
     // Window and document helpers
     // -----------------------------------------------------------------------
 
     function toggleMaximize() {
-        if (window.visibility === Window.Maximized)
+        if (window.visibility === Window.Maximized) {
             window.showNormal();
-        else
+        } else {
+            if (window.visibility === Window.Windowed) {
+                normalWidth = window.width;
+                normalHeight = window.height;
+            }
             window.showMaximized();
+        }
+    }
+
+    function restoreWindowState() {
+        const s = window.screen;
+        const state = App.windowState();
+        let targetWidth = window.width;
+        let targetHeight = window.height;
+        if (state.width >= window.minimumWidth && state.height >= window.minimumHeight) {
+            targetWidth = state.width;
+            targetHeight = state.height;
+        }
+        if (s && s.desktopAvailableWidth > 0) {
+            targetWidth = Math.max(window.minimumWidth, Math.min(targetWidth, s.desktopAvailableWidth - 48));
+            targetHeight = Math.max(window.minimumHeight, Math.min(targetHeight, s.desktopAvailableHeight - 72));
+        }
+        window.width = targetWidth;
+        window.height = targetHeight;
+        if (s && s.desktopAvailableWidth > 0) {
+            window.x = s.virtualX + Math.round((s.desktopAvailableWidth - targetWidth) / 2);
+            window.y = s.virtualY + Math.round((s.desktopAvailableHeight - targetHeight) / 2);
+        }
+        normalWidth = targetWidth;
+        normalHeight = targetHeight;
+        if (state.maximized) {
+            Qt.callLater(function() {
+                if (window.visibility !== Window.Maximized)
+                    window.showMaximized();
+            });
+        }
+    }
+
+    function scheduleWindowStateSave() {
+        if (windowStateReady)
+            windowStateTimer.restart();
+    }
+
+    function saveWindowStateNow() {
+        if (!windowStateReady)
+            return;
+        const maximized = window.visibility === Window.Maximized;
+        const useNormal = window.visibility !== Window.Windowed;
+        const width = Math.round(useNormal ? normalWidth : window.width);
+        const height = Math.round(useNormal ? normalHeight : window.height);
+        App.saveWindowState(width, height, maximized);
     }
 
     function formatNumber(value) {
@@ -218,7 +270,28 @@ Window {
         });
     }
 
+    onWidthChanged: {
+        if (windowStateReady && window.visibility === Window.Windowed)
+            normalWidth = window.width;
+        scheduleWindowStateSave();
+    }
+
+    onHeightChanged: {
+        if (windowStateReady && window.visibility === Window.Windowed)
+            normalHeight = window.height;
+        scheduleWindowStateSave();
+    }
+
+    onVisibilityChanged: {
+        if (windowStateReady && window.visibility === Window.Windowed) {
+            normalWidth = window.width;
+            normalHeight = window.height;
+        }
+        scheduleWindowStateSave();
+    }
+
     onClosing: function(close) {
+        saveWindowStateNow();
         if (!forceClose && Doc.dirty) {
             close.accepted = false;
             guardUnsaved(function() {
@@ -229,21 +302,21 @@ Window {
     }
 
     Component.onCompleted: {
-        const s = window.screen;
-        if (s && s.desktopAvailableWidth > 0) {
-            const targetWidth = Math.max(window.minimumWidth, Math.min(window.width, s.desktopAvailableWidth - 48));
-            const targetHeight = Math.max(window.minimumHeight, Math.min(window.height, s.desktopAvailableHeight - 72));
-            window.width = targetWidth;
-            window.height = targetHeight;
-            window.x = s.virtualX + Math.round((s.desktopAvailableWidth - targetWidth) / 2);
-            window.y = s.virtualY + Math.round((s.desktopAvailableHeight - targetHeight) / 2);
-        }
+        restoreWindowState();
+        windowStateReady = true;
         editorPane.loadText(Doc.text);
         Qt.callLater(function() {
             previewPane.scrollToTop();
             if (App.viewMode !== "preview")
                 editorPane.focusEditor();
         });
+    }
+
+    Timer {
+        id: windowStateTimer
+        interval: 350
+        repeat: false
+        onTriggered: window.saveWindowStateNow()
     }
 
     Connections {
