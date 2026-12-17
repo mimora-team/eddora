@@ -448,7 +448,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         clip: true
-        contentWidth: Math.max(scroll.width, editor.width)
+        contentWidth: App.editorWrap ? scroll.width : Math.max(scroll.width, editor.contentWidth + 64)
         contentHeight: editor.height
 
         // Custom ScrollView bars are not positioned by the Basic style; bind
@@ -473,7 +473,7 @@ Rectangle {
         TextArea {
             id: editor
             width: App.editorWrap ? scroll.width
-                                  : Math.max(scroll.width, contentWidth + 16)
+                                  : Math.max(scroll.width, contentWidth + 64)
             height: Math.max(scroll.height, contentHeight)
             wrapMode: App.editorWrap ? TextEdit.Wrap : TextEdit.NoWrap
             textFormat: TextEdit.PlainText
