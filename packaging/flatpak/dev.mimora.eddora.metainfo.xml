@@ -42,6 +42,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.2.1" date="2026-12-17">
+      <description>
+        <p>Fix platform-independent tests and Linux/Flatpak release packaging so the Windows installer, macOS DMGs, AppImage and Flatpak bundle publish together.</p>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-12-17">
       <description>
         <p>Reliable preview and editor scrollbars, a clickable manual RTL/LTR page-direction control, embedded Windows and macOS application icons, Mimora Team copyright attribution and official release packaging for Windows, macOS and Linux.</p>

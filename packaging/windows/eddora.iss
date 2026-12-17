@@ -4,10 +4,10 @@
 ;            /DIconPath=<abs eddora.ico> /DLicensePath=<abs LICENSE> packaging\windows\eddora.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.2.0"
+  #define AppVersion "1.2.1"
 #endif
 #ifndef VersionInfoVersion
-  #define VersionInfoVersion "1.2.0.0"
+  #define VersionInfoVersion "1.2.1.0"
 #endif
 #ifndef StageDir
   #define StageDir "..\..\build\stage"

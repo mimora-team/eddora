@@ -1,5 +1,7 @@
 #include <QtTest>
 
+#include <QDir>
+
 #include "documentcontroller.h"
 #include "markdownparser.h"
 
@@ -204,14 +206,16 @@ private slots:
     void standaloneImageIsResolved()
     {
         MarkdownParser parser;
+        const QString baseDir = QDir::tempPath() + QStringLiteral("/eddora-notes/");
         QVariantMap options;
-        options.insert("baseUrl", QUrl::fromLocalFile(QStringLiteral("C:/notes/")));
+        options.insert("baseUrl", QUrl::fromLocalFile(baseDir));
         const QVariantList blocks = parser.parse(QStringLiteral("![A diagram](images/diagram.png)"), darkPalette(), options);
         QCOMPARE(blocks.size(), 1);
         const QVariantMap image = blocks.at(0).toMap();
         QCOMPARE(image.value("type").toString(), QStringLiteral("image"));
         QCOMPARE(image.value("alt").toString(), QStringLiteral("A diagram"));
-        QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), QStringLiteral("C:/notes/images/diagram.png"));
+        const QString expected = QDir::cleanPath(baseDir + QStringLiteral("images/diagram.png"));
+        QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), expected);
     }
 
     void arabicSampleIsDefaultRtlSample()

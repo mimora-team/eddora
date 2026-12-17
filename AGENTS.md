@@ -121,7 +121,8 @@ Before merging a feature branch into `dev`, and again on the merge result:
    `cmake --build build`.
 2. **Run tests**: `ctest --test-dir build --output-on-failure`. The Qt Test
    suite covers Markdown parsing, LTR code output, RTL detection and file
-   round-trips.
+   round-trips. On headless Linux runners set `QT_QPA_PLATFORM=offscreen` so
+   the Qt platform plugin does not require an X server.
 3. **Smoke-test the running UI** when QML, theme, fonts, icons or samples
    changed. Use the built-in screenshot hook and inspect the resulting PNG:
    ```powershell
