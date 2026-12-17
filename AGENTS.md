@@ -296,9 +296,9 @@ Implementation guardrails:
   no preview direction button or preview direction preference. Window chrome,
   menus and dialogs do not mirror. The editor `TextArea` opts out of
   `LayoutMirroring` and uses explicit alignment, while `EditorBridge` sets the
-  document `QTextOption` direction, invalidates existing block layouts when
-  direction changes, and applies LTR/left-aligned block formats to fenced code
-  block lines. The parser inserts an `rtl` flag on each block/item from its
+  document `QTextOption` direction, applies explicit direction and alignment
+  block formats to every paragraph when direction changes, and overrides
+  fenced code block lines to LTR/left-aligned block formats. The parser inserts an `rtl` flag on each block/item from its
   first strong directional letter; `PreviewPane` does not mirror the whole
   document, and each `BlockView`/list row enables `LayoutMirroring` from that
   block's own direction. Preview body text relies on Qt's mirrored alignment

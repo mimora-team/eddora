@@ -96,7 +96,7 @@ void EditorBridge::setRtl(bool rtl)
         return;
     m_rtl = rtl;
     applyDirection();
-    scheduleBlockDirections();
+    applyBlockDirections();
 }
 
 void EditorBridge::setBasePixelSize(int pixelSize)
@@ -145,6 +145,7 @@ void EditorBridge::applyBlockDirections()
     struct Change {
         int blockNumber = 0;
         bool code = false;
+        bool rtl = false;
     };
     QVector<Change> changes;
     bool inFence = false;
@@ -171,13 +172,15 @@ void EditorBridge::applyBlockDirections()
 
         const QTextBlockFormat format = block.blockFormat();
         const bool hasMarker = format.property(kCodeBlockDirectionProperty).toBool();
-        const bool alreadyLtr = hasMarker
-                                && format.layoutDirection() == Qt::LeftToRight
-                                && format.alignment() == Qt::AlignLeft;
-        if (isCodeLine && !alreadyLtr)
-            changes.append({ block.blockNumber(), true });
-        else if (!isCodeLine && hasMarker)
-            changes.append({ block.blockNumber(), false });
+        const bool desiredCode = isCodeLine;
+        const bool desiredRtl = !isCodeLine && m_rtl;
+        const Qt::LayoutDirection desiredDirection = desiredRtl ? Qt::RightToLeft : Qt::LeftToRight;
+        const Qt::Alignment desiredAlignment = desiredRtl ? Qt::AlignRight : Qt::AlignLeft;
+        if (hasMarker != desiredCode
+                || format.layoutDirection() != desiredDirection
+                || format.alignment() != desiredAlignment) {
+            changes.append({ block.blockNumber(), desiredCode, desiredRtl });
+        }
     }
 
     if (changes.isEmpty())
@@ -197,8 +200,8 @@ void EditorBridge::applyBlockDirections()
             format.setAlignment(Qt::AlignLeft);
         } else {
             format.clearProperty(kCodeBlockDirectionProperty);
-            format.clearProperty(QTextFormat::LayoutDirection);
-            format.clearProperty(QTextFormat::BlockAlignment);
+            format.setLayoutDirection(change.rtl ? Qt::RightToLeft : Qt::LeftToRight);
+            format.setAlignment(change.rtl ? Qt::AlignRight : Qt::AlignLeft);
         }
         cursor.setPosition(block.position());
         cursor.setBlockFormat(format);
