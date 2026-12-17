@@ -40,9 +40,10 @@ Core capabilities:
   nested lists, task lists, GFM tables, images, rules and code blocks.
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
   an RTL document.
-- RTL support: `Auto`, `RTL` and `LTR` modes; mirrored chrome, preview and
-  dialogs; Vazirmatn for UI and RTL prose; Arabic is the reference RTL language
-  for samples, docs and screenshots.
+- RTL support: independent `Auto`, `RTL` and `LTR` direction for the editor and
+  preview panes; the surrounding chrome, menus and dialogs stay fixed LTR;
+  Vazirmatn for UI and RTL prose; Arabic is the reference RTL language for
+  samples, docs and screenshots.
 - Dark and light themes with persisted preferences.
 - Desktop features: file open/save/save as, recents, unsaved-changes guard,
   drag and drop, formatting toolbar, shortcuts, zoom, wrap toggle and a
@@ -155,9 +156,11 @@ Before merging a feature branch into `dev`, and again on the merge result:
    Stderr must be empty. The `--eval "<qml expression>"` hook can capture
    states such as `openBrandMenu()`, `aboutOpen=true`, or a dirty-document
    confirm dialog.
-4. **Check RTL and LTR**: mirroring must be correct in RTL; code blocks must
+4. **Check RTL and LTR**: the editor and preview panes must switch direction
+   independently while the window chrome stays fixed LTR; code blocks must
    remain left-to-right and left-aligned; Arabic text must use Vazirmatn with
-   proper shaping.
+   proper shaping. Reading mode must stay read-only and the editor must keep
+   its visual Markdown styling in Write and Split modes.
 5. **Check the worktree** is clean (`git status`) and only intended files are
    staged.
 
@@ -212,9 +215,11 @@ aligned with it.
 - Keep at least the Arabic (`welcome-ar.md`) and English (`welcome-en.md`)
   sample documents working; `--sample ar|en` selects them.
 - In Arabic (and any RTL document):
-  - Mirror the chrome, toolbar, preview, menus and dialogs.
+  - Apply RTL to the editor and preview panes only; keep the chrome, toolbar,
+    menus and dialogs fixed LTR. Changing one pane's direction must never
+    change the other pane or the rest of the application.
   - Right-align RTL prose, headings, list markers, quote bars and table
-    columns.
+    columns inside a right-to-left pane.
   - Keep code spans and entire code blocks **left-to-right and left-aligned**,
     even when code contains Arabic comments or strings.
   - Use Vazirmatn for Arabic prose; never italicise or letterspace Arabic
@@ -248,7 +253,7 @@ qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
 qml/CodeBlock.qml         Forced-LTR code block card with copy action
 qml/TableBlock.qml        GFM table renderer
 qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
-tests/tst_markdown.cpp    Qt Test coverage for parser and document controller
+tests/tst_markdown.cpp    Qt Test coverage for parser, preferences and document controller
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
 resources/icons/          Eddora SVG/PNG/ICO/ICNS logos + Windows RC + Lucide + Mimora
 resources/samples/        welcome-ar.md and welcome-en.md
@@ -270,10 +275,18 @@ Implementation guardrails:
 - The preview is rendered from parser block maps by QML components, not by
   injecting raw Markdown HTML into a `Text` element. Raw HTML in Markdown must
   stay escaped; link schemes must stay allow-listed.
-- `PreviewPane` enables `LayoutMirroring` in RTL. Preview body text relies on
+- `Theme.editorRtl` and `Theme.previewRtl` drive `LayoutMirroring` for the
+  editor and preview panes only, through `App.editorDirectionMode` and
+  `App.previewDirectionMode` (both default to automatic document detection).
+  Window chrome, menus and dialogs do not mirror. Preview body text relies on
   Qt's mirrored alignment (`Text.AlignLeft` becomes visually right-aligned in
   RTL); code and table cells explicitly disable mirroring where literal LTR or
   left/right semantics are required.
+- Reading mode hides the editor, releases its focus and sets it read-only so
+  keyboard input or paste cannot modify the document. The editor's
+  `MarkdownHighlighter` keeps Markdown markers visible while visualizing
+  heading hierarchy, bold/italic/strikethrough, inline code, links and dark
+  Nordic code blocks in Write and Split modes.
 - Editor formatting commands must keep the Markdown source portable and use
   Arabic placeholders when the active document is RTL.
 - QSettings uses organization/application name `Eddora`; test runs must set

@@ -41,7 +41,7 @@ Rectangle {
                 width: parent.width
                 text: root.title
                 elide: Text.ElideRight
-                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 LayoutMirroring.enabled: false
                 font.family: Theme.proseFont
                 font.pixelSize: 13
@@ -54,7 +54,7 @@ Rectangle {
                 width: parent.width
                 text: root.subtitle
                 elide: Text.ElideMiddle
-                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 LayoutMirroring.enabled: false
                 font.family: Theme.proseFont
                 font.pixelSize: 11

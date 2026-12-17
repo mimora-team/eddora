@@ -1,6 +1,6 @@
 # Welcome to Eddora
 
-Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by Nordic clarity and an ivory-paper preview. It gives right-to-left languages the same care as English: switch the direction control to **RTL** (or leave it on **Auto**) and the interface, typography, and editor alignment follow the text.
+Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by Nordic clarity and an ivory-paper preview. It gives right-to-left languages the same care as English: each pane follows the text direction, and you can switch the editor or preview independently between **RTL** and **LTR**.
 
 > Good tools disappear while you write. Eddora keeps the preview close, the chrome quiet, and your words in focus.
 
@@ -12,12 +12,12 @@ Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by N
 - Live preview with *rich* typography and [safe links](https://www.markdownguide.org/)
 - Code blocks that always stay **left-to-right**, even in Arabic documents
 - Nordic light and dark themes, with Vazirmatn for Arabic prose, Cormorant Garamond for display headings and JetBrains Mono for code
-- A draggable split view that mirrors itself when you switch to RTL
+- A draggable split view with independent RTL and LTR direction for the editor and preview
 
 ## A small checklist
 
 - [x] Open a Markdown file or start from this sample
-- [x] Try the direction control in the title bar
+- [x] Try the direction control in the editor header
 - [ ] Drag the splitter to make room for the preview
 - [ ] Write something worth keeping
 
@@ -61,8 +61,8 @@ Ctrl+E  # inline code
 | Action | Shortcut |
 | :--- | :---: |
 | Switch view | `Ctrl+1`, `Ctrl+2`, `Ctrl+3` |
-| Cycle direction | `Ctrl+Shift+X` |
+| Cycle active pane direction | `Ctrl+Shift+X` |
 | Toggle theme | `Ctrl+Shift+D` |
 | Zoom text | `Ctrl+=` / `Ctrl+-` |
 
-Use the **Auto | RTL | LTR** control in the header to tell the whole application which way your document should flow. Try writing a line of Arabic in this English document and press `Ctrl+Shift+X` to see the layout mirror itself.
+Click the **RTL / LTR** pill in the editor or preview header to switch that pane's direction. Try writing a line of Arabic in this English document and press `Ctrl+Shift+X` to cycle the active pane's direction while the rest of the window stays put.

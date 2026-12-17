@@ -40,6 +40,12 @@ void EditorBridge::setRtl(bool rtl)
     applyDirection();
 }
 
+void EditorBridge::setBasePixelSize(int pixelSize)
+{
+    if (m_highlighter)
+        m_highlighter->setBasePixelSize(pixelSize);
+}
+
 void EditorBridge::applyDirection()
 {
     if (!m_document)

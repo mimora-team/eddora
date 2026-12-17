@@ -58,7 +58,7 @@ Item {
 
             Text {
                 id: headingText
-                readonly property bool displayType: !Theme.rtl && root.level <= 3
+                readonly property bool displayType: !Theme.previewRtl && root.level <= 3
 
                 width: parent.width
                 text: root.block && root.block.html !== undefined ? root.block.html : ""
@@ -84,7 +84,7 @@ Item {
 
             NordicRule {
                 visible: root.level === 1
-                x: Theme.rtl ? headingColumn.width - width : 0
+                x: Theme.previewRtl ? headingColumn.width - width : 0
                 width: 96
                 height: 10
             }
@@ -147,7 +147,7 @@ Item {
                         font.pixelSize: root.bodySize
                         font.weight: Font.DemiBold
                         color: Theme.previewGold
-                        horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Theme.previewRtl ? Text.AlignRight : Text.AlignLeft
                     }
 
                     Rectangle {

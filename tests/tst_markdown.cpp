@@ -2,6 +2,7 @@
 
 #include <QDir>
 
+#include "appcontroller.h"
 #include "documentcontroller.h"
 #include "markdownparser.h"
 
@@ -216,6 +217,43 @@ private slots:
         QCOMPARE(image.value("alt").toString(), QStringLiteral("A diagram"));
         const QString expected = QDir::cleanPath(baseDir + QStringLiteral("images/diagram.png"));
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), expected);
+    }
+
+    void paneDirectionsAreIndependent()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("pane-direction.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        {
+            AppController app;
+            QCOMPARE(app.editorDirectionMode(), QStringLiteral("auto"));
+            QCOMPARE(app.previewDirectionMode(), QStringLiteral("auto"));
+
+            app.setEditorDirectionMode(QStringLiteral("ltr"));
+            QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
+            QCOMPARE(app.previewDirectionMode(), QStringLiteral("auto"));
+
+            app.setPreviewDirectionMode(QStringLiteral("rtl"));
+            QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
+            QCOMPARE(app.previewDirectionMode(), QStringLiteral("rtl"));
+
+            app.setEditorDirectionMode(QStringLiteral("invalid"));
+            QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
+        }
+
+        {
+            AppController restored;
+            QCOMPARE(restored.editorDirectionMode(), QStringLiteral("ltr"));
+            QCOMPARE(restored.previewDirectionMode(), QStringLiteral("rtl"));
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
     }
 
     void arabicSampleIsDefaultRtlSample()
