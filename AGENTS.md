@@ -235,6 +235,7 @@ dev.mimora.eddora.yml     Flatpak manifest on org.kde.Sdk//6.9
 site/                     Static landing page for https://eddora.mimora.dev
 .github/workflows/        release.yml (tag packaging), release-retry.yml, pages.yml and pages-retry.yml
 docs/screenshots/         Curated release screenshots
+docs/landing-preview/     Desktop and mobile preview captures of site/
 ```
 
 Implementation guardrails:
@@ -283,9 +284,12 @@ Implementation guardrails:
   URL is `https://eddora.mimora.dev` (`site/CNAME`); repository Pages settings
   must use GitHub Actions as the source, with `eddora` CNAME-pointed to
   `mimora-team.github.io` at the DNS provider.
-- The landing page is dependency-free static HTML/CSS/JS. When app screenshots
-  change, refresh `docs/screenshots/*.png`, the WebP copies in
-  `site/assets/screenshots/` and `site/assets/og-image.png`. Keep
+- The landing page is dependency-free static HTML/CSS/JS. Its editorial identity
+  leads with the tagline `Write your own saga.` and uses generic RTL/LTR wording;
+  do not restore the old app tagline or language-specific RTL references in
+  `site/`. Desktop and mobile preview captures live in `docs/landing-preview/`.
+  When app screenshots change, refresh `docs/screenshots/*.png`, the WebP copies
+  in `site/assets/screenshots/` and `site/assets/og-image.png`. Keep
   `site/site.webmanifest`, `site/robots.txt`, `site/sitemap.xml` and
   `.nojekyll` committed.
 - Download cards in `site/index.html` use `data-asset-suffix` to resolve the
