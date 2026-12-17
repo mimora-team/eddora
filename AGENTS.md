@@ -219,13 +219,20 @@ qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
 qml/EditorPane.qml        Source editor and formatting commands
 qml/PreviewPane.qml       Live preview and debounced parser scheduling
 qml/BlockView.qml         Recursive block rendering (headings, lists, quotes)
+qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
 qml/CodeBlock.qml         Forced-LTR code block card with copy action
 qml/TableBlock.qml        GFM table renderer
 qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
 tests/tst_markdown.cpp    Qt Test coverage for parser and document controller
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
-resources/icons/          Lucide icons + Eddora logo assets
+resources/icons/          Eddora SVG/PNG/ICO/ICNS logos + Windows RC + Lucide + Mimora
 resources/samples/        welcome-ar.md and welcome-en.md
+packaging/windows/        eddora.iss Inno Setup installer definition
+packaging/linux/          dev.mimora.eddora.desktop + launcher PNG for AppImage
+packaging/flatpak/        dev.mimora.eddora.metainfo.xml for AppStream
+dev.mimora.eddora.yml     Flatpak manifest on org.kde.Sdk//6.9
+site/                     Static landing page for https://eddora.mimora.dev
+.github/workflows/        release.yml (tag packaging) and pages.yml (GitHub Pages)
 docs/screenshots/         Curated release screenshots
 ```
 
@@ -248,6 +255,35 @@ Implementation guardrails:
 - When renaming the target or module, update `CMakeLists.txt`, `src/main.cpp`,
   `README.md`, `AGENTS.md`, tests, resources and the deploy/test commands in
   one feature branch. `build/` is disposable and may be regenerated.
+- Keep the version in sync across `CMakeLists.txt`, `src/main.cpp`,
+  `resources/icons/eddora.rc` (four-part numeric Windows version),
+  `packaging/windows/eddora.iss` defaults and the AppStream release entry when
+  preparing a release.
+- Never hand-edit binary icons; regenerate the PNGs/ICO/ICNS from
+  `resources/icons/eddora-icon-*.svg`. `eddora.rc` must stay referenced on
+  Windows so `eddora.exe` carries the icon, Mimora VERSIONINFO and copyright.
+
+## Release automation and landing page
+
+- `.github/workflows/release.yml` runs on `v*` tags (and manual dispatch) and
+  publishes the Windows installer (`Eddora-<version>-windows-x64-setup.exe`),
+  macOS arm64/x64 DMGs, Linux AppImage and Flatpak bundle plus
+  `SHA256SUMS.txt`. Keep the workflow YAML valid and its artifact names in sync
+  with `site/` download suffixes and README.
+- `.github/workflows/pages.yml` deploys `site/` to GitHub Pages. The canonical
+  URL is `https://eddora.mimora.dev` (`site/CNAME`); repository Pages settings
+  must use GitHub Actions as the source, with `eddora` CNAME-pointed to
+  `mimora-team.github.io` at the DNS provider.
+- The landing page is dependency-free static HTML/CSS/JS. When app screenshots
+  change, refresh `docs/screenshots/*.png`, the WebP copies in
+  `site/assets/screenshots/` and `site/assets/og-image.png`. Keep
+  `site/site.webmanifest`, `site/robots.txt`, `site/sitemap.xml` and
+  `.nojekyll` committed.
+- Download cards in `site/index.html` use `data-asset-suffix` to resolve the
+  latest GitHub release via the API; the static fallback links to
+  `/releases/latest` must keep working. Mimora wordmarks on the site and in
+  the about dialog come from the official
+  https://github.com/mimora-team/website repository and must not be redrawn.
 
 
 
