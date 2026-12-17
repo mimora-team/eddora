@@ -51,6 +51,8 @@ Rectangle {
         editor.cursorPosition = 0;
         editor.deselect();
         loading = false;
+        Editor.refreshLayout();
+        Editor.clearUndoHistory();
         updateCursorInfo();
         Qt.callLater(function() {
             if (scroll.contentItem) {
