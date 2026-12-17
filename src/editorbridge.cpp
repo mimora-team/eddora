@@ -175,7 +175,11 @@ void EditorBridge::applyBlockDirections()
         const bool desiredCode = isCodeLine;
         const bool desiredRtl = !isCodeLine && m_rtl;
         const Qt::LayoutDirection desiredDirection = desiredRtl ? Qt::RightToLeft : Qt::LeftToRight;
-        const Qt::Alignment desiredAlignment = desiredRtl ? Qt::AlignRight : Qt::AlignLeft;
+        // AlignAbsolute keeps the physical edge fixed regardless of paragraph
+        // direction, so RTL paragraphs stay right-aligned and code stays left.
+        const Qt::Alignment desiredAlignment = desiredRtl
+                                                   ? (Qt::AlignRight | Qt::AlignAbsolute)
+                                                   : Qt::AlignLeft;
         if (hasMarker != desiredCode
                 || format.layoutDirection() != desiredDirection
                 || format.alignment() != desiredAlignment) {
@@ -201,7 +205,7 @@ void EditorBridge::applyBlockDirections()
         } else {
             format.clearProperty(kCodeBlockDirectionProperty);
             format.setLayoutDirection(change.rtl ? Qt::RightToLeft : Qt::LeftToRight);
-            format.setAlignment(change.rtl ? Qt::AlignRight : Qt::AlignLeft);
+            format.setAlignment(change.rtl ? (Qt::AlignRight | Qt::AlignAbsolute) : Qt::AlignLeft);
         }
         cursor.setPosition(block.position());
         cursor.setBlockFormat(format);
