@@ -95,6 +95,31 @@ Rectangle {
         applyingScroll = false;
     }
 
+    function pageScroll(direction) {
+        if (!scroll.contentItem || scroll.contentItem.height <= 0)
+            return;
+        const flick = scroll.contentItem;
+        const margin = 28;
+        const page = Math.max(40, flick.height - margin * 2);
+        const maxY = Math.max(0, flick.contentHeight - flick.height);
+        const currentY = flick.contentY;
+        const targetY = Math.max(0, Math.min(maxY, currentY + direction * page));
+
+        const cursorRect = editor.cursorRectangle;
+        const desiredY = Math.max(margin, Math.min(flick.contentHeight - margin,
+                                                   cursorRect.y + direction * page));
+        const desiredX = Math.max(0, Math.min(editor.width, cursorRect.x + 1));
+        const pos = editor.positionAt(desiredX, desiredY);
+        if (pos >= 0)
+            editor.cursorPosition = pos;
+
+        applyingScroll = true;
+        flick.contentY = targetY;
+        applyingScroll = false;
+        editor.forceActiveFocus();
+        updateCursorInfo();
+    }
+
     function updateCursorInfo() {
         const pos = editor.cursorPosition;
         const before = editor.text.substring(0, pos);
@@ -578,6 +603,15 @@ Rectangle {
                 }
             }
             onCursorPositionChanged: root.updateCursorInfo()
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_PageDown) {
+                    root.pageScroll(1);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_PageUp) {
+                    root.pageScroll(-1);
+                    event.accepted = true;
+                }
+            }
         }
     }
 
