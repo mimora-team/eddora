@@ -410,17 +410,33 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         clip: true
-        contentWidth: availableWidth
+        contentWidth: Math.max(scroll.width, editor.width)
+        contentHeight: editor.height
 
+        // Custom ScrollView bars are not positioned by the Basic style; bind
+        // them explicitly so the thumb spans the real track and is draggable.
         ScrollBar.vertical: AppScrollBar {
+            parent: scroll
+            z: 2
+            x: Theme.rtl ? 0 : scroll.width - width
+            y: 0
+            height: scroll.height
             policy: ScrollBar.AsNeeded
         }
-        ScrollBar.horizontal.policy: App.editorWrap ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded
+        ScrollBar.horizontal: AppScrollBar {
+            parent: scroll
+            z: 2
+            x: 0
+            y: scroll.height - height
+            width: scroll.width
+            policy: App.editorWrap ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded
+        }
 
         TextArea {
             id: editor
-            width: App.editorWrap ? scroll.availableWidth
-                                  : Math.max(scroll.availableWidth, contentWidth + 64)
+            width: App.editorWrap ? scroll.width
+                                  : Math.max(scroll.width, contentWidth + 16)
+            height: Math.max(scroll.height, contentHeight)
             wrapMode: App.editorWrap ? TextEdit.Wrap : TextEdit.NoWrap
             textFormat: TextEdit.PlainText
             selectByMouse: true
