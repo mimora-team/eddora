@@ -1,8 +1,31 @@
 # AGENTS.md — Eddora contributor and agent guide
 
 This file is the working agreement for every human or automated contributor to
-this repository. Read it before touching branches, code, branding or docs. The
-Git rules below are mandatory.
+this repository. Eddora is a Mimora Team app and follows the shared baseline in
+[`docs/mimora-agents-template.md`](docs/mimora-agents-template.md); read both
+before touching branches, code, branding, docs, packaging or releases. The
+shared baseline is authoritative for organization-wide ownership, official
+assets, Git and release integrity, and security. Its design, RTL and delivery
+rules are strong defaults that Eddora follows unless a documented deviation
+below says otherwise. This file records Eddora's concrete profile,
+implementation and product-specific rules. Where Eddora adds a stricter rule,
+the stricter rule applies. The Git rules below are mandatory.
+
+## Shared Mimora baseline
+
+The reusable guide in
+[`docs/mimora-agents-template.md`](docs/mimora-agents-template.md) defines the
+Mimora-wide rules for app repositories: ownership and legal notices, naming,
+the Nordic design palette and typography, themes, RTL and Arabic-reference
+samples, the Git and commit workflow, versioning and release distribution,
+landing pages, security, verification, documentation and the project-specific
+appendix template.
+
+Eddora follows that baseline and implements its strong defaults with the
+product choices recorded below. When a rule changes for every Mimora app,
+update the shared template; when a rule is Eddora-only, update this file.
+Record any future adaptation of a strong default under
+[Eddora deviations from shared defaults](#eddora-deviations-from-shared-defaults).
 
 ## Project
 
@@ -140,7 +163,8 @@ Before merging a feature branch into `dev`, and again on the merge result:
 
 ## Brand, language and RTL rules
 
-The visual source of truth is
+These are Eddora's concrete implementation of the shared Nordic design,
+typography, RTL and Arabic-reference defaults. The visual source of truth is
 `docs/Eddora Nordic App Branding Board.png`. Keep the app, docs and screenshots
 aligned with it.
 
@@ -234,6 +258,7 @@ packaging/flatpak/        dev.mimora.eddora.metainfo.xml for AppStream
 dev.mimora.eddora.yml     Flatpak manifest on org.kde.Sdk//6.9
 site/                     Static landing page for https://eddora.mimora.dev
 .github/workflows/        release.yml (tag packaging), release-retry.yml, pages.yml and pages-retry.yml
+docs/mimora-agents-template.md  Shared Mimora Team app AGENTS.md baseline
 docs/screenshots/         Curated release screenshots
 docs/landing-preview/     Desktop and mobile preview captures of site/
 ```
@@ -298,5 +323,8 @@ Implementation guardrails:
   the about dialog come from the official
   https://github.com/mimora-team/website repository and must not be redrawn.
 
+## Eddora deviations from shared defaults
 
-
+- None. Eddora follows the shared baseline; the sections above record the
+  product-specific implementation. Add an entry here if a later product
+  decision adapts or omits a strong default, with the reason.

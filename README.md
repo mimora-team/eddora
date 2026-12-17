@@ -221,6 +221,7 @@ site/                      Static landing page for https://eddora.mimora.dev
   pages-retry.yml          Retries failed landing-page deployments
 docs/
   Eddora Nordic App Branding Board.png
+  mimora-agents-template.md Reusable Mimora Team app AGENTS.md baseline
   screenshots/             Curated release screenshots
   landing-preview/         Desktop and mobile captures of the landing page
 ```
