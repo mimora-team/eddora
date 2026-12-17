@@ -22,6 +22,18 @@ std::unique_ptr<QSettings> makeSettings()
     return std::make_unique<QSettings>(QStringLiteral("Eddora"), QStringLiteral("Eddora"));
 }
 
+QString decodeDocument(const QByteArray &data)
+{
+    QString content = QString::fromUtf8(data);
+    if (content.startsWith(QChar(0xFEFF)))
+        content.remove(0, 1);
+    // TextEdit normalises newlines to LF internally; normalise on load too so
+    // simply opening a CRLF document never marks it dirty.
+    content.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+    content.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    return content;
+}
+
 QString localPathFromUrl(const QUrl &url)
 {
     if (url.isEmpty())
@@ -108,9 +120,7 @@ void DocumentController::loadWelcome(const QString &language)
         setLoadedContent(QString(), QString(), QStringLiteral("Untitled.md"), false);
         return;
     }
-    QString content = QString::fromUtf8(file.readAll());
-    if (content.startsWith(QChar(0xFEFF)))
-        content.remove(0, 1);
+    const QString content = decodeDocument(file.readAll());
     setLoadedContent(content, QString(), english ? QStringLiteral("welcome-en.md") : QStringLiteral("welcome-ar.md"), false);
 }
 
@@ -136,9 +146,7 @@ bool DocumentController::loadFile(const QUrl &url)
         emit errorOccurred(tr("Could not open %1: %2").arg(info.fileName(), file.errorString()));
         return false;
     }
-    QString content = QString::fromUtf8(file.readAll());
-    if (content.startsWith(QChar(0xFEFF)))
-        content.remove(0, 1);
+    const QString content = decodeDocument(file.readAll());
     const QString absolute = info.absoluteFilePath();
     setLoadedContent(content, absolute, info.fileName(), false);
     addRecent(absolute);
