@@ -1,0 +1,11 @@
+build/
+build-*/
+dist/
+*.user
+*.autosave
+CMakeLists.txt.user
+.vs/
+.vscode/
+.idea/
+*.log
+/screenshots/
