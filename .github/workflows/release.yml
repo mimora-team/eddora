@@ -77,10 +77,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Qt's macOS package is universal (x86_64 + arm64), so both slices
+          # can be built on Intel runners instead of waiting for scarce arm64
+          # hosted runners.
           - runner: macos-15-intel
             arch: x64
-          - runner: macos-15
+            osx_arch: x86_64
+          - runner: macos-15-intel
             arch: arm64
+            osx_arch: arm64
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -101,11 +106,17 @@ jobs:
           arch: clang_64
           cache: true
 
-      - name: Configure, build and test
+      - name: Configure and build
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }}
           cmake --build build --parallel
-          ctest --test-dir build --output-on-failure
+          lipo -archs build/Eddora.app/Contents/MacOS/Eddora
+          test "$(lipo -archs build/Eddora.app/Contents/MacOS/Eddora)" = "${{ matrix.osx_arch }}"
+
+      - name: Run tests (x64)
+        if: matrix.arch == 'x64'
+        run: ctest --test-dir build --output-on-failure
 
       - name: Package DMG
         env:
