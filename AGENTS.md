@@ -41,16 +41,17 @@ Core capabilities:
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
   an RTL document.
 - RTL support: manual `Auto`, `RTL` and `LTR` direction for the editor pane;
-  the preview always follows automatic document detection and cannot be
+  the preview detects direction per paragraph/block automatically and cannot be
   switched manually; the surrounding chrome, menus and dialogs stay fixed LTR;
   Vazirmatn for UI and RTL prose; Arabic is the reference RTL language for
-  samples, docs and screenshots.
-- Dark and light themes with persisted preferences, plus persisted window size
-  and maximized state.
+  samples, docs and screenshots. Editor-pane code blocks are always LTR and
+  left-aligned, even inside RTL paragraphs.
+- Dark and light themes with persisted preferences, plus persisted window size,
+  maximized state and scroll-sync toggle.
 - Desktop features: file open/save/save as, recents, unsaved-changes guard,
   drag and drop, formatting toolbar (including H3/H4 and table insertion),
-  shortcuts, zoom, wrap toggle, aligned tooltips and a draggable
-  editor/preview splitter.
+  shortcuts, zoom, wrap toggle, aligned tooltips, scroll-synchronized editor
+  and preview panes, and a draggable editor/preview splitter.
 
 ## Git workflow (mandatory)
 
@@ -161,11 +162,14 @@ Before merging a feature branch into `dev`, and again on the merge result:
    confirm dialog.
 4. **Check RTL and LTR**: the editor direction pill must change editor text
    direction and paragraph alignment (RTL right-aligned, LTR left-aligned)
-   while the preview follows automatic document detection with no manual
-   control and the window chrome stays fixed LTR; code blocks must remain
-   left-to-right and left-aligned; Arabic text must use Vazirmatn with proper
-   shaping. Reading mode must stay read-only and the editor must keep its
-   visual Markdown styling in Write and Split modes.
+   while the preview detects direction per paragraph/block with no manual
+   control and the window chrome stays fixed LTR. A mixed document must render
+   both RTL and LTR paragraphs in one preview. Code blocks must remain
+   left-to-right and left-aligned in both the preview and the editor pane,
+   even inside an RTL document; Arabic text must use Vazirmatn with proper
+   shaping. Toggling scroll sync and scrolling either split pane must move the
+   other to the same relative position. Reading mode must stay read-only and
+   the editor must keep its visual Markdown styling in Write and Split modes.
 5. **Check the worktree** is clean (`git status`) and only intended files are
    staged.
 
@@ -224,10 +228,14 @@ aligned with it.
     menus and dialogs fixed LTR. Changing the editor direction must never
     change the preview or the rest of the application; the preview direction
     is automatic and has no manual toggle.
+  - Detect preview direction per paragraph/block: an RTL paragraph is
+    right-aligned and an LTR paragraph is left-aligned even when both appear in
+    the same document; list items, quotes, and tables keep their own direction.
   - Right-align RTL prose, headings, list markers, quote bars and table
-    columns inside a right-to-left pane.
-  - Keep code spans and entire code blocks **left-to-right and left-aligned**,
-    even when code contains Arabic comments or strings.
+    columns inside a right-to-left block.
+  - Keep code spans and entire code blocks **left-to-right and left-aligned**
+    in both panes, even when code contains Arabic comments or strings or sits
+    inside an RTL editor paragraph.
   - Use Vazirmatn for Arabic prose; never italicise or letterspace Arabic
     script as a styling gimmick.
 
@@ -253,8 +261,8 @@ src/editorbridge.*        Attaches highlighter and text direction to the TextAre
 qml/Main.qml              Frameless window, header, toolbar, workspace, dialogs
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
 qml/EditorPane.qml        Source editor and formatting commands
-qml/PreviewPane.qml       Live preview and debounced parser scheduling
-qml/BlockView.qml         Recursive block rendering (headings, lists, quotes)
+qml/PreviewPane.qml       Live preview, scroll sync and debounced parser scheduling
+qml/BlockView.qml         Recursive per-block direction rendering (headings, lists, quotes)
 qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
 qml/CodeBlock.qml         Forced-LTR code block card with copy action
 qml/TableBlock.qml        GFM table renderer
@@ -283,15 +291,24 @@ Implementation guardrails:
   injecting raw Markdown HTML into a `Text` element. Raw HTML in Markdown must
   stay escaped; link schemes must stay allow-listed.
 - `Theme.editorRtl` drives editor `LayoutMirroring` through
-  `App.editorDirectionMode` (default `auto`). `Theme.previewRtl` is always
-  `Doc.autoRtl`; there is no preview direction button or preview direction
-  preference. Window chrome, menus and dialogs do not mirror. The editor
-  `TextArea` opts out of `LayoutMirroring` and uses explicit alignment, while
-  `EditorBridge` sets the document `QTextOption` direction and invalidates
-  existing block layouts when direction changes. Preview body text relies on
-  Qt's mirrored alignment (`Text.AlignLeft` becomes visually right-aligned in
-  RTL); code and table cells explicitly disable mirroring where literal LTR or
-  left/right semantics are required.
+  `App.editorDirectionMode` (default `auto`). `Theme.previewRtl` remains the
+  document-level fallback (`Doc.autoRtl`) for the preview empty state; there is
+  no preview direction button or preview direction preference. Window chrome,
+  menus and dialogs do not mirror. The editor `TextArea` opts out of
+  `LayoutMirroring` and uses explicit alignment, while `EditorBridge` sets the
+  document `QTextOption` direction, invalidates existing block layouts when
+  direction changes, and applies LTR/left-aligned block formats to fenced code
+  block lines. The parser inserts an `rtl` flag on each block/item from its
+  first strong directional letter; `PreviewPane` does not mirror the whole
+  document, and each `BlockView`/list row enables `LayoutMirroring` from that
+  block's own direction. Preview body text relies on Qt's mirrored alignment
+  (`Text.AlignLeft` becomes visually right-aligned in RTL); code and table
+  cells explicitly disable mirroring where literal LTR or left/right semantics
+  are required.
+- Scroll sync is stored as `App.syncScroll`. Both pane headers expose the same
+  toggle; scrolling either pane emits `userScrolled()` and the other pane
+  applies the same normalized `scrollRatio()` via `setScrollRatio()`, with an
+  applying guard to prevent feedback loops.
 - All custom tooltips use `AppToolTip` so they remain centred on their trigger
   control and flip above near the bottom of the window. `AppController`
   persists window width, height and maximized state via `windowState()` and
@@ -304,7 +321,9 @@ Implementation guardrails:
   Nordic code blocks in Write and Split modes.
 - Editor formatting commands must keep the Markdown source portable and use
   Arabic placeholders when the editor direction is RTL. The toolbar includes
-  H1-H4 headings and a table-layout insertion button.
+  H1-H4 headings and a table-layout insertion button. `EditorBridge` clears the
+  undo history after loading a document so programmatic code-block block
+  formats do not appear as user undo steps.
 - QSettings uses organization/application name `Eddora`; test runs must set
   `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
   preferences.
