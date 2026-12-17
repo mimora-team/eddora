@@ -222,6 +222,7 @@ site/                      Static landing page for https://eddora.mimora.dev
 docs/
   Eddora Nordic App Branding Board.png
   screenshots/             Curated release screenshots
+  landing-preview/         Desktop and mobile captures of the landing page
 ```
 
 ## Downloads, packaging and releases
@@ -245,7 +246,7 @@ Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/
 
 ## Landing page (GitHub Pages)
 
-The static landing page lives in [`site/`](site) and is published to **https://eddora.mimora.dev** by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on pushes to `main` that affect the site. It has no build step and no external dependencies: fonts are self-hosted WOFF2 files, screenshots are WebP copies of `docs/screenshots`, and the official Mimora wordmarks come from [mimora-team/website](https://github.com/mimora-team/website).
+The static landing page lives in [`site/`](site) and is published to **https://eddora.mimora.dev** by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on pushes to `main` that affect the site. It has no build step and no external dependencies: fonts are self-hosted WOFF2 files, screenshots are WebP copies of `docs/screenshots`, and the official Mimora wordmarks come from [mimora-team/website](https://github.com/mimora-team/website). Its editorial identity leads with **Write your own saga.**, uses generic RTL/LTR language without naming a specific language, and offers dark and light themes with real application screenshots. Desktop and mobile captures live in [`docs/landing-preview`](docs/landing-preview).
 
 - [`.github/workflows/pages-retry.yml`](.github/workflows/pages-retry.yml) automatically reruns failed landing-page deployments up to three attempts for transient Pages/artifact API failures.
 
