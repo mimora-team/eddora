@@ -233,7 +233,7 @@ packaging/linux/          dev.mimora.eddora.desktop + launcher PNG for AppImage
 packaging/flatpak/        dev.mimora.eddora.metainfo.xml for AppStream
 dev.mimora.eddora.yml     Flatpak manifest on org.kde.Sdk//6.9
 site/                     Static landing page for https://eddora.mimora.dev
-.github/workflows/        release.yml (tag packaging) and pages.yml (GitHub Pages)
+.github/workflows/        release.yml (tag packaging), release-retry.yml and pages.yml (GitHub Pages)
 docs/screenshots/         Curated release screenshots
 ```
 
@@ -271,6 +271,10 @@ Implementation guardrails:
   macOS arm64/x64 DMGs, Linux AppImage and Flatpak bundle plus
   `SHA256SUMS.txt`. Keep the workflow YAML valid and its artifact names in sync
   with `site/` download suffixes and README.
+- `.github/workflows/release-retry.yml` reruns failed jobs of a failed `Release`
+  run while its attempt count is below three, covering transient GitHub-hosted
+  macOS arm64 runner acquisition failures. Do not remove this safety net while
+  the release matrix still depends on `macos-15` arm64 runners.
 - `.github/workflows/pages.yml` deploys `site/` to GitHub Pages. The canonical
   URL is `https://eddora.mimora.dev` (`site/CNAME`); repository Pages settings
   must use GitHub Actions as the source, with `eddora` CNAME-pointed to
