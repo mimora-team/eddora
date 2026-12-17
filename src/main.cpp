@@ -6,7 +6,6 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPixmap>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -14,6 +13,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QSvgRenderer>
 #include <QTimer>
 #include <QUrl>
 
@@ -24,52 +24,17 @@
 
 namespace {
 
-QPixmap makeWindowIcon()
+QIcon makeWindowIcon()
 {
     QPixmap pixmap(256, 256);
     pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing, true);
-
-    QLinearGradient gradient(0, 0, 256, 256);
-    gradient.setColorAt(0.0, QColor(QStringLiteral("#F29B6E")));
-    gradient.setColorAt(0.55, QColor(QStringLiteral("#D9674A")));
-    gradient.setColorAt(1.0, QColor(QStringLiteral("#B4472F")));
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(gradient);
-    painter.drawRoundedRect(QRectF(8, 8, 240, 240), 58, 58);
-
-    // A simple open-book / folded-page mark.
-    painter.setBrush(QColor(255, 250, 244, 245));
-    QPainterPath leftPage;
-    leftPage.moveTo(128, 86);
-    leftPage.cubicTo(106, 68, 76, 64, 52, 70);
-    leftPage.lineTo(52, 176);
-    leftPage.cubicTo(78, 170, 106, 174, 128, 192);
-    leftPage.cubicTo(150, 174, 178, 170, 204, 176);
-    leftPage.lineTo(204, 70);
-    leftPage.cubicTo(180, 64, 150, 68, 128, 86);
-    leftPage.closeSubpath();
-    painter.drawPath(leftPage);
-
-    painter.setBrush(QColor(QStringLiteral("#C8553D")));
-    QPainterPath rightPage;
-    rightPage.moveTo(136, 92);
-    rightPage.cubicTo(152, 80, 172, 78, 190, 82);
-    rightPage.lineTo(190, 168);
-    rightPage.cubicTo(172, 164, 152, 166, 136, 178);
-    rightPage.closeSubpath();
-    painter.drawPath(rightPage);
-
-    painter.setPen(QPen(QColor(255, 250, 244, 235), 11, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    for (int row = 0; row < 3; ++row) {
-        const qreal y = 106 + row * 22;
-        QPainterPath line;
-        line.moveTo(76, y);
-        line.cubicTo(90, y - 4, 102, y - 2, 114, y + 6);
-        painter.drawPath(line);
+    QSvgRenderer renderer(QStringLiteral(":/icons/eddora-icon-dark.svg"));
+    if (renderer.isValid()) {
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        renderer.render(&painter, QRectF(0, 0, 256, 256));
     }
-    return pixmap;
+    return QIcon(pixmap);
 }
 
 void loadFonts()
@@ -106,7 +71,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("Markdower"));
     QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Markdower"));
-    QGuiApplication::setWindowIcon(QIcon(makeWindowIcon()));
+    QGuiApplication::setWindowIcon(makeWindowIcon());
 
     QCommandLineParser cli;
     cli.setApplicationDescription(QStringLiteral("Markdower — a focused Markdown editor with first-class RTL support."));
