@@ -1,4 +1,5 @@
 name: Deploy landing page
+# A transient Pages API failure is retried by pages-retry.yml.
 
 on:
   push:

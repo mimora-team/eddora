@@ -218,6 +218,7 @@ site/                      Static landing page for https://eddora.mimora.dev
   release.yml              Tag-triggered Windows/macOS/Linux release pipeline
   release-retry.yml        Retries failed release jobs when hosted runners are busy
   pages.yml                GitHub Pages deployment for site/
+  pages-retry.yml          Retries failed landing-page deployments
 docs/
   Eddora Nordic App Branding Board.png
   screenshots/             Curated release screenshots
@@ -245,6 +246,8 @@ Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/
 ## Landing page (GitHub Pages)
 
 The static landing page lives in [`site/`](site) and is published to **https://eddora.mimora.dev** by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on pushes to `main` that affect the site. It has no build step and no external dependencies: fonts are self-hosted WOFF2 files, screenshots are WebP copies of `docs/screenshots`, and the official Mimora wordmarks come from [mimora-team/website](https://github.com/mimora-team/website).
+
+- [`.github/workflows/pages-retry.yml`](.github/workflows/pages-retry.yml) automatically reruns failed landing-page deployments up to three attempts for transient Pages/artifact API failures.
 
 To enable it on the repository:
 
