@@ -1,0 +1,26 @@
+Eddora — Markdown Editor
+Copyright (c) 2026 Mimora Team (https://mimora.dev)
+All rights reserved.
+
+Eddora is a product of Mimora Team. The Eddora name, logo, application
+code, user interface, written copy and original visual assets are the
+exclusive property of Mimora Team. No part of this software or its branding
+may be reproduced, distributed, modified or transmitted in any form without
+the prior written permission of Mimora Team, except as required to run the
+binaries distributed by Mimora Team.
+
+Third-party components remain the property of their respective authors and
+are used under their own licenses:
+
+- Qt 6 (The Qt Company) — dynamic linking under the GNU Lesser General Public
+  License v3 / Qt Commercial License.
+- Vazirmatn (Saber Rastikerdar) — SIL Open Font License 1.1.
+- Cormorant Garamond (Christian Thalmann) — SIL Open Font License 1.1.
+- JetBrains Mono (JetBrains) — SIL Open Font License 1.1.
+- Lucide icons — ISC License.
+
+The Mimora name, wordmark and emblem are the property of Mimora Team and are
+used from the official Mimora brand package:
+https://github.com/mimora-team/website
+
+Brand, product and licensing enquiries: https://mimora.dev
