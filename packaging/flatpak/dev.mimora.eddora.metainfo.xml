@@ -42,6 +42,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.2.2" date="2026-12-17">
+      <description>
+        <p>Automatically retry release packaging jobs when GitHub-hosted macOS arm64 runners are temporarily unavailable, so every download is published together.</p>
+      </description>
+    </release>
     <release version="1.2.1" date="2026-12-17">
       <description>
         <p>Fix platform-independent tests and Linux/Flatpak release packaging so the Windows installer, macOS DMGs, AppImage and Flatpak bundle publish together.</p>
