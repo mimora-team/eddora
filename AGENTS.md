@@ -40,14 +40,17 @@ Core capabilities:
   nested lists, task lists, GFM tables, images, rules and code blocks.
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
   an RTL document.
-- RTL support: independent `Auto`, `RTL` and `LTR` direction for the editor and
-  preview panes; the surrounding chrome, menus and dialogs stay fixed LTR;
+- RTL support: manual `Auto`, `RTL` and `LTR` direction for the editor pane;
+  the preview always follows automatic document detection and cannot be
+  switched manually; the surrounding chrome, menus and dialogs stay fixed LTR;
   Vazirmatn for UI and RTL prose; Arabic is the reference RTL language for
   samples, docs and screenshots.
-- Dark and light themes with persisted preferences.
+- Dark and light themes with persisted preferences, plus persisted window size
+  and maximized state.
 - Desktop features: file open/save/save as, recents, unsaved-changes guard,
-  drag and drop, formatting toolbar, shortcuts, zoom, wrap toggle and a
-  draggable editor/preview splitter.
+  drag and drop, formatting toolbar (including H3/H4 and table insertion),
+  shortcuts, zoom, wrap toggle, aligned tooltips and a draggable
+  editor/preview splitter.
 
 ## Git workflow (mandatory)
 
@@ -156,11 +159,13 @@ Before merging a feature branch into `dev`, and again on the merge result:
    Stderr must be empty. The `--eval "<qml expression>"` hook can capture
    states such as `openBrandMenu()`, `aboutOpen=true`, or a dirty-document
    confirm dialog.
-4. **Check RTL and LTR**: the editor and preview panes must switch direction
-   independently while the window chrome stays fixed LTR; code blocks must
-   remain left-to-right and left-aligned; Arabic text must use Vazirmatn with
-   proper shaping. Reading mode must stay read-only and the editor must keep
-   its visual Markdown styling in Write and Split modes.
+4. **Check RTL and LTR**: the editor direction pill must change editor text
+   direction and paragraph alignment (RTL right-aligned, LTR left-aligned)
+   while the preview follows automatic document detection with no manual
+   control and the window chrome stays fixed LTR; code blocks must remain
+   left-to-right and left-aligned; Arabic text must use Vazirmatn with proper
+   shaping. Reading mode must stay read-only and the editor must keep its
+   visual Markdown styling in Write and Split modes.
 5. **Check the worktree** is clean (`git status`) and only intended files are
    staged.
 
@@ -216,8 +221,9 @@ aligned with it.
   sample documents working; `--sample ar|en` selects them.
 - In Arabic (and any RTL document):
   - Apply RTL to the editor and preview panes only; keep the chrome, toolbar,
-    menus and dialogs fixed LTR. Changing one pane's direction must never
-    change the other pane or the rest of the application.
+    menus and dialogs fixed LTR. Changing the editor direction must never
+    change the preview or the rest of the application; the preview direction
+    is automatic and has no manual toggle.
   - Right-align RTL prose, headings, list markers, quote bars and table
     columns inside a right-to-left pane.
   - Keep code spans and entire code blocks **left-to-right and left-aligned**,
@@ -252,6 +258,7 @@ qml/BlockView.qml         Recursive block rendering (headings, lists, quotes)
 qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
 qml/CodeBlock.qml         Forced-LTR code block card with copy action
 qml/TableBlock.qml        GFM table renderer
+qml/AppToolTip.qml        Centred themed tooltip with bottom-edge flipping
 qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
 tests/tst_markdown.cpp    Qt Test coverage for parser, preferences and document controller
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
@@ -275,20 +282,29 @@ Implementation guardrails:
 - The preview is rendered from parser block maps by QML components, not by
   injecting raw Markdown HTML into a `Text` element. Raw HTML in Markdown must
   stay escaped; link schemes must stay allow-listed.
-- `Theme.editorRtl` and `Theme.previewRtl` drive `LayoutMirroring` for the
-  editor and preview panes only, through `App.editorDirectionMode` and
-  `App.previewDirectionMode` (both default to automatic document detection).
-  Window chrome, menus and dialogs do not mirror. Preview body text relies on
+- `Theme.editorRtl` drives editor `LayoutMirroring` through
+  `App.editorDirectionMode` (default `auto`). `Theme.previewRtl` is always
+  `Doc.autoRtl`; there is no preview direction button or preview direction
+  preference. Window chrome, menus and dialogs do not mirror. The editor
+  `TextArea` opts out of `LayoutMirroring` and uses explicit alignment, while
+  `EditorBridge` sets the document `QTextOption` direction and invalidates
+  existing block layouts when direction changes. Preview body text relies on
   Qt's mirrored alignment (`Text.AlignLeft` becomes visually right-aligned in
   RTL); code and table cells explicitly disable mirroring where literal LTR or
   left/right semantics are required.
+- All custom tooltips use `AppToolTip` so they remain centred on their trigger
+  control and flip above near the bottom of the window. `AppController`
+  persists window width, height and maximized state via `windowState()` and
+  `saveWindowState()`; QML restores and updates them around normal window
+  events and close.
 - Reading mode hides the editor, releases its focus and sets it read-only so
   keyboard input or paste cannot modify the document. The editor's
   `MarkdownHighlighter` keeps Markdown markers visible while visualizing
   heading hierarchy, bold/italic/strikethrough, inline code, links and dark
   Nordic code blocks in Write and Split modes.
 - Editor formatting commands must keep the Markdown source portable and use
-  Arabic placeholders when the active document is RTL.
+  Arabic placeholders when the editor direction is RTL. The toolbar includes
+  H1-H4 headings and a table-layout insertion button.
 - QSettings uses organization/application name `Eddora`; test runs must set
   `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
   preferences.

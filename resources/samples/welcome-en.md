@@ -1,6 +1,6 @@
 # Welcome to Eddora
 
-Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by Nordic clarity and an ivory-paper preview. It gives right-to-left languages the same care as English: each pane follows the text direction, and you can switch the editor or preview independently between **RTL** and **LTR**.
+Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by Nordic clarity and an ivory-paper preview. It gives right-to-left languages the same care as English: the editor pane can switch between **RTL** and **LTR**, while the preview always follows the automatically detected document direction.
 
 > Good tools disappear while you write. Eddora keeps the preview close, the chrome quiet, and your words in focus.
 
@@ -12,7 +12,7 @@ Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by N
 - Live preview with *rich* typography and [safe links](https://www.markdownguide.org/)
 - Code blocks that always stay **left-to-right**, even in Arabic documents
 - Nordic light and dark themes, with Vazirmatn for Arabic prose, Cormorant Garamond for display headings and JetBrains Mono for code
-- A draggable split view with independent RTL and LTR direction for the editor and preview
+- A draggable split view with manual editor direction and automatic preview direction
 
 ## A small checklist
 
@@ -65,4 +65,4 @@ Ctrl+E  # inline code
 | Toggle theme | `Ctrl+Shift+D` |
 | Zoom text | `Ctrl+=` / `Ctrl+-` |
 
-Click the **RTL / LTR** pill in the editor or preview header to switch that pane's direction. Try writing a line of Arabic in this English document and press `Ctrl+Shift+X` to cycle the active pane's direction while the rest of the window stays put.
+Click the **RTL / LTR** pill in the editor header to switch the editor pane's direction. The preview always follows the automatically detected document direction. Try writing a line of Arabic in this English document and press `Ctrl+Shift+X` to cycle the editor's direction while the rest of the window stays put.
