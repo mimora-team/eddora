@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
                                    QStringLiteral("Override the theme for this run (dark or light)."),
                                    QStringLiteral("theme"));
     QCommandLineOption directionOption(QStringLiteral("direction"),
-                                       QStringLiteral("Override editor and preview direction (auto, rtl or ltr)."),
+                                       QStringLiteral("Override editor direction (auto, rtl or ltr)."),
                                        QStringLiteral("direction"));
     QCommandLineOption viewOption(QStringLiteral("view"),
                                   QStringLiteral("Override view mode (edit, split or preview)."),
@@ -123,11 +123,8 @@ int main(int argc, char *argv[])
         if (theme == QLatin1String("light") || theme == QLatin1String("dark"))
             appController.setDark(theme == QLatin1String("dark"));
     }
-    if (cli.isSet(directionOption)) {
-        const QString direction = cli.value(directionOption).toLower();
-        appController.setEditorDirectionMode(direction);
-        appController.setPreviewDirectionMode(direction);
-    }
+    if (cli.isSet(directionOption))
+        appController.setEditorDirectionMode(cli.value(directionOption).toLower());
     if (cli.isSet(viewOption))
         appController.setViewMode(cli.value(viewOption).toLower());
 

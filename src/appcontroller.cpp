@@ -34,9 +34,6 @@ AppController::AppController(QObject *parent)
     const QString editorDir = settings->value(QStringLiteral("editorDirectionMode"), fallbackDir).toString();
     if (editorDir == QLatin1String("auto") || editorDir == QLatin1String("rtl") || editorDir == QLatin1String("ltr"))
         m_editorDirectionMode = editorDir;
-    const QString previewDir = settings->value(QStringLiteral("previewDirectionMode"), fallbackDir).toString();
-    if (previewDir == QLatin1String("auto") || previewDir == QLatin1String("rtl") || previewDir == QLatin1String("ltr"))
-        m_previewDirectionMode = previewDir;
     const QString view = settings->value(QStringLiteral("viewMode"), QStringLiteral("split")).toString();
     if (view == QLatin1String("edit") || view == QLatin1String("split") || view == QLatin1String("preview"))
         m_viewMode = view;
@@ -62,17 +59,6 @@ void AppController::setEditorDirectionMode(const QString &mode)
     m_editorDirectionMode = mode;
     makeSettings()->setValue(QStringLiteral("editorDirectionMode"), mode);
     emit editorDirectionModeChanged();
-}
-
-void AppController::setPreviewDirectionMode(const QString &mode)
-{
-    if (mode != QLatin1String("auto") && mode != QLatin1String("rtl") && mode != QLatin1String("ltr"))
-        return;
-    if (m_previewDirectionMode == mode)
-        return;
-    m_previewDirectionMode = mode;
-    makeSettings()->setValue(QStringLiteral("previewDirectionMode"), mode);
-    emit previewDirectionModeChanged();
 }
 
 void AppController::setViewMode(const QString &mode)

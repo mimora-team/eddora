@@ -77,7 +77,7 @@ Window {
         }
     }
 
-    function cyclePaneDirection() {
+    function cycleEditorDirection() {
         const cycle = function(current) {
             if (current === "auto")
                 return "rtl";
@@ -85,10 +85,7 @@ Window {
                 return "ltr";
             return "auto";
         };
-        if (App.viewMode === "preview")
-            App.previewDirectionMode = cycle(App.previewDirectionMode);
-        else
-            App.editorDirectionMode = cycle(App.editorDirectionMode);
+        App.editorDirectionMode = cycle(App.editorDirectionMode);
     }
 
     function runFormat(command) {
@@ -282,7 +279,7 @@ Window {
     Shortcut { sequence: "Ctrl+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("inlineCode") }
     Shortcut { sequence: "Ctrl+Shift+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("codeblock") }
 
-    Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cyclePaneDirection() }
+    Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cycleEditorDirection() }
     Shortcut { sequence: "Ctrl+Shift+D"; enabled: !window.modalBlocking; onActivated: App.toggleTheme() }
     Shortcut { sequence: "Ctrl+1"; enabled: !window.modalBlocking; onActivated: window.setViewMode("edit") }
     Shortcut { sequence: "Ctrl+2"; enabled: !window.modalBlocking; onActivated: window.setViewMode("split") }

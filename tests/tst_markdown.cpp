@@ -219,27 +219,19 @@ private slots:
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), expected);
     }
 
-    void paneDirectionsAreIndependent()
+    void editorDirectionPersists()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
-        const QString settingsPath = dir.filePath(QStringLiteral("pane-direction.ini"));
+        const QString settingsPath = dir.filePath(QStringLiteral("editor-direction.ini"));
         qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
 
         {
             AppController app;
             QCOMPARE(app.editorDirectionMode(), QStringLiteral("auto"));
-            QCOMPARE(app.previewDirectionMode(), QStringLiteral("auto"));
-
             app.setEditorDirectionMode(QStringLiteral("ltr"));
             QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
-            QCOMPARE(app.previewDirectionMode(), QStringLiteral("auto"));
-
-            app.setPreviewDirectionMode(QStringLiteral("rtl"));
-            QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
-            QCOMPARE(app.previewDirectionMode(), QStringLiteral("rtl"));
-
             app.setEditorDirectionMode(QStringLiteral("invalid"));
             QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
         }
@@ -247,7 +239,6 @@ private slots:
         {
             AppController restored;
             QCOMPARE(restored.editorDirectionMode(), QStringLiteral("ltr"));
-            QCOMPARE(restored.previewDirectionMode(), QStringLiteral("rtl"));
         }
 
         if (previous.isEmpty())

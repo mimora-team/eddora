@@ -371,9 +371,8 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            // Click to switch the page direction manually between RTL and LTR.
-            // The choice is explicit and stays in sync with the title-bar
-            // Auto / RTL / LTR control.
+            // Click to switch the editor direction manually between RTL and
+            // LTR. The preview always follows automatic document detection.
             Rectangle {
                 id: directionButton
                 Layout.alignment: Qt.AlignVCenter
@@ -490,6 +489,7 @@ Rectangle {
 
         TextArea {
             id: editor
+            LayoutMirroring.enabled: false
             width: App.editorWrap ? scroll.width
                                   : Math.max(scroll.width, contentWidth + 64)
             height: Math.max(scroll.height, contentHeight)
