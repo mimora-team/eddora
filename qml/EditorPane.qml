@@ -8,6 +8,7 @@ Rectangle {
     id: root
     property bool loading: false
     property bool darkMode: Theme.dark
+    property int fontPx: App.fontSize
     readonly property bool paneRtl: Theme.editorRtl
     readonly property bool readingMode: App.viewMode === "preview"
     property int cursorLine: 1
@@ -29,6 +30,7 @@ Rectangle {
     LayoutMirroring.childrenInherit: true
 
     onDarkModeChanged: Editor.setPalette(Theme.editorPalette)
+    onFontPxChanged: Editor.setBasePixelSize(fontPx)
     onPaneRtlChanged: Editor.setRtl(paneRtl)
     onVisibleChanged: {
         if (!visible)
@@ -315,6 +317,7 @@ Rectangle {
 
     Component.onCompleted: {
         Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
+        Editor.setBasePixelSize(fontPx);
         Editor.setRtl(paneRtl);
         updateCursorInfo();
     }

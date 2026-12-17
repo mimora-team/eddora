@@ -21,6 +21,7 @@ public:
                             const QString &monoFamily);
     Q_INVOKABLE void setPalette(const QVariantMap &palette);
     Q_INVOKABLE void setRtl(bool rtl);
+    Q_INVOKABLE void setBasePixelSize(int pixelSize);
 
 private:
     void applyDirection();

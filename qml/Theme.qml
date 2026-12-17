@@ -261,7 +261,12 @@ QtObject {
         "code": p.editorCode,
         "inlineCode": p.inlineCode,
         "inlineCodeBg": p.inlineCodeBg,
-        "quote": p.textSecondary
+        "quote": p.textSecondary,
+        "codeBlockBg": code.codeBg,
+        "codeBlockHeader": code.codeHeader,
+        "codeBlockText": code.codeText,
+        "codeBlockMuted": code.codeMuted,
+        "codeBlockGold": code.codeGold
     })
 
     function alpha(color, a) {

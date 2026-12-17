@@ -141,24 +141,52 @@ void MarkdownHighlighter::setMonoFamily(const QString &family)
     rehighlight();
 }
 
+void MarkdownHighlighter::setBasePixelSize(int pixelSize)
+{
+    const int clamped = qBound(10, pixelSize, 40);
+    if (m_basePixelSize == clamped)
+        return;
+    m_basePixelSize = clamped;
+    applyPalette();
+    rehighlight();
+}
+
+void MarkdownHighlighter::setPixelSize(QTextCharFormat &format, qreal pixelSize) const
+{
+    format.setProperty(QTextFormat::FontPixelSize, pixelSize);
+}
+
 void MarkdownHighlighter::applyPalette()
 {
     const QColor heading = colorFrom(m_palette, QStringLiteral("heading"), QStringLiteral("#F3EDE5"));
     const QColor marker = colorFrom(m_palette, QStringLiteral("marker"), QStringLiteral("#F08A6A"));
     const QColor faint = colorFrom(m_palette, QStringLiteral("faint"), QStringLiteral("#77736C"));
     const QColor link = colorFrom(m_palette, QStringLiteral("link"), QStringLiteral("#5FC4BA"));
-    const QColor code = colorFrom(m_palette, QStringLiteral("code"), QStringLiteral("#E6E1D8"));
     const QColor inlineCode = colorFrom(m_palette, QStringLiteral("inlineCode"), QStringLiteral("#F0B08F"));
     const QColor inlineCodeBg = colorFrom(m_palette, QStringLiteral("inlineCodeBg"), QStringLiteral("#33261F"));
     const QColor quote = colorFrom(m_palette, QStringLiteral("quote"), QStringLiteral("#A5A097"));
+    const QColor codeBlockBg = colorFrom(m_palette, QStringLiteral("codeBlockBg"), QStringLiteral("#071C2F"));
+    const QColor codeBlockHeader = colorFrom(m_palette, QStringLiteral("codeBlockHeader"), QStringLiteral("#051625"));
+    const QColor codeBlockText = colorFrom(m_palette, QStringLiteral("codeBlockText"), QStringLiteral("#F3F0E7"));
+    const QColor codeBlockMuted = colorFrom(m_palette, QStringLiteral("codeBlockMuted"), QStringLiteral("#8FA7BA"));
+    const QColor codeBlockGold = colorFrom(m_palette, QStringLiteral("codeBlockGold"), QStringLiteral("#D4AF37"));
 
-    m_headingMarker = QTextCharFormat();
-    m_headingMarker.setForeground(marker);
-    m_headingMarker.setFontWeight(QFont::Bold);
+    static const qreal headingScale[6] = { 1.68, 1.42, 1.24, 1.12, 1.04, 1.0 };
+    static const int headingWeight[6] = {
+        QFont::Bold, QFont::Bold, QFont::DemiBold, QFont::DemiBold, QFont::Medium, QFont::Medium
+    };
+    for (int i = 0; i < 6; ++i) {
+        const qreal px = m_basePixelSize * headingScale[i];
+        m_headingText[i] = QTextCharFormat();
+        m_headingText[i].setForeground(heading);
+        m_headingText[i].setFontWeight(headingWeight[i]);
+        setPixelSize(m_headingText[i], px);
 
-    m_headingText = QTextCharFormat();
-    m_headingText.setForeground(heading);
-    m_headingText.setFontWeight(QFont::Bold);
+        m_headingMarker[i] = QTextCharFormat();
+        m_headingMarker[i].setForeground(marker);
+        m_headingMarker[i].setFontWeight(headingWeight[i]);
+        setPixelSize(m_headingMarker[i], px);
+    }
 
     m_quoteMarker = QTextCharFormat();
     m_quoteMarker.setForeground(marker);
@@ -170,15 +198,18 @@ void MarkdownHighlighter::applyPalette()
     const QStringList monoFamilies = { m_monoFamily };
 
     m_fenceLine = QTextCharFormat();
-    m_fenceLine.setForeground(faint);
+    m_fenceLine.setForeground(codeBlockMuted);
+    m_fenceLine.setBackground(QBrush(codeBlockHeader));
     m_fenceLine.setFontFamilies(monoFamilies);
 
     m_fenceInfo = QTextCharFormat();
-    m_fenceInfo.setForeground(marker);
+    m_fenceInfo.setForeground(codeBlockGold);
+    m_fenceInfo.setBackground(QBrush(codeBlockHeader));
     m_fenceInfo.setFontFamilies(monoFamilies);
 
     m_codeBlock = QTextCharFormat();
-    m_codeBlock.setForeground(code);
+    m_codeBlock.setForeground(codeBlockText);
+    m_codeBlock.setBackground(QBrush(codeBlockBg));
     m_codeBlock.setFontFamilies(monoFamilies);
 
     m_inlineCode = QTextCharFormat();
@@ -269,14 +300,11 @@ void MarkdownHighlighter::highlightBlock(const QString &text)
         static const QRegularExpression headingRe(QStringLiteral("^( {0,3})(#{1,6})(?:[ \\t]+(.*?))?[ \\t]*$"));
         const QRegularExpressionMatch m = headingRe.match(text);
         if (m.hasMatch()) {
-            formatRange(m.capturedStart(2), m.capturedLength(2), m_headingMarker);
-            const int restStart = m.capturedStart(3);
-            if (restStart >= 0) {
-                // The space between the hashes and the title stays plain.
-                formatRange(m.capturedStart(2) + m.capturedLength(2),
-                            restStart - (m.capturedStart(2) + m.capturedLength(2)), m_syntax);
-                formatRange(restStart, m.capturedLength(3), m_headingText);
-            }
+            const int level = qBound(1, m.capturedLength(2), 6) - 1;
+            // The whole heading grows to match the preview hierarchy, while
+            // the visible markdown hashes keep their gold marker color.
+            formatRange(0, n, m_headingText[level]);
+            formatRange(m.capturedStart(2), m.capturedLength(2), m_headingMarker[level]);
             return;
         }
     }
