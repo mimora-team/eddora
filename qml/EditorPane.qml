@@ -9,6 +9,7 @@ Rectangle {
     property bool loading: false
     property bool darkMode: Theme.dark
     readonly property bool paneRtl: Theme.editorRtl
+    readonly property bool readingMode: App.viewMode === "preview"
     property int cursorLine: 1
     property int cursorColumn: 1
 
@@ -29,6 +30,14 @@ Rectangle {
 
     onDarkModeChanged: Editor.setPalette(Theme.editorPalette)
     onPaneRtlChanged: Editor.setRtl(paneRtl)
+    onVisibleChanged: {
+        if (!visible)
+            releaseFocus();
+    }
+    onReadingModeChanged: {
+        if (readingMode)
+            releaseFocus();
+    }
     onLoadingChanged: {
         if (!loading)
             updateCursorInfo();
@@ -50,7 +59,13 @@ Rectangle {
     }
 
     function focusEditor() {
-        editor.forceActiveFocus();
+        if (!readingMode)
+            editor.forceActiveFocus();
+    }
+
+    function releaseFocus() {
+        if (editor.activeFocus)
+            editor.focus = false;
     }
 
     function updateCursorInfo() {
@@ -477,6 +492,8 @@ Rectangle {
             height: Math.max(scroll.height, contentHeight)
             wrapMode: App.editorWrap ? TextEdit.Wrap : TextEdit.NoWrap
             textFormat: TextEdit.PlainText
+            readOnly: root.readingMode
+            activeFocusOnPress: !root.readingMode
             selectByMouse: true
             persistentSelection: true
             leftPadding: 30

@@ -72,6 +72,8 @@ Window {
         App.viewMode = mode;
         if (mode !== "preview") {
             Qt.callLater(function() { editorPane.focusEditor(); });
+        } else {
+            editorPane.releaseFocus();
         }
     }
 
