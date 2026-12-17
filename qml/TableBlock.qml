@@ -18,9 +18,9 @@ Rectangle {
     implicitHeight: tableColumn.implicitHeight
     height: implicitHeight
     radius: 11
-    color: Theme.surface
+    color: Theme.previewSurface
     border.width: 1
-    border.color: Theme.border
+    border.color: Theme.previewBorder
     clip: true
 
     function alignmentFor(col) {
@@ -51,7 +51,7 @@ Rectangle {
         Rectangle {
             width: parent.width
             height: headerLayout.implicitHeight
-            color: Theme.tableHeader
+            color: Theme.previewTableHeader
 
             RowLayout {
                 id: headerLayout
@@ -85,11 +85,11 @@ Rectangle {
                             font.family: Theme.proseFont
                             font.pixelSize: App.fontSize
                             font.weight: Font.DemiBold
-                            color: Theme.text
+                            color: Theme.previewHeading
                             lineHeight: 1.05
                             horizontalAlignment: root.alignmentFor(headerCell.index)
                             LayoutMirroring.enabled: false
-                            linkColor: Theme.link
+                            linkColor: Theme.previewLink
                             onLinkActivated: (link) => App.openUrl(link)
                         }
                     }
@@ -108,13 +108,13 @@ Rectangle {
 
                 width: tableColumn.width
                 height: rowLayout.implicitHeight
-                color: index % 2 === 0 ? Theme.surface : Theme.tableStripe
+                color: index % 2 === 0 ? Theme.previewSurface : Theme.previewTableStripe
 
                 Rectangle {
                     anchors.top: parent.top
                     width: parent.width
                     height: 1
-                    color: Theme.border
+                    color: Theme.previewBorder
                 }
 
                 RowLayout {
@@ -148,11 +148,11 @@ Rectangle {
                                 wrapMode: Text.Wrap
                                 font.family: Theme.proseFont
                                 font.pixelSize: App.fontSize
-                                color: Theme.text
+                                color: Theme.previewText
                                 lineHeight: 1.05
                                 horizontalAlignment: root.alignmentFor(dataCell.index)
                                 LayoutMirroring.enabled: false
-                                linkColor: Theme.link
+                                linkColor: Theme.previewLink
                                 onLinkActivated: (link) => App.openUrl(link)
                             }
                         }

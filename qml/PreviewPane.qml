@@ -21,7 +21,7 @@ Rectangle {
     radius: 14
     color: Theme.previewBg
     border.width: 1
-    border.color: Theme.border
+    border.color: Theme.previewBorder
     clip: true
     LayoutMirroring.enabled: Theme.rtl
     LayoutMirroring.childrenInherit: true
@@ -62,7 +62,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1
-            color: Theme.border
+            color: Theme.previewBorder
             opacity: 0.75
         }
 
@@ -80,7 +80,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "eye"
                     size: 14
-                    color: Theme.textSecondary
+                    color: Theme.previewSecondary
                 }
 
                 Text {
@@ -90,7 +90,7 @@ Rectangle {
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
                     font.letterSpacing: 1.4
-                    color: Theme.textSecondary
+                    color: Theme.previewSecondary
                 }
             }
 
@@ -102,9 +102,9 @@ Rectangle {
                 width: rtlBadge.implicitWidth + 16
                 height: 21
                 radius: 6
-                color: Theme.accentSoft
+                color: Theme.previewGoldSoft
                 border.width: 1
-                border.color: Theme.accentBorder
+                border.color: Theme.previewGoldBorder
 
                 Text {
                     id: rtlBadge
@@ -114,7 +114,7 @@ Rectangle {
                     font.pixelSize: 10
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
-                    color: Theme.accent
+                    color: Theme.previewGoldStrong
                 }
             }
 
@@ -126,7 +126,7 @@ Rectangle {
                 font.pixelSize: 10
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.6
-                color: Theme.textMuted
+                color: Theme.previewMuted
             }
         }
     }
@@ -142,6 +142,8 @@ Rectangle {
         contentWidth: availableWidth
         ScrollBar.vertical: AppScrollBar {
             policy: ScrollBar.AsNeeded
+            barColor: Theme.previewScrollbar
+            activeColor: Theme.previewGold
         }
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
@@ -179,15 +181,15 @@ Rectangle {
                     width: 56
                     height: 56
                     radius: 16
-                    color: Theme.surfaceAlt
+                    color: Theme.previewSurface
                     border.width: 1
-                    border.color: Theme.border
+                    border.color: Theme.previewBorder
 
                     Icon {
                         anchors.centerIn: parent
                         name: "file-text"
                         size: 24
-                        color: Theme.textMuted
+                        color: Theme.previewMuted
                     }
                 }
 
@@ -199,7 +201,7 @@ Rectangle {
                     font.family: Theme.proseFont
                     font.pixelSize: 17
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: Theme.previewHeading
                 }
 
                 Text {
@@ -210,7 +212,7 @@ Rectangle {
                     wrapMode: Text.Wrap
                     font.family: Theme.proseFont
                     font.pixelSize: 13
-                    color: Theme.textSecondary
+                    color: Theme.previewSecondary
                     lineHeight: 1.05
                 }
             }
