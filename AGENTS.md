@@ -137,3 +137,66 @@ Before merging a feature branch into `dev`, and again on the merge result:
 5. **Check the worktree** is clean (`git status`) and only intended files are
    staged.
 
+## Brand, language and RTL rules
+
+The visual source of truth is
+`docs/Eddora Nordic App Branding Board.png`. Keep the app, docs and screenshots
+aligned with it.
+
+### Brand identity
+
+- Name: **Eddora** (never “Markdower” or “Eddora Editor”). Tagline:
+  `WRITE • ORGANIZE • EXPLORE`.
+- Logo: the serif **E** crossed by a quill inside a rounded square. Use the
+  bundled `eddora-icon-dark` / `eddora-icon-light` assets (and monochrome mark
+  where a neutral glyph is needed); do not draw an unrelated book icon or use
+  emoji as a logo.
+- Palette (brand constants, defined in `qml/Theme.qml`):
+  - Nordic Blue `#0B2D4B` — primary ink/surfaces and primary actions.
+  - Fjord Blue `#4A7CA6` — secondary blue, links and cool highlights.
+  - Ivory Cream `#F7F6F1` — paper/preview, light surfaces and text on navy.
+  - Stone Gray `#6B7280` — muted UI text and borders.
+  - Rune Gold `#D4AF37` — restrained accent: heading rules, focus details,
+    active controls and dark-theme primary emphasis.
+- Typography:
+  - **Vazirmatn** — UI and RTL (Arabic/Persian) prose, including headings in
+    RTL documents.
+  - **Cormorant Garamond** — Eddora wordmark and display headings in English /
+    LTR documents.
+  - **JetBrains Mono** — code, code blocks and code-block headers.
+- Theme direction:
+  - **Dark theme** is “Nordic night”: deep Nordic-blue window, chrome and
+    editor, ivory text, rune-gold accents, and the preview rendered on an ivory
+    paper sheet.
+  - **Light theme** uses ivory-cream surfaces, Nordic-blue text and actions,
+    fjord-blue secondary details and rune-gold accents.
+  - **Code blocks are dark Nordic navy in both themes**, with light syntax
+    colors, a language label and a copy action.
+
+### RTL language for samples, docs and screenshots
+
+- **Arabic is the reference RTL language** for bundled RTL samples, README
+  examples, release screenshots and visual QA. Do not use Persian text or
+  Persian-specific letters in RTL screenshots.
+- Keep at least the Arabic (`welcome-ar.md`) and English (`welcome-en.md`)
+  sample documents working; `--sample ar|en` selects them.
+- In Arabic (and any RTL document):
+  - Mirror the chrome, toolbar, preview, menus and dialogs.
+  - Right-align RTL prose, headings, list markers, quote bars and table
+    columns.
+  - Keep code spans and entire code blocks **left-to-right and left-aligned**,
+    even when code contains Arabic comments or strings.
+  - Use Vazirmatn for Arabic prose; never italicise or letterspace Arabic
+    script as a styling gimmick.
+
+### Asset rules
+
+- All fonts, icons and logos are compiled into the binary via `resources.qrc`
+  so Eddora works offline.
+- Preserve third-party license files with the corresponding assets:
+  `resources/fonts/*-OFL.txt` for fonts and `resources/icons/LICENSE` for
+  Lucide icons.
+- Regenerate curated screenshots in `docs/screenshots/` when branding, theme,
+  layout or sample documents change. Keep local/debug screenshots out of Git.
+
+
