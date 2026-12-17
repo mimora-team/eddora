@@ -221,15 +221,6 @@ Window {
         });
     }
 
-    function loadSample(language) {
-        brandMenuOpen = false;
-        guardUnsaved(function() {
-            Doc.loadWelcome(language);
-            afterDocumentLoaded();
-            showToast(language === "en" ? "Loaded English sample" : "Loaded Arabic sample");
-        });
-    }
-
     onClosing: function(close) {
         if (!forceClose && Doc.dirty) {
             close.accepted = false;
@@ -1076,46 +1067,6 @@ Window {
                                 window.brandMenuOpen = false;
                                 window.saveAsDocument();
                             }
-                        }
-
-                        Item {
-                            width: parent.width
-                            height: 13
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: 6
-                                width: parent.width - 12
-                                height: 1
-                                color: Theme.border
-                            }
-                        }
-
-                        Text {
-                            width: parent.width
-                            leftPadding: 10
-                            rightPadding: 0
-                            topPadding: 2
-                            bottomPadding: 4
-                            text: "SAMPLES"
-                            horizontalAlignment: Text.AlignLeft
-                            font.family: Theme.proseFont
-                            font.pixelSize: 10
-                            font.weight: Font.DemiBold
-                            font.letterSpacing: 1.3
-                            color: Theme.textMuted
-                        }
-
-                        MenuRow {
-                            icon: "languages"
-                            title: "Arabic sample"
-                            subtitle: "مستند عربي من اليمين إلى اليسار بخط Vazirmatn"
-                            onClicked: window.loadSample("ar")
-                        }
-                        MenuRow {
-                            icon: "file-text"
-                            title: "English sample"
-                            subtitle: "Left-to-right starter document"
-                            onClicked: window.loadSample("en")
                         }
 
                         Item {
