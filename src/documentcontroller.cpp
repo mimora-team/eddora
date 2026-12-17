@@ -16,10 +16,10 @@ constexpr int kMaxRecentFiles = 8;
 
 std::unique_ptr<QSettings> makeSettings()
 {
-    const QString testSettings = qEnvironmentVariable("MARKDOWER_TEST_SETTINGS");
+    const QString testSettings = qEnvironmentVariable("EDDORA_TEST_SETTINGS");
     if (!testSettings.isEmpty())
         return std::make_unique<QSettings>(testSettings, QSettings::IniFormat);
-    return std::make_unique<QSettings>(QStringLiteral("Markdower"), QStringLiteral("Markdower"));
+    return std::make_unique<QSettings>(QStringLiteral("Eddora"), QStringLiteral("Eddora"));
 }
 
 QString localPathFromUrl(const QUrl &url)

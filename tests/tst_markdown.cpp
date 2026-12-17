@@ -41,7 +41,7 @@ class MarkdownTests : public QObject
 private slots:
     void initTestCase()
     {
-        qputenv("MARKDOWER_TEST_SETTINGS", QDir::tempPath().toUtf8() + "/markdower-test-settings.ini");
+        qputenv("EDDORA_TEST_SETTINGS", QDir::tempPath().toUtf8() + "/eddora-test-settings.ini");
     }
 
     void headingsAndParagraphs()
