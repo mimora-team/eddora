@@ -42,6 +42,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.2.3" date="2026-12-17">
+      <description>
+        <p>Build both Intel and Apple-silicon macOS DMGs on Intel runners from Qt's universal package, avoiding capacity delays on GitHub-hosted arm64 runners so every release download publishes reliably.</p>
+      </description>
+    </release>
     <release version="1.2.2" date="2026-12-17">
       <description>
         <p>Automatically retry release packaging jobs when GitHub-hosted macOS arm64 runners are temporarily unavailable, so every download is published together.</p>
