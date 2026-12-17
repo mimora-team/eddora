@@ -41,7 +41,7 @@ class MarkdownTests : public QObject
 private slots:
     void initTestCase()
     {
-        qputenv("MARKDOWER_TEST_SETTINGS", QDir::tempPath().toUtf8() + "/markdower-test-settings.ini");
+        qputenv("EDDORA_TEST_SETTINGS", QDir::tempPath().toUtf8() + "/eddora-test-settings.ini");
     }
 
     void headingsAndParagraphs()
@@ -214,6 +214,21 @@ private slots:
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), QStringLiteral("C:/notes/images/diagram.png"));
     }
 
+    void arabicSampleIsDefaultRtlSample()
+    {
+        DocumentController doc;
+        doc.loadWelcome();
+        QCOMPARE(doc.fileName(), QStringLiteral("welcome-ar.md"));
+        QVERIFY(doc.autoRtl());
+        QVERIFY(doc.wordCount() > 40);
+        QVERIFY(doc.lineCount() > 20);
+        QVERIFY(!doc.dirty());
+
+        doc.loadWelcome("en");
+        QCOMPARE(doc.fileName(), QStringLiteral("welcome-en.md"));
+        QVERIFY(!doc.autoRtl());
+    }
+
     void documentStatsAndAutoDirection()
     {
         DocumentController doc;
@@ -255,6 +270,21 @@ private slots:
         QCOMPARE(other.text(), doc.text());
         QVERIFY(other.autoRtl());
         QCOMPARE(other.fileName(), QStringLiteral("note.md"));
+
+        // A CRLF document must load clean, normalised to LF so the QML
+        // TextArea does not immediately report an edit.
+        const QString crlfPath = dir.filePath(QStringLiteral("crlf.md"));
+        QFile crlfFile(crlfPath);
+        QVERIFY(crlfFile.open(QIODevice::WriteOnly));
+        crlfFile.write("\xEF\xBB\xBF# Title\r\n\r\nBody line\r\n");
+        crlfFile.close();
+
+        DocumentController windowsDoc;
+        windowsDoc.newDocument();
+        QVERIFY(windowsDoc.loadFile(QUrl::fromLocalFile(crlfPath)));
+        QCOMPARE(windowsDoc.text(), QStringLiteral("# Title\n\nBody line\n"));
+        QVERIFY(!windowsDoc.dirty());
+        QCOMPARE(windowsDoc.lineCount(), 4);
     }
 };
 

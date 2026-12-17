@@ -6,32 +6,34 @@
 #include <QSettings>
 #include <QUrl>
 
+#include <memory>
+
 namespace {
 constexpr int kMinFontSize = 11;
 constexpr int kMaxFontSize = 24;
 
-QSettings makeSettings()
+std::unique_ptr<QSettings> makeSettings()
 {
-    const QString testSettings = qEnvironmentVariable("MARKDOWER_TEST_SETTINGS");
-    return testSettings.isEmpty()
-               ? QSettings(QStringLiteral("Markdower"), QStringLiteral("Markdower"))
-               : QSettings(testSettings, QSettings::IniFormat);
+    const QString testSettings = qEnvironmentVariable("EDDORA_TEST_SETTINGS");
+    if (!testSettings.isEmpty())
+        return std::make_unique<QSettings>(testSettings, QSettings::IniFormat);
+    return std::make_unique<QSettings>(QStringLiteral("Eddora"), QStringLiteral("Eddora"));
 }
 } // namespace
 
 AppController::AppController(QObject *parent)
     : QObject(parent)
 {
-    QSettings settings = makeSettings();
-    m_dark = settings.value(QStringLiteral("theme"), QStringLiteral("dark")).toString() != QLatin1String("light");
-    const QString dir = settings.value(QStringLiteral("directionMode"), QStringLiteral("auto")).toString();
+    auto settings = makeSettings();
+    m_dark = settings->value(QStringLiteral("theme"), QStringLiteral("dark")).toString() != QLatin1String("light");
+    const QString dir = settings->value(QStringLiteral("directionMode"), QStringLiteral("auto")).toString();
     if (dir == QLatin1String("auto") || dir == QLatin1String("rtl") || dir == QLatin1String("ltr"))
         m_directionMode = dir;
-    const QString view = settings.value(QStringLiteral("viewMode"), QStringLiteral("split")).toString();
+    const QString view = settings->value(QStringLiteral("viewMode"), QStringLiteral("split")).toString();
     if (view == QLatin1String("edit") || view == QLatin1String("split") || view == QLatin1String("preview"))
         m_viewMode = view;
-    m_fontSize = qBound(kMinFontSize, settings.value(QStringLiteral("fontSize"), 15).toInt(), kMaxFontSize);
-    m_editorWrap = settings.value(QStringLiteral("editorWrap"), true).toBool();
+    m_fontSize = qBound(kMinFontSize, settings->value(QStringLiteral("fontSize"), 15).toInt(), kMaxFontSize);
+    m_editorWrap = settings->value(QStringLiteral("editorWrap"), true).toBool();
 }
 
 void AppController::setDark(bool value)
@@ -39,7 +41,7 @@ void AppController::setDark(bool value)
     if (m_dark == value)
         return;
     m_dark = value;
-    makeSettings().setValue(QStringLiteral("theme"), m_dark ? QStringLiteral("dark") : QStringLiteral("light"));
+    makeSettings()->setValue(QStringLiteral("theme"), m_dark ? QStringLiteral("dark") : QStringLiteral("light"));
     emit darkChanged();
 }
 
@@ -50,7 +52,7 @@ void AppController::setDirectionMode(const QString &mode)
     if (m_directionMode == mode)
         return;
     m_directionMode = mode;
-    makeSettings().setValue(QStringLiteral("directionMode"), mode);
+    makeSettings()->setValue(QStringLiteral("directionMode"), mode);
     emit directionModeChanged();
 }
 
@@ -61,7 +63,7 @@ void AppController::setViewMode(const QString &mode)
     if (m_viewMode == mode)
         return;
     m_viewMode = mode;
-    makeSettings().setValue(QStringLiteral("viewMode"), mode);
+    makeSettings()->setValue(QStringLiteral("viewMode"), mode);
     emit viewModeChanged();
 }
 
@@ -71,7 +73,7 @@ void AppController::setFontSize(int size)
     if (m_fontSize == clamped)
         return;
     m_fontSize = clamped;
-    makeSettings().setValue(QStringLiteral("fontSize"), m_fontSize);
+    makeSettings()->setValue(QStringLiteral("fontSize"), m_fontSize);
     emit fontSizeChanged();
 }
 
@@ -80,7 +82,7 @@ void AppController::setEditorWrap(bool wrap)
     if (m_editorWrap == wrap)
         return;
     m_editorWrap = wrap;
-    makeSettings().setValue(QStringLiteral("editorWrap"), m_editorWrap);
+    makeSettings()->setValue(QStringLiteral("editorWrap"), m_editorWrap);
     emit editorWrapChanged();
 }
 

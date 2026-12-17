@@ -6,18 +6,32 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+
+#include <memory>
 #include <utility>
 
 namespace {
 
 constexpr int kMaxRecentFiles = 8;
 
-QSettings makeSettings()
+std::unique_ptr<QSettings> makeSettings()
 {
-    const QString testSettings = qEnvironmentVariable("MARKDOWER_TEST_SETTINGS");
-    return testSettings.isEmpty()
-               ? QSettings(QStringLiteral("Markdower"), QStringLiteral("Markdower"))
-               : QSettings(testSettings, QSettings::IniFormat);
+    const QString testSettings = qEnvironmentVariable("EDDORA_TEST_SETTINGS");
+    if (!testSettings.isEmpty())
+        return std::make_unique<QSettings>(testSettings, QSettings::IniFormat);
+    return std::make_unique<QSettings>(QStringLiteral("Eddora"), QStringLiteral("Eddora"));
+}
+
+QString decodeDocument(const QByteArray &data)
+{
+    QString content = QString::fromUtf8(data);
+    if (content.startsWith(QChar(0xFEFF)))
+        content.remove(0, 1);
+    // TextEdit normalises newlines to LF internally; normalise on load too so
+    // simply opening a CRLF document never marks it dirty.
+    content.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+    content.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    return content;
 }
 
 QString localPathFromUrl(const QUrl &url)
@@ -56,8 +70,8 @@ bool isWordChar(QChar ch)
 DocumentController::DocumentController(QObject *parent)
     : QObject(parent)
 {
-    QSettings settings = makeSettings();
-    m_recentFiles = settings.value(QStringLiteral("recentFiles")).toStringList();
+    auto settings = makeSettings();
+    m_recentFiles = settings->value(QStringLiteral("recentFiles")).toStringList();
     m_recentFiles.removeAll(QString());
 }
 
@@ -100,16 +114,14 @@ void DocumentController::loadWelcome(const QString &language)
 {
     const bool english = language.compare(QLatin1String("en"), Qt::CaseInsensitive) == 0;
     const QString resource = english ? QStringLiteral(":/samples/welcome-en.md")
-                                      : QStringLiteral(":/samples/welcome-fa.md");
+                                      : QStringLiteral(":/samples/welcome-ar.md");
     QFile file(resource);
     if (!file.open(QIODevice::ReadOnly)) {
         setLoadedContent(QString(), QString(), QStringLiteral("Untitled.md"), false);
         return;
     }
-    QString content = QString::fromUtf8(file.readAll());
-    if (content.startsWith(QChar(0xFEFF)))
-        content.remove(0, 1);
-    setLoadedContent(content, QString(), english ? QStringLiteral("welcome-en.md") : QStringLiteral("welcome-fa.md"), false);
+    const QString content = decodeDocument(file.readAll());
+    setLoadedContent(content, QString(), english ? QStringLiteral("welcome-en.md") : QStringLiteral("welcome-ar.md"), false);
 }
 
 void DocumentController::newDocument()
@@ -134,9 +146,7 @@ bool DocumentController::loadFile(const QUrl &url)
         emit errorOccurred(tr("Could not open %1: %2").arg(info.fileName(), file.errorString()));
         return false;
     }
-    QString content = QString::fromUtf8(file.readAll());
-    if (content.startsWith(QChar(0xFEFF)))
-        content.remove(0, 1);
+    const QString content = decodeDocument(file.readAll());
     const QString absolute = info.absoluteFilePath();
     setLoadedContent(content, absolute, info.fileName(), false);
     addRecent(absolute);
@@ -276,5 +286,5 @@ void DocumentController::clearRecent()
 
 void DocumentController::persistRecent()
 {
-    makeSettings().setValue(QStringLiteral("recentFiles"), m_recentFiles);
+    makeSettings()->setValue(QStringLiteral("recentFiles"), m_recentFiles);
 }

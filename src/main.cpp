@@ -6,7 +6,6 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPixmap>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -14,6 +13,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QSvgRenderer>
 #include <QTimer>
 #include <QUrl>
 
@@ -24,57 +24,26 @@
 
 namespace {
 
-QPixmap makeWindowIcon()
+QIcon makeWindowIcon()
 {
     QPixmap pixmap(256, 256);
     pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing, true);
-
-    QLinearGradient gradient(0, 0, 256, 256);
-    gradient.setColorAt(0.0, QColor(QStringLiteral("#F29B6E")));
-    gradient.setColorAt(0.55, QColor(QStringLiteral("#D9674A")));
-    gradient.setColorAt(1.0, QColor(QStringLiteral("#B4472F")));
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(gradient);
-    painter.drawRoundedRect(QRectF(8, 8, 240, 240), 58, 58);
-
-    // A simple open-book / folded-page mark.
-    painter.setBrush(QColor(255, 250, 244, 245));
-    QPainterPath leftPage;
-    leftPage.moveTo(128, 86);
-    leftPage.cubicTo(106, 68, 76, 64, 52, 70);
-    leftPage.lineTo(52, 176);
-    leftPage.cubicTo(78, 170, 106, 174, 128, 192);
-    leftPage.cubicTo(150, 174, 178, 170, 204, 176);
-    leftPage.lineTo(204, 70);
-    leftPage.cubicTo(180, 64, 150, 68, 128, 86);
-    leftPage.closeSubpath();
-    painter.drawPath(leftPage);
-
-    painter.setBrush(QColor(QStringLiteral("#C8553D")));
-    QPainterPath rightPage;
-    rightPage.moveTo(136, 92);
-    rightPage.cubicTo(152, 80, 172, 78, 190, 82);
-    rightPage.lineTo(190, 168);
-    rightPage.cubicTo(172, 164, 152, 166, 136, 178);
-    rightPage.closeSubpath();
-    painter.drawPath(rightPage);
-
-    painter.setPen(QPen(QColor(255, 250, 244, 235), 11, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    for (int row = 0; row < 3; ++row) {
-        const qreal y = 106 + row * 22;
-        QPainterPath line;
-        line.moveTo(76, y);
-        line.cubicTo(90, y - 4, 102, y - 2, 114, y + 6);
-        painter.drawPath(line);
+    QSvgRenderer renderer(QStringLiteral(":/icons/eddora-icon-dark.svg"));
+    if (renderer.isValid()) {
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        renderer.render(&painter, QRectF(0, 0, 256, 256));
     }
-    return pixmap;
+    return QIcon(pixmap);
 }
 
 void loadFonts()
 {
     const QStringList fonts = {
+        QStringLiteral(":/fonts/CormorantGaramond-Regular.ttf"),
+        QStringLiteral(":/fonts/CormorantGaramond-Medium.ttf"),
+        QStringLiteral(":/fonts/CormorantGaramond-SemiBold.ttf"),
+        QStringLiteral(":/fonts/CormorantGaramond-Bold.ttf"),
         QStringLiteral(":/fonts/Vazirmatn-Regular.ttf"),
         QStringLiteral(":/fonts/Vazirmatn-Medium.ttf"),
         QStringLiteral(":/fonts/Vazirmatn-SemiBold.ttf"),
@@ -86,7 +55,7 @@ void loadFonts()
     };
     for (const QString &font : fonts) {
         if (QFontDatabase::addApplicationFont(font) < 0)
-            qWarning("Markdower: could not load font %s", qPrintable(font));
+            qWarning("Eddora: could not load font %s", qPrintable(font));
     }
 }
 
@@ -98,14 +67,14 @@ int main(int argc, char *argv[])
     // every platform; all visual styling lives in the QML theme.
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     QGuiApplication app(argc, argv);
-    QCoreApplication::setOrganizationName(QStringLiteral("Markdower"));
-    QCoreApplication::setApplicationName(QStringLiteral("Markdower"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
-    QGuiApplication::setApplicationDisplayName(QStringLiteral("Markdower"));
-    QGuiApplication::setWindowIcon(QIcon(makeWindowIcon()));
+    QCoreApplication::setOrganizationName(QStringLiteral("Eddora"));
+    QCoreApplication::setApplicationName(QStringLiteral("Eddora"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.0"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("Eddora"));
+    QGuiApplication::setWindowIcon(makeWindowIcon());
 
     QCommandLineParser cli;
-    cli.setApplicationDescription(QStringLiteral("Markdower — a focused Markdown editor with first-class RTL support."));
+    cli.setApplicationDescription(QStringLiteral("Eddora — a focused Markdown editor with first-class RTL support."));
     cli.addHelpOption();
     cli.addVersionOption();
     cli.addPositionalArgument(QStringLiteral("file"), QStringLiteral("Markdown file to open."));
@@ -113,7 +82,7 @@ int main(int argc, char *argv[])
                                         QStringLiteral("Render the window, save a PNG to <path>, and exit."),
                                         QStringLiteral("path"));
     QCommandLineOption sampleOption(QStringLiteral("sample"),
-                                    QStringLiteral("Load the bundled sample (fa or en)."),
+                                    QStringLiteral("Load the bundled sample (ar or en)."),
                                     QStringLiteral("language"));
     QCommandLineOption themeOption(QStringLiteral("theme"),
                                    QStringLiteral("Override the theme for this run (dark or light)."),
@@ -164,9 +133,9 @@ int main(int argc, char *argv[])
         openedFile = documentController.loadFile(QUrl::fromLocalFile(path));
     }
     if (!openedFile) {
-        QString sample = cli.isSet(sampleOption) ? cli.value(sampleOption).toLower() : QStringLiteral("fa");
+        QString sample = cli.isSet(sampleOption) ? cli.value(sampleOption).toLower() : QStringLiteral("ar");
         if (sample != QLatin1String("en"))
-            sample = QStringLiteral("fa");
+            sample = QStringLiteral("ar");
         documentController.loadWelcome(sample);
     }
 
@@ -175,7 +144,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Doc"), &documentController);
     engine.rootContext()->setContextProperty(QStringLiteral("Parser"), &markdownParser);
     engine.rootContext()->setContextProperty(QStringLiteral("Editor"), &editorBridge);
-    engine.loadFromModule(QStringLiteral("Markdower"), QStringLiteral("Main"));
+    engine.loadFromModule(QStringLiteral("Eddora"), QStringLiteral("Main"));
     if (engine.rootObjects().isEmpty())
         return -1;
 
@@ -193,7 +162,7 @@ int main(int argc, char *argv[])
             QQmlExpression expression(engine.rootContext(), window, expressionText);
             expression.evaluate();
             if (expression.hasError())
-                qWarning("Markdower: --eval failed: %s", qPrintable(expression.error().toString()));
+                qWarning("Eddora: --eval failed: %s", qPrintable(expression.error().toString()));
         });
     }
 
@@ -204,7 +173,7 @@ int main(int argc, char *argv[])
             if (!image.isNull())
                 image.save(path);
             else
-                qWarning("Markdower: screenshot capture failed");
+                qWarning("Eddora: screenshot capture failed");
             // Screenshot mode is non-interactive: bypass the unsaved-changes
             // guard so a dirty document can never block an automated exit.
             window->setProperty("forceClose", true);

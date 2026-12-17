@@ -61,7 +61,7 @@ Rectangle {
                                 width: 8
                                 height: 8
                                 radius: 4
-                                color: index === 0 ? Theme.accent : Theme.alpha(Theme.textMuted, 0.45)
+                                color: index === 0 ? Theme.codeGold : Theme.alpha(Theme.codeMuted, 0.45)
                             }
                         }
                     }
@@ -73,7 +73,7 @@ Rectangle {
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
                         font.letterSpacing: 0.9
-                        color: Theme.textSecondary
+                        color: Theme.codeMuted
                     }
                 }
 
@@ -84,7 +84,7 @@ Rectangle {
                     width: copyRow.implicitWidth + 18
                     height: 26
                     radius: 7
-                    color: copyMouse.containsMouse ? Theme.hover : "transparent"
+                    color: copyMouse.containsMouse ? Theme.codeHover : "transparent"
                     Behavior on color { ColorAnimation { duration: 110 } }
 
                     Row {
@@ -96,7 +96,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             name: root.copied ? "check" : "copy"
                             size: 13
-                            color: root.copied ? Theme.accent : Theme.textSecondary
+                            color: root.copied ? Theme.codeGold : Theme.codeMuted
                         }
 
                         Text {
@@ -105,7 +105,7 @@ Rectangle {
                             font.family: Theme.proseFont
                             font.pixelSize: 12
                             font.weight: Font.Medium
-                            color: root.copied ? Theme.accent : Theme.textSecondary
+                            color: root.copied ? Theme.codeGold : Theme.codeMuted
                         }
                     }
 
@@ -177,6 +177,8 @@ Rectangle {
             ScrollBar.horizontal: AppScrollBar {
                 id: hbar
                 policy: flick.contentWidth > flick.width + 1 ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                barColor: Theme.codeScrollbar
+                activeColor: Theme.codeGold
             }
         }
     }

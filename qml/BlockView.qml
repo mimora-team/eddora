@@ -21,7 +21,7 @@ Item {
     height: implicitHeight
 
     readonly property real bodySize: App.fontSize + 1
-    readonly property color bodyColor: muted ? Theme.textSecondary : Theme.text
+    readonly property color bodyColor: muted ? Theme.previewSecondary : Theme.previewText
     // PreviewPane mirrors the layout in RTL. Qt mirrors explicit text alignment
     // under LayoutMirroring, so AlignLeft becomes visually right-aligned in RTL
     // and stays left-aligned in LTR.
@@ -54,37 +54,39 @@ Item {
         Column {
             id: headingColumn
             width: loader.width
-            spacing: 8
+            spacing: 7
 
             Text {
+                id: headingText
+                readonly property bool displayType: !Theme.rtl && root.level <= 3
+
                 width: parent.width
                 text: root.block && root.block.html !== undefined ? root.block.html : ""
                 textFormat: Text.RichText
                 wrapMode: Text.Wrap
-                font.family: Theme.proseFont
-                font.pixelSize: root.level === 1 ? App.fontSize + 15
-                               : root.level === 2 ? App.fontSize + 9
-                               : root.level === 3 ? App.fontSize + 5
+                font.family: displayType ? Theme.displayFont : Theme.proseFont
+                font.pixelSize: root.level === 1 ? (displayType ? App.fontSize + 22 : App.fontSize + 15)
+                               : root.level === 2 ? (displayType ? App.fontSize + 14 : App.fontSize + 9)
+                               : root.level === 3 ? (displayType ? App.fontSize + 8 : App.fontSize + 5)
                                : root.level === 4 ? App.fontSize + 3
                                : root.level === 5 ? App.fontSize + 1
                                : App.fontSize
                 font.weight: root.level <= 2 ? Font.Bold
                              : root.level <= 4 ? Font.DemiBold : Font.Medium
-                color: root.level <= 3 ? Theme.heading : Theme.textSecondary
-                lineHeight: root.level <= 2 ? 1.08 : 1.12
+                font.letterSpacing: displayType ? 0.1 : 0
+                color: root.level <= 3 ? Theme.previewHeading : Theme.previewSecondary
+                lineHeight: displayType ? (root.level <= 2 ? 1.02 : 1.06)
+                                        : (root.level <= 2 ? 1.08 : 1.12)
                 horizontalAlignment: root.bodyAlign
-                linkColor: Theme.link
+                linkColor: Theme.previewLink
                 onLinkActivated: (link) => App.openUrl(link)
             }
 
-            Rectangle {
+            NordicRule {
                 visible: root.level === 1
                 x: Theme.rtl ? headingColumn.width - width : 0
-                width: visible ? 46 : 0
-                height: visible ? 3 : 0
-                radius: 1.5
-                color: Theme.accent
-                opacity: 0.9
+                width: 96
+                height: 10
             }
         }
     }
@@ -105,7 +107,7 @@ Item {
             color: root.bodyColor
             lineHeight: 1.12
             horizontalAlignment: root.bodyAlign
-            linkColor: Theme.link
+            linkColor: Theme.previewLink
             onLinkActivated: (link) => App.openUrl(link)
         }
     }
@@ -144,7 +146,7 @@ Item {
                         font.family: Theme.proseFont
                         font.pixelSize: root.bodySize
                         font.weight: Font.DemiBold
-                        color: Theme.accent
+                        color: Theme.previewGold
                         horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                     }
 
@@ -158,16 +160,16 @@ Item {
                         width: 17
                         height: 17
                         radius: 5
-                        color: listRow.isChecked ? Theme.accent : "transparent"
+                        color: listRow.isChecked ? Theme.previewGold : "transparent"
                         border.width: 1.5
-                        border.color: listRow.isChecked ? Theme.accent : Theme.borderStrong
+                        border.color: listRow.isChecked ? Theme.previewGold : Theme.previewBorderStrong
 
                         Icon {
                             anchors.centerIn: parent
                             visible: listRow.isChecked
                             name: "check"
                             size: 12
-                            color: Theme.onAccent
+                            color: Theme.previewSurface
                         }
                     }
 
@@ -185,7 +187,7 @@ Item {
                         color: root.bodyColor
                         lineHeight: 1.1
                         horizontalAlignment: root.bodyAlign
-                        linkColor: Theme.link
+                        linkColor: Theme.previewLink
                         onLinkActivated: (link) => App.openUrl(link)
                     }
                 }
@@ -204,9 +206,9 @@ Item {
             implicitHeight: quoteColumn.implicitHeight + 28
             height: implicitHeight
             radius: 10
-            color: Theme.quoteBg
+            color: Theme.previewQuoteBg
             border.width: 1
-            border.color: Theme.quoteBorder
+            border.color: Theme.previewQuoteBorder
 
             Rectangle {
                 anchors.left: parent.left
@@ -216,7 +218,7 @@ Item {
                 anchors.bottomMargin: 10
                 width: 3
                 radius: 1.5
-                color: Theme.accent
+                color: Theme.previewGold
             }
 
             Column {
@@ -277,7 +279,7 @@ Item {
             width: loader.width
             height: 1
             implicitHeight: 1
-            color: Theme.border
+            color: Theme.previewBorder
         }
     }
 
