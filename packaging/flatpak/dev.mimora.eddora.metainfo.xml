@@ -42,6 +42,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.2.4" date="2026-12-17">
+      <description>
+        <p>Automatically retry failed GitHub Pages deployments for transient artifact API errors.</p>
+      </description>
+    </release>
     <release version="1.2.3" date="2026-12-17">
       <description>
         <p>Build both Intel and Apple-silicon macOS DMGs on Intel runners from Qt's universal package, avoiding capacity delays on GitHub-hosted arm64 runners so every release download publishes reliably.</p>
