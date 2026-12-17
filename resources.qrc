@@ -14,6 +14,8 @@
     <file alias="icons/ellipsis.svg">resources/icons/ellipsis.svg</file>
     <file alias="icons/external-link.svg">resources/icons/external-link.svg</file>
     <file alias="icons/eye.svg">resources/icons/eye.svg</file>
+    <file alias="icons/eddora-icon-dark.svg">resources/icons/eddora-icon-dark.svg</file>
+    <file alias="icons/eddora-icon-light.svg">resources/icons/eddora-icon-light.svg</file>
     <file alias="icons/file-code.svg">resources/icons/file-code.svg</file>
     <file alias="icons/file-plus.svg">resources/icons/file-plus.svg</file>
     <file alias="icons/file-text.svg">resources/icons/file-text.svg</file>
@@ -54,6 +56,10 @@
     <file alias="icons/zoom-in.svg">resources/icons/zoom-in.svg</file>
     <file alias="icons/zoom-out.svg">resources/icons/zoom-out.svg</file>
     <file alias="icons/LICENSE">resources/icons/LICENSE</file>
+    <file alias="fonts/CormorantGaramond-Bold.ttf">resources/fonts/CormorantGaramond-Bold.ttf</file>
+    <file alias="fonts/CormorantGaramond-Medium.ttf">resources/fonts/CormorantGaramond-Medium.ttf</file>
+    <file alias="fonts/CormorantGaramond-Regular.ttf">resources/fonts/CormorantGaramond-Regular.ttf</file>
+    <file alias="fonts/CormorantGaramond-SemiBold.ttf">resources/fonts/CormorantGaramond-SemiBold.ttf</file>
     <file alias="fonts/JetBrainsMono-Bold.ttf">resources/fonts/JetBrainsMono-Bold.ttf</file>
     <file alias="fonts/JetBrainsMono-Medium.ttf">resources/fonts/JetBrainsMono-Medium.ttf</file>
     <file alias="fonts/JetBrainsMono-Regular.ttf">resources/fonts/JetBrainsMono-Regular.ttf</file>
@@ -62,6 +68,7 @@
     <file alias="fonts/Vazirmatn-Medium.ttf">resources/fonts/Vazirmatn-Medium.ttf</file>
     <file alias="fonts/Vazirmatn-Regular.ttf">resources/fonts/Vazirmatn-Regular.ttf</file>
     <file alias="fonts/Vazirmatn-SemiBold.ttf">resources/fonts/Vazirmatn-SemiBold.ttf</file>
+    <file alias="licenses/CormorantGaramond-OFL.txt">resources/fonts/CormorantGaramond-OFL.txt</file>
     <file alias="licenses/Vazirmatn-OFL.txt">resources/fonts/Vazirmatn-OFL.txt</file>
     <file alias="licenses/JetBrainsMono-OFL.txt">resources/fonts/JetBrainsMono-OFL.txt</file>
     <file alias="samples/welcome-en.md">resources/samples/welcome-en.md</file>

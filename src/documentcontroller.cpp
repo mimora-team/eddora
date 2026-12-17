@@ -6,18 +6,20 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+
+#include <memory>
 #include <utility>
 
 namespace {
 
 constexpr int kMaxRecentFiles = 8;
 
-QSettings makeSettings()
+std::unique_ptr<QSettings> makeSettings()
 {
     const QString testSettings = qEnvironmentVariable("MARKDOWER_TEST_SETTINGS");
-    return testSettings.isEmpty()
-               ? QSettings(QStringLiteral("Markdower"), QStringLiteral("Markdower"))
-               : QSettings(testSettings, QSettings::IniFormat);
+    if (!testSettings.isEmpty())
+        return std::make_unique<QSettings>(testSettings, QSettings::IniFormat);
+    return std::make_unique<QSettings>(QStringLiteral("Markdower"), QStringLiteral("Markdower"));
 }
 
 QString localPathFromUrl(const QUrl &url)
@@ -56,8 +58,8 @@ bool isWordChar(QChar ch)
 DocumentController::DocumentController(QObject *parent)
     : QObject(parent)
 {
-    QSettings settings = makeSettings();
-    m_recentFiles = settings.value(QStringLiteral("recentFiles")).toStringList();
+    auto settings = makeSettings();
+    m_recentFiles = settings->value(QStringLiteral("recentFiles")).toStringList();
     m_recentFiles.removeAll(QString());
 }
 
@@ -276,5 +278,5 @@ void DocumentController::clearRecent()
 
 void DocumentController::persistRecent()
 {
-    makeSettings().setValue(QStringLiteral("recentFiles"), m_recentFiles);
+    makeSettings()->setValue(QStringLiteral("recentFiles"), m_recentFiles);
 }
