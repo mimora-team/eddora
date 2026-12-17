@@ -1,0 +1,219 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Live rendered preview. Markdown is parsed off the QML binding graph and the
+// resulting block model is rendered by BlockView delegates.
+Rectangle {
+    id: root
+    property string sourceText: ""
+    property string baseUrl: ""
+    property var blocks: []
+
+    // These triggers cause the preview to re-parse when the theme or font size changes.
+    property bool darkMode: Theme.dark
+    property int fontPx: App.fontSize
+    onDarkModeChanged: scheduleRebuild()
+    onFontPxChanged: scheduleRebuild()
+    onSourceTextChanged: scheduleRebuild()
+    onBaseUrlChanged: scheduleRebuild()
+
+    radius: 14
+    color: Theme.previewBg
+    border.width: 1
+    border.color: Theme.border
+    clip: true
+    LayoutMirroring.enabled: Theme.rtl
+    LayoutMirroring.childrenInherit: true
+
+    function rebuild() {
+        rebuildTimer.stop();
+        blocks = Parser.parse(sourceText, Theme.htmlPalette, { "baseUrl": baseUrl });
+    }
+
+    function scheduleRebuild() {
+        rebuildTimer.restart();
+    }
+
+    function scrollToTop() {
+        if (scroll.contentItem)
+            scroll.contentItem.contentY = 0;
+    }
+
+    Component.onCompleted: rebuild()
+
+    Timer {
+        id: rebuildTimer
+        interval: 65
+        repeat: false
+        onTriggered: root.rebuild()
+    }
+
+    // Pane header
+    Rectangle {
+        id: paneHeader
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 42
+        color: "transparent"
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: Theme.border
+            opacity: 0.75
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 16
+            anchors.rightMargin: 14
+            spacing: 8
+
+            Row {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 7
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "eye"
+                    size: 14
+                    color: Theme.textSecondary
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "PREVIEW"
+                    font.family: Theme.proseFont
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 1.4
+                    color: Theme.textSecondary
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Rectangle {
+                Layout.alignment: Qt.AlignVCenter
+                visible: Theme.rtl
+                width: rtlBadge.implicitWidth + 16
+                height: 21
+                radius: 6
+                color: Theme.accentSoft
+                border.width: 1
+                border.color: Theme.accentBorder
+
+                Text {
+                    id: rtlBadge
+                    anchors.centerIn: parent
+                    text: "RTL"
+                    font.family: Theme.proseFont
+                    font.pixelSize: 10
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 0.6
+                    color: Theme.accent
+                }
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                visible: !Theme.rtl
+                text: "LTR"
+                font.family: Theme.proseFont
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
+                font.letterSpacing: 0.6
+                color: Theme.textMuted
+            }
+        }
+    }
+
+    // Document
+    ScrollView {
+        id: scroll
+        anchors.top: paneHeader.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        clip: true
+        contentWidth: availableWidth
+        ScrollBar.vertical: AppScrollBar {
+            policy: ScrollBar.AsNeeded
+        }
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+
+        Item {
+            id: canvas
+            width: scroll.availableWidth
+            height: Math.max(scroll.availableHeight, contentColumn.height + 72)
+
+            Column {
+                id: contentColumn
+                width: Math.max(160, Math.min(canvas.width - (canvas.width > 760 ? 104 : 44), 820))
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 28
+                spacing: 12
+
+                Repeater {
+                    model: root.blocks
+                    delegate: BlockView {
+                        width: contentColumn.width
+                        block: modelData
+                    }
+                }
+            }
+
+            // Empty state
+            Column {
+                visible: root.blocks.length === 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: Math.max(70, Math.min(canvas.height * 0.22, 190))
+                width: Math.min(canvas.width - 48, 360)
+                spacing: 12
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 56
+                    height: 56
+                    radius: 16
+                    color: Theme.surfaceAlt
+                    border.width: 1
+                    border.color: Theme.border
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "file-text"
+                        size: 24
+                        color: Theme.textMuted
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    text: Theme.rtl ? "شروع به نوشتن کنید" : "Nothing to preview yet"
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    font.family: Theme.proseFont
+                    font.pixelSize: 17
+                    font.weight: Font.DemiBold
+                    color: Theme.text
+                }
+
+                Text {
+                    width: parent.width
+                    text: Theme.rtl ? "متن مارک‌داون شما همین‌جا، هم‌زمان با نوشتن، نمایش داده می‌شود."
+                                   : "Your Markdown will appear here as you type in the editor."
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    font.family: Theme.proseFont
+                    font.pixelSize: 13
+                    color: Theme.textSecondary
+                    lineHeight: 1.05
+                }
+            }
+        }
+    }
+}
