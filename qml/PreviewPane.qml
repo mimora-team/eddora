@@ -9,6 +9,7 @@ Rectangle {
     property string sourceText: ""
     property string baseUrl: ""
     property var blocks: []
+    readonly property bool paneRtl: Theme.previewRtl
 
     // These triggers cause the preview to re-parse when the theme or font size changes.
     property bool darkMode: Theme.dark
@@ -23,7 +24,7 @@ Rectangle {
     border.width: 1
     border.color: Theme.previewBorder
     clip: true
-    LayoutMirroring.enabled: Theme.rtl
+    LayoutMirroring.enabled: paneRtl
     LayoutMirroring.childrenInherit: true
 
     function rebuild() {
@@ -96,36 +97,69 @@ Rectangle {
             Item { Layout.fillWidth: true }
 
             Rectangle {
+                id: previewDirectionButton
                 Layout.alignment: Qt.AlignVCenter
-                visible: Theme.rtl
-                width: rtlBadge.implicitWidth + 16
-                height: 21
-                radius: 6
-                color: Theme.previewGoldSoft
+                width: previewDirectionRow.implicitWidth + 18
+                height: 24
+                radius: 7
+                color: root.paneRtl ? Theme.previewGoldSoft : Theme.previewSurface
                 border.width: 1
-                border.color: Theme.previewGoldBorder
+                border.color: previewDirectionMouse.containsMouse ? Theme.previewGoldStrong
+                                                                  : (root.paneRtl ? Theme.previewGoldBorder : Theme.previewBorder)
 
-                Text {
-                    id: rtlBadge
+                Row {
+                    id: previewDirectionRow
                     anchors.centerIn: parent
-                    text: "RTL"
-                    font.family: Theme.proseFont
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 0.6
-                    color: Theme.previewGoldStrong
-                }
-            }
+                    spacing: 5
 
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                visible: !Theme.rtl
-                text: "LTR"
-                font.family: Theme.proseFont
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                font.letterSpacing: 0.6
-                color: Theme.previewMuted
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.paneRtl ? "RTL" : "LTR"
+                        font.family: Theme.proseFont
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: 0.6
+                        color: root.paneRtl ? Theme.previewGoldStrong : Theme.previewSecondary
+                    }
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "arrow-right-left"
+                        size: 12
+                        color: root.paneRtl ? Theme.previewGoldStrong : Theme.previewSecondary
+                    }
+                }
+
+                MouseArea {
+                    id: previewDirectionMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: App.previewDirectionMode = root.paneRtl ? "ltr" : "rtl"
+                }
+
+                ToolTip {
+                    id: previewDirectionTip
+                    visible: previewDirectionMouse.containsMouse
+                    delay: 500
+                    text: root.paneRtl ? "Preview direction: RTL. Click to switch to LTR."
+                                       : "Preview direction: LTR. Click to switch to RTL."
+                    font.family: Theme.proseFont
+                    font.pixelSize: 12
+                    padding: 0
+                    background: Rectangle {
+                        color: Theme.tooltipBg
+                        radius: 7
+                        implicitWidth: previewDirectionTipLabel.implicitWidth + 20
+                        implicitHeight: previewDirectionTipLabel.implicitHeight + 12
+                    }
+                    contentItem: Text {
+                        id: previewDirectionTipLabel
+                        text: previewDirectionTip.text
+                        color: Theme.tooltipText
+                        font: previewDirectionTip.font
+                    }
+                }
             }
         }
     }
@@ -198,7 +232,7 @@ Rectangle {
 
                 Text {
                     width: parent.width
-                    text: Theme.rtl ? "ابدأ الكتابة" : "Nothing to preview yet"
+                    text: root.paneRtl ? "ابدأ الكتابة" : "Nothing to preview yet"
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     font.family: Theme.proseFont
@@ -209,8 +243,8 @@ Rectangle {
 
                 Text {
                     width: parent.width
-                    text: Theme.rtl ? "ستظهر معاينة Markdown هنا أثناء كتابتك."
-                                   : "Your Markdown will appear here as you type in the editor."
+                    text: root.paneRtl ? "ستظهر معاينة Markdown هنا أثناء كتابتك."
+                                       : "Your Markdown will appear here as you type in the editor."
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     font.family: Theme.proseFont

@@ -139,6 +139,8 @@ if(BUILD_TESTING)
     find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
     qt_add_executable(tst_markdown
         tests/tst_markdown.cpp
+        src/appcontroller.h
+        src/appcontroller.cpp
         src/documentcontroller.h
         src/documentcontroller.cpp
         src/markdownparser.h

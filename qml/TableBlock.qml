@@ -31,7 +31,7 @@ Rectangle {
             return Text.AlignRight;
         if (a === "left")
             return Text.AlignLeft;
-        return Theme.rtl ? Text.AlignRight : Text.AlignLeft;
+        return Theme.previewRtl ? Text.AlignRight : Text.AlignLeft;
     }
 
     function columnWidth(col, fallbackCount) {

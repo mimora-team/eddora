@@ -10,9 +10,12 @@ QtObject {
     id: root
 
     readonly property bool dark: App.dark
-    readonly property bool rtl: App.directionMode === "rtl"
-                                ? true
-                                : (App.directionMode === "ltr" ? false : Doc.autoRtl)
+    readonly property bool editorRtl: App.editorDirectionMode === "rtl"
+                                      ? true
+                                      : (App.editorDirectionMode === "ltr" ? false : Doc.autoRtl)
+    readonly property bool previewRtl: App.previewDirectionMode === "rtl"
+                                       ? true
+                                       : (App.previewDirectionMode === "ltr" ? false : Doc.autoRtl)
 
     // Brand constants from docs/Eddora Nordic App Branding Board.png
     readonly property color nordicBlue: "#0B2D4B"

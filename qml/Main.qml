@@ -75,6 +75,20 @@ Window {
         }
     }
 
+    function cyclePaneDirection() {
+        const cycle = function(current) {
+            if (current === "auto")
+                return "rtl";
+            if (current === "rtl")
+                return "ltr";
+            return "auto";
+        };
+        if (App.viewMode === "preview")
+            App.previewDirectionMode = cycle(App.previewDirectionMode);
+        else
+            App.editorDirectionMode = cycle(App.editorDirectionMode);
+    }
+
     function runFormat(command) {
         if (!formatsEnabled)
             return;
@@ -83,8 +97,7 @@ Window {
 
     function openBrandMenu() {
         const p = brandButton.mapToItem(shell, 0, 0);
-        let targetX = Theme.rtl ? p.x + brandButton.width - brandMenuWidth : p.x;
-        targetX = Math.max(12, Math.min(targetX, shell.width - brandMenuWidth - 12));
+        let targetX = Math.max(12, Math.min(p.x, shell.width - brandMenuWidth - 12));
         brandMenuX = targetX;
         brandMenuY = p.y + brandButton.height + 8;
         brandMenuOpen = true;
@@ -276,7 +289,7 @@ Window {
     Shortcut { sequence: "Ctrl+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("inlineCode") }
     Shortcut { sequence: "Ctrl+Shift+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("codeblock") }
 
-    Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: App.cycleDirection() }
+    Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cyclePaneDirection() }
     Shortcut { sequence: "Ctrl+Shift+D"; enabled: !window.modalBlocking; onActivated: App.toggleTheme() }
     Shortcut { sequence: "Ctrl+1"; enabled: !window.modalBlocking; onActivated: window.setViewMode("edit") }
     Shortcut { sequence: "Ctrl+2"; enabled: !window.modalBlocking; onActivated: window.setViewMode("split") }
@@ -335,7 +348,7 @@ Window {
         }
 
         // ===================================================================
-        // Header row: brand, document, view mode, direction, theme, captions
+        // Header row: brand, document, view mode, theme, captions
         // ===================================================================
         Item {
             id: headerRow
@@ -343,8 +356,6 @@ Window {
             y: 0
             width: shell.width - window.windowControlsWidth
             height: window.headerHeight
-            LayoutMirroring.enabled: Theme.rtl
-            LayoutMirroring.childrenInherit: true
 
             MouseArea {
                 anchors.fill: parent
@@ -480,7 +491,7 @@ Window {
                     onSelected: function(value) { window.setViewMode(value); }
                 }
 
-                // End cluster: direction + theme
+                // End cluster: theme
                 Item {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 120
@@ -490,17 +501,6 @@ Window {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
-
-                        Segmented {
-                            compact: true
-                            options: [
-                                { value: "auto", label: "Auto", tooltip: "Detect direction from the document  ·  Ctrl+Shift+X" },
-                                { value: "rtl", label: "RTL", tooltip: "Right-to-left document with Vazirmatn" },
-                                { value: "ltr", label: "LTR", tooltip: "Left-to-right document" }
-                            ]
-                            currentValue: App.directionMode
-                            onSelected: function(value) { App.directionMode = value; }
-                        }
 
                         IconButton {
                             buttonSize: 34
@@ -548,8 +548,6 @@ Window {
             y: window.headerHeight
             width: shell.width
             height: window.toolbarHeight
-            LayoutMirroring.enabled: Theme.rtl
-            LayoutMirroring.childrenInherit: true
 
             MouseArea {
                 anchors.fill: parent
@@ -719,7 +717,7 @@ Window {
                 EditorPane {
                     id: editorPane
                     visible: App.viewMode !== "preview"
-                    x: stage.split && Theme.rtl ? stage.width - stage.editorWidth : 0
+                    x: 0
                     y: 0
                     width: stage.editorWidth
                     height: stage.height
@@ -728,7 +726,7 @@ Window {
                 PreviewPane {
                     id: previewPane
                     visible: App.viewMode !== "edit"
-                    x: stage.split ? (Theme.rtl ? 0 : stage.editorWidth + stage.handleWidth) : 0
+                    x: stage.split ? stage.editorWidth + stage.handleWidth : 0
                     y: 0
                     width: stage.previewWidth
                     height: stage.height
@@ -739,7 +737,7 @@ Window {
                 Item {
                     id: splitHandle
                     visible: stage.split
-                    x: Theme.rtl ? stage.previewWidth : stage.editorWidth
+                    x: stage.editorWidth
                     y: 0
                     width: stage.handleWidth
                     height: stage.height
@@ -765,11 +763,7 @@ Window {
                             if (!pressed)
                                 return;
                             const localX = mapToItem(stage, mouse.x, mouse.y).x;
-                            let ratio;
-                            if (Theme.rtl)
-                                ratio = (stage.width - localX - stage.handleWidth / 2) / stage.usableWidth;
-                            else
-                                ratio = (localX - stage.handleWidth / 2) / stage.usableWidth;
+                            const ratio = (localX - stage.handleWidth / 2) / stage.usableWidth;
                             stage.splitRatio = Math.max(0.26, Math.min(0.74, ratio));
                         }
                     }
@@ -787,8 +781,6 @@ Window {
             width: shell.width
             height: window.statusHeight
             color: "transparent"
-            LayoutMirroring.enabled: Theme.rtl
-            LayoutMirroring.childrenInherit: true
 
             RowLayout {
                 anchors.fill: parent
@@ -1019,8 +1011,6 @@ Window {
                 border.width: 1
                 border.color: Theme.border
                 clip: true
-                LayoutMirroring.enabled: Theme.rtl
-                LayoutMirroring.childrenInherit: true
 
                 Flickable {
                     id: menuFlick
@@ -1042,13 +1032,12 @@ Window {
 
                         Text {
                             width: parent.width
-                            leftPadding: Theme.rtl ? 0 : 10
-                            rightPadding: Theme.rtl ? 10 : 0
+                            leftPadding: 10
+                            rightPadding: 0
                             topPadding: 6
                             bottomPadding: 4
                             text: "DOCUMENT"
-                            horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
-                            LayoutMirroring.enabled: false
+                            horizontalAlignment: Text.AlignLeft
                             font.family: Theme.proseFont
                             font.pixelSize: 10
                             font.weight: Font.DemiBold
@@ -1101,13 +1090,12 @@ Window {
 
                         Text {
                             width: parent.width
-                            leftPadding: Theme.rtl ? 0 : 10
-                            rightPadding: Theme.rtl ? 10 : 0
+                            leftPadding: 10
+                            rightPadding: 0
                             topPadding: 2
                             bottomPadding: 4
                             text: "SAMPLES"
-                            horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
-                            LayoutMirroring.enabled: false
+                            horizontalAlignment: Text.AlignLeft
                             font.family: Theme.proseFont
                             font.pixelSize: 10
                             font.weight: Font.DemiBold
@@ -1151,7 +1139,7 @@ Window {
                                 Layout.rightMargin: 8
                                 Layout.fillWidth: true
                                 text: "RECENT"
-                                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                horizontalAlignment: Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.proseFont
                                 font.pixelSize: 10
@@ -1211,7 +1199,7 @@ Window {
                                             width: parent.width
                                             text: window.fileNameOf(recentRow.modelData)
                                             elide: Text.ElideRight
-                                            horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                            horizontalAlignment: Text.AlignLeft
                                             LayoutMirroring.enabled: false
                                             font.family: Theme.proseFont
                                             font.pixelSize: 13
@@ -1223,7 +1211,7 @@ Window {
                                             width: parent.width
                                             text: window.folderOf(recentRow.modelData)
                                             elide: Text.ElideMiddle
-                                            horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                            horizontalAlignment: Text.AlignLeft
                                             LayoutMirroring.enabled: false
                                             font.family: Theme.proseFont
                                             font.pixelSize: 11
@@ -1307,8 +1295,6 @@ Window {
                 color: Theme.surface
                 border.width: 1
                 border.color: Theme.border
-                LayoutMirroring.enabled: Theme.rtl
-                LayoutMirroring.childrenInherit: true
 
                 Column {
                     id: aboutColumn
@@ -1341,7 +1327,7 @@ Window {
                             Text {
                                 width: parent.width
                                 text: "Eddora"
-                                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                horizontalAlignment: Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.displayFont
                                 font.pixelSize: 34
@@ -1352,7 +1338,7 @@ Window {
                             Text {
                                 width: parent.width
                                 text: "WRITE • ORGANIZE • EXPLORE"
-                                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                horizontalAlignment: Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.proseFont
                                 font.pixelSize: 9
@@ -1364,7 +1350,7 @@ Window {
                             Text {
                                 width: parent.width
                                 text: "Version " + Qt.application.version
-                                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                horizontalAlignment: Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.proseFont
                                 font.pixelSize: 11
@@ -1374,7 +1360,7 @@ Window {
                     }
 
                     Rectangle {
-                        x: Theme.rtl ? aboutColumn.width - width : 0
+                        x: 0
                         width: 44
                         height: 3
                         radius: 1.5
@@ -1385,7 +1371,7 @@ Window {
                         width: parent.width
                         text: "A calm Markdown editor shaped by Nordic clarity: ivory paper, deep blue ink and rune-gold details. Write Arabic or Persian from right to left while code blocks stay firmly left-to-right."
                         wrapMode: Text.Wrap
-                        horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false
                         font.family: Theme.proseFont
                         font.pixelSize: 14
@@ -1425,7 +1411,7 @@ Window {
                         width: parent.width
                         text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License."
                         wrapMode: Text.Wrap
-                        horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false
                         font.family: Theme.proseFont
                         font.pixelSize: 11
@@ -1457,7 +1443,7 @@ Window {
                                 Text {
                                     width: parent.width
                                     text: "© 2026 Mimora Team"
-                                    horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                    horizontalAlignment: Text.AlignLeft
                                     LayoutMirroring.enabled: false
                                     font.family: Theme.proseFont
                                     font.pixelSize: 12
@@ -1469,7 +1455,7 @@ Window {
                                 Text {
                                     width: parent.width
                                     text: "A Mimora product · Wisdom meets engineering"
-                                    horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                    horizontalAlignment: Text.AlignLeft
                                     LayoutMirroring.enabled: false
                                     font.family: Theme.proseFont
                                     font.pixelSize: 11
@@ -1568,8 +1554,6 @@ Window {
                 color: Theme.surface
                 border.width: 1
                 border.color: Theme.border
-                LayoutMirroring.enabled: Theme.rtl
-                LayoutMirroring.childrenInherit: true
 
                 Column {
                     id: confirmColumn
@@ -1608,7 +1592,7 @@ Window {
                                 width: parent.width
                                 text: "Save your changes?"
                                 wrapMode: Text.Wrap
-                                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                horizontalAlignment: Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.proseFont
                                 font.pixelSize: 17
@@ -1620,7 +1604,7 @@ Window {
                                 width: parent.width
                                 text: Doc.fileName
                                 elide: Text.ElideMiddle
-                                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                horizontalAlignment: Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.proseFont
                                 font.pixelSize: 13
@@ -1633,7 +1617,7 @@ Window {
                         width: parent.width
                         text: "Your edits to this document haven't been saved yet. If you continue without saving, they will be lost."
                         wrapMode: Text.Wrap
-                        horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false
                         font.family: Theme.proseFont
                         font.pixelSize: 14

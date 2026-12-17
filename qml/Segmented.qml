@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// Segmented control used for view mode and text direction.
+// Segmented control used for view mode selection.
 Rectangle {
     id: root
     property var options: []

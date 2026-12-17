@@ -8,7 +8,7 @@ Rectangle {
     id: root
     property bool loading: false
     property bool darkMode: Theme.dark
-    property bool rtlMode: Theme.rtl
+    readonly property bool paneRtl: Theme.editorRtl
     property int cursorLine: 1
     property int cursorColumn: 1
 
@@ -24,11 +24,11 @@ Rectangle {
     border.width: 1
     border.color: Theme.border
     clip: true
-    LayoutMirroring.enabled: Theme.rtl
+    LayoutMirroring.enabled: paneRtl
     LayoutMirroring.childrenInherit: true
 
     onDarkModeChanged: Editor.setPalette(Theme.editorPalette)
-    onRtlModeChanged: Editor.setRtl(Theme.rtl)
+    onPaneRtlChanged: Editor.setRtl(paneRtl)
     onLoadingChanged: {
         if (!loading)
             updateCursorInfo();
@@ -66,7 +66,7 @@ Rectangle {
     // -----------------------------------------------------------------------
 
     function t(english, arabic) {
-        return Theme.rtl ? arabic : english;
+        return paneRtl ? arabic : english;
     }
 
     function replaceRange(start, end, replacement, selectFrom, selectTo) {
@@ -300,7 +300,7 @@ Rectangle {
 
     Component.onCompleted: {
         Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
-        Editor.setRtl(Theme.rtl);
+        Editor.setRtl(paneRtl);
         updateCursorInfo();
     }
 
@@ -359,7 +359,7 @@ Rectangle {
             Rectangle {
                 id: directionButton
                 Layout.alignment: Qt.AlignVCenter
-                readonly property bool editorRtl: Theme.rtl
+                readonly property bool editorRtl: root.paneRtl
                 width: directionRow.implicitWidth + 18
                 height: 24
                 radius: 7
@@ -397,15 +397,15 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: App.directionMode = directionButton.editorRtl ? "ltr" : "rtl"
+                    onClicked: App.editorDirectionMode = directionButton.editorRtl ? "ltr" : "rtl"
                 }
 
                 ToolTip {
                     id: directionTip
                     visible: directionMouse.containsMouse
                     delay: 500
-                    text: directionButton.editorRtl ? "Page direction: RTL. Click to switch to LTR."
-                                                    : "Page direction: LTR. Click to switch to RTL."
+                    text: directionButton.editorRtl ? "Editor direction: RTL. Click to switch to LTR."
+                                                    : "Editor direction: LTR. Click to switch to RTL."
                     font.family: Theme.proseFont
                     font.pixelSize: 12
                     padding: 0
@@ -456,7 +456,7 @@ Rectangle {
         ScrollBar.vertical: AppScrollBar {
             parent: scroll
             z: 2
-            x: Theme.rtl ? 0 : scroll.width - width
+            x: root.paneRtl ? 0 : scroll.width - width
             y: 0
             height: scroll.height
             policy: ScrollBar.AsNeeded
@@ -489,8 +489,8 @@ Rectangle {
             color: Theme.text
             selectionColor: Theme.selection
             selectedTextColor: Theme.selectionText
-            horizontalAlignment: Theme.rtl ? TextEdit.AlignRight : TextEdit.AlignLeft
-            placeholderText: Theme.rtl ? "ابدأ كتابة Markdown…" : "Start writing Markdown…"
+            horizontalAlignment: root.paneRtl ? TextEdit.AlignRight : TextEdit.AlignLeft
+            placeholderText: root.paneRtl ? "ابدأ كتابة Markdown…" : "Start writing Markdown…"
             placeholderTextColor: Theme.textMuted
             tabStopDistance: font.pixelSize * 2.4
 
