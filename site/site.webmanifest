@@ -1,10 +1,10 @@
 {
-  "name": "Eddora — Nordic Markdown editor",
+  "name": "Eddora — A Thoughtful Markdown Editor",
   "short_name": "Eddora",
-  "description": "Calm Markdown editor with first-class Arabic RTL support and code blocks that always stay left-to-right.",
+  "description": "Write your own saga with Eddora, a focused desktop Markdown editor featuring live preview, RTL and LTR support, syntax highlighting, and offline writing.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#071321",
+  "background_color": "#071B2D",
   "theme_color": "#0B2D4B",
   "icons": [
     {
