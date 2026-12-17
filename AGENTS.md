@@ -237,8 +237,8 @@ Implementation guardrails:
 - Editor formatting commands must keep the Markdown source portable and use
   Arabic placeholders when the active document is RTL.
 - QSettings uses organization/application name `Eddora`; test runs must set
-  `MARKDOWER_TEST_SETTINGS` or `EDDORA_TEST_SETTINGS` (temporary INI) so they
-  never touch real user preferences.
+  `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
+  preferences.
 - When renaming the target or module, update `CMakeLists.txt`, `src/main.cpp`,
   `README.md`, `AGENTS.md`, tests, resources and the deploy/test commands in
   one feature branch. `build/` is disposable and may be regenerated.
