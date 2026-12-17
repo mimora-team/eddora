@@ -1,0 +1,460 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Markdown source editor: a QML TextArea with live syntax highlighting,
+// paragraph direction handling and toolbar formatting commands.
+Rectangle {
+    id: root
+    property bool loading: false
+    property bool darkMode: Theme.dark
+    property bool rtlMode: Theme.rtl
+    property int cursorLine: 1
+    property int cursorColumn: 1
+
+    readonly property alias editorText: editor.text
+    readonly property alias canUndo: editor.canUndo
+    readonly property alias canRedo: editor.canRedo
+    readonly property alias cursorPosition: editor.cursorPosition
+
+    signal textEdited()
+
+    radius: 14
+    color: Theme.editorBg
+    border.width: 1
+    border.color: Theme.border
+    clip: true
+    LayoutMirroring.enabled: Theme.rtl
+    LayoutMirroring.childrenInherit: true
+
+    onDarkModeChanged: Editor.setPalette(Theme.editorPalette)
+    onRtlModeChanged: Editor.setRtl(Theme.rtl)
+    onLoadingChanged: {
+        if (!loading)
+            updateCursorInfo();
+    }
+
+    function loadText(value) {
+        loading = true;
+        editor.text = value;
+        editor.cursorPosition = 0;
+        editor.deselect();
+        loading = false;
+        updateCursorInfo();
+        Qt.callLater(function() {
+            if (scroll.contentItem) {
+                scroll.contentItem.contentY = 0;
+                scroll.contentItem.contentX = 0;
+            }
+        });
+    }
+
+    function focusEditor() {
+        editor.forceActiveFocus();
+    }
+
+    function updateCursorInfo() {
+        const pos = editor.cursorPosition;
+        const before = editor.text.substring(0, pos);
+        const lines = before.split("\n");
+        cursorLine = lines.length;
+        cursorColumn = lines[lines.length - 1].length + 1;
+    }
+
+    // -----------------------------------------------------------------------
+    // Formatting commands
+    // -----------------------------------------------------------------------
+
+    function t(english, persian) {
+        return Theme.rtl ? persian : english;
+    }
+
+    function replaceRange(start, end, replacement, selectFrom, selectTo) {
+        editor.remove(start, end);
+        editor.insert(start, replacement);
+        if (selectFrom === undefined || selectFrom === null) {
+            const at = start + replacement.length;
+            editor.select(at, at);
+        } else {
+            editor.select(start + selectFrom, start + selectTo);
+        }
+        editor.forceActiveFocus();
+        updateCursorInfo();
+    }
+
+    function wrapInline(prefix, suffix, placeholder) {
+        const start = Math.min(editor.selectionStart, editor.selectionEnd);
+        const end = Math.max(editor.selectionStart, editor.selectionEnd);
+        const text = editor.text;
+        const selected = text.substring(start, end);
+
+        // Toggle off when the selection is already wrapped.
+        if (start >= prefix.length && text.substring(start - prefix.length, start) === prefix
+                && text.substring(end, end + suffix.length) === suffix) {
+            replaceRange(start - prefix.length, end + suffix.length, selected, 0, selected.length);
+            return;
+        }
+
+        if (start === end) {
+            const snippet = prefix + placeholder + suffix;
+            replaceRange(start, end, snippet, prefix.length, prefix.length + placeholder.length);
+        } else {
+            replaceRange(start, end, prefix + selected + suffix, prefix.length, prefix.length + selected.length);
+        }
+    }
+
+    function lineRange() {
+        const text = editor.text;
+        const start = Math.min(editor.selectionStart, editor.selectionEnd);
+        const end = Math.max(editor.selectionStart, editor.selectionEnd);
+        const lineStart = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+        let lineEnd;
+        if (end > start && text.charAt(end - 1) === "\n") {
+            lineEnd = end - 1;
+        } else {
+            const nextNewline = text.indexOf("\n", end);
+            lineEnd = nextNewline === -1 ? text.length : nextNewline;
+        }
+        return { start: lineStart, end: lineEnd, hasSelection: end > start };
+    }
+
+    function applyLineTransform(transform) {
+        const range = lineRange();
+        const block = editor.text.substring(range.start, range.end);
+        const lines = block.split("\n");
+        const out = transform(lines);
+        const replacement = out.join("\n");
+        if (range.hasSelection) {
+            replaceRange(range.start, range.end, replacement, 0, replacement.length);
+        } else {
+            replaceRange(range.start, range.end, replacement, null, null);
+        }
+    }
+
+    function headingCommand(level) {
+        const prefix = "#".repeat(level) + " ";
+        applyLineTransform(function(lines) {
+            const nonEmpty = lines.filter(function(l) { return l.trim().length > 0; });
+            const headingRe = /^ {0,3}#{1,6}[ \t]+/;
+            const already = nonEmpty.length > 0 && nonEmpty.every(function(l) {
+                return l.indexOf(prefix) === 0;
+            });
+            return lines.map(function(line) {
+                if (line.trim().length === 0)
+                    return lines.length === 1 ? prefix : line;
+                const stripped = line.replace(headingRe, "");
+                return (already ? "" : prefix) + stripped;
+            });
+        });
+    }
+
+    function listCommand(kind) {
+        const anyMarkerRe = /^(\s*)(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/;
+        const bulletRe = /^\s*[-*+]\s+(?!\[[ xX]\])/;
+        const orderedRe = /^\s*\d+[.)]\s+/;
+        const taskRe = /^\s*[-*+]\s+\[[ xX]\]\s+/;
+        let counter = 0;
+
+        applyLineTransform(function(lines) {
+            const nonEmpty = lines.filter(function(l) { return l.trim().length > 0; });
+            let already = false;
+            if (nonEmpty.length > 0) {
+                if (kind === "bullet")
+                    already = nonEmpty.every(function(l) { return bulletRe.test(l); });
+                else if (kind === "ordered")
+                    already = nonEmpty.every(function(l) { return orderedRe.test(l); });
+                else
+                    already = nonEmpty.every(function(l) { return taskRe.test(l); });
+            }
+
+            return lines.map(function(line) {
+                if (line.trim().length === 0)
+                    return line;
+                const indentMatch = line.match(/^(\s*)/);
+                const indent = indentMatch ? indentMatch[1] : "";
+                let content = line.replace(anyMarkerRe, "");
+                if (already)
+                    return indent + content;
+                if (kind === "bullet")
+                    return indent + "- " + content;
+                if (kind === "task")
+                    return indent + "- [ ] " + content;
+                counter += 1;
+                return indent + counter + ". " + content;
+            });
+        });
+    }
+
+    function quoteCommand() {
+        applyLineTransform(function(lines) {
+            const nonEmpty = lines.filter(function(l) { return l.trim().length > 0; });
+            const already = nonEmpty.length > 0 && nonEmpty.every(function(l) {
+                return /^\s*>/.test(l);
+            });
+            return lines.map(function(line) {
+                if (line.trim().length === 0)
+                    return line;
+                if (already)
+                    return line.replace(/^(\s*)>\s?/, "$1");
+                return "> " + line;
+            });
+        });
+    }
+
+    function codeBlockCommand() {
+        const range = lineRange();
+        const text = editor.text;
+        const block = text.substring(range.start, range.end);
+        const placeholder = t("code", "کد");
+        const wasEmptyLine = !range.hasSelection && block.trim().length === 0;
+
+        if (wasEmptyLine) {
+            const wrapped = "```\n" + placeholder + "\n```";
+            replaceRange(range.start, range.end, wrapped, 4, 4 + placeholder.length);
+            return;
+        }
+
+        const trimmed = block.trim();
+        const fenceMatch = trimmed.match(/^(`{3,}|~{3,})[^\n]*\n?([\s\S]*?)\n?\1\s*$/);
+        if (fenceMatch) {
+            const inner = fenceMatch[2];
+            replaceRange(range.start, range.end, inner, 0, inner.length);
+            return;
+        }
+        const wrapped = "```\n" + block + "\n```";
+        replaceRange(range.start, range.end, wrapped, 4, 4 + block.length);
+    }
+
+    function linkCommand() {
+        const start = Math.min(editor.selectionStart, editor.selectionEnd);
+        const end = Math.max(editor.selectionStart, editor.selectionEnd);
+        const selected = editor.text.substring(start, end);
+        const url = "https://";
+        if (start === end) {
+            const label = t("link text", "متن پیوند");
+            const snippet = "[" + label + "](" + url + ")";
+            replaceRange(start, end, snippet, 1, 1 + label.length);
+        } else {
+            const snippet = "[" + selected + "](" + url + ")";
+            const urlStart = selected.length + 3;
+            replaceRange(start, end, snippet, urlStart, urlStart + url.length);
+        }
+    }
+
+    function applyCommand(command) {
+        switch (command) {
+        case "bold":
+            wrapInline("**", "**", t("bold text", "متن پررنگ"));
+            break;
+        case "italic":
+            wrapInline("*", "*", t("italic text", "متن کج"));
+            break;
+        case "strike":
+            wrapInline("~~", "~~", t("strikethrough", "متن خط‌خورده"));
+            break;
+        case "inlineCode": {
+            const start = Math.min(editor.selectionStart, editor.selectionEnd);
+            const end = Math.max(editor.selectionStart, editor.selectionEnd);
+            const selected = editor.text.substring(start, end);
+            const fence = selected.indexOf("`") >= 0 ? "``" : "`";
+            wrapInline(fence, fence, t("code", "کد"));
+            break;
+        }
+        case "codeblock":
+            codeBlockCommand();
+            break;
+        case "quote":
+            quoteCommand();
+            break;
+        case "bullet":
+            listCommand("bullet");
+            break;
+        case "ordered":
+            listCommand("ordered");
+            break;
+        case "task":
+            listCommand("task");
+            break;
+        case "link":
+            linkCommand();
+            break;
+        case "heading1":
+            headingCommand(1);
+            break;
+        case "heading2":
+            headingCommand(2);
+            break;
+        case "heading3":
+            headingCommand(3);
+            break;
+        case "undo":
+            editor.undo();
+            break;
+        case "redo":
+            editor.redo();
+            break;
+        default:
+            break;
+        }
+    }
+
+    Component.onCompleted: {
+        Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
+        Editor.setRtl(Theme.rtl);
+        updateCursorInfo();
+    }
+
+    // -----------------------------------------------------------------------
+    // Pane header
+    // -----------------------------------------------------------------------
+    Rectangle {
+        id: paneHeader
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 42
+        color: "transparent"
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: Theme.border
+            opacity: 0.75
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 16
+            anchors.rightMargin: 8
+            spacing: 6
+
+            Row {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 7
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "square-pen"
+                    size: 14
+                    color: Theme.textSecondary
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "MARKDOWN"
+                    font.family: Theme.proseFont
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 1.4
+                    color: Theme.textSecondary
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Rectangle {
+                Layout.alignment: Qt.AlignVCenter
+                visible: Theme.rtl
+                width: rtlBadge.implicitWidth + 16
+                height: 21
+                radius: 6
+                color: Theme.accentSoft
+                border.width: 1
+                border.color: Theme.accentBorder
+
+                Text {
+                    id: rtlBadge
+                    anchors.centerIn: parent
+                    text: "RTL"
+                    font.family: Theme.proseFont
+                    font.pixelSize: 10
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 0.6
+                    color: Theme.accent
+                }
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                visible: !Theme.rtl
+                text: "LTR"
+                font.family: Theme.proseFont
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
+                font.letterSpacing: 0.6
+                color: Theme.textMuted
+            }
+
+            IconButton {
+                Layout.alignment: Qt.AlignVCenter
+                buttonSize: 28
+                iconSize: 15
+                radius: 7
+                icon: "wrap-text"
+                tooltip: App.editorWrap ? "Line wrap is on (click to turn off)" : "Line wrap is off (click to turn on)"
+                active: App.editorWrap
+                showActive: App.editorWrap
+                onClicked: App.toggleWrap()
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Editor
+    // -----------------------------------------------------------------------
+    ScrollView {
+        id: scroll
+        anchors.top: paneHeader.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        clip: true
+        contentWidth: availableWidth
+
+        ScrollBar.vertical: AppScrollBar {
+            policy: ScrollBar.AsNeeded
+        }
+        ScrollBar.horizontal.policy: App.editorWrap ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded
+
+        TextArea {
+            id: editor
+            width: App.editorWrap ? scroll.availableWidth
+                                  : Math.max(scroll.availableWidth, contentWidth + 64)
+            wrapMode: App.editorWrap ? TextEdit.Wrap : TextEdit.NoWrap
+            textFormat: TextEdit.PlainText
+            selectByMouse: true
+            persistentSelection: true
+            leftPadding: 30
+            rightPadding: 30
+            topPadding: 22
+            bottomPadding: 72
+            background: null
+            font.family: Theme.proseFont
+            font.pixelSize: App.fontSize
+            color: Theme.text
+            selectionColor: Theme.selection
+            selectedTextColor: Theme.selectionText
+            horizontalAlignment: Theme.rtl ? TextEdit.AlignRight : TextEdit.AlignLeft
+            placeholderText: Theme.rtl ? "شروع به نوشتن کنید…" : "Start writing Markdown…"
+            placeholderTextColor: Theme.textMuted
+            tabStopDistance: font.pixelSize * 2.4
+
+            cursorDelegate: Rectangle {
+                width: 2
+                height: Math.round(editor.font.pixelSize * 1.45)
+                radius: 1
+                color: Theme.accent
+                visible: editor.cursorVisible
+            }
+
+            onTextChanged: {
+                if (!root.loading) {
+                    Doc.updateText(text);
+                    root.textEdited();
+                }
+            }
+            onCursorPositionChanged: root.updateCursorInfo()
+        }
+    }
+}
