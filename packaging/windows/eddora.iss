@@ -6,6 +6,9 @@
 #ifndef AppVersion
   #define AppVersion "1.2.0"
 #endif
+#ifndef VersionInfoVersion
+  #define VersionInfoVersion "1.2.0.0"
+#endif
 #ifndef StageDir
   #define StageDir "..\..\build\stage"
 #endif
@@ -54,7 +57,7 @@ VersionInfoCompany={#AppPublisher}
 VersionInfoDescription=Eddora Markdown Editor Installer
 VersionInfoProductName={#AppName}
 VersionInfoProductVersion={#AppVersion}
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#VersionInfoVersion}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

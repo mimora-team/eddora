@@ -62,7 +62,7 @@ jobs:
           $dist = (Resolve-Path dist).Path
           $icon = (Resolve-Path resources\icons\eddora.ico).Path
           $license = (Resolve-Path LICENSE).Path
-          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" "/DStageDir=$stage" "/DOutputDir=$dist" "/DIconPath=$icon" "/DLicensePath=$license" packaging\windows\eddora.iss
+          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" "/DVersionInfoVersion=${{ steps.version.outputs.version }}.0" "/DStageDir=$stage" "/DOutputDir=$dist" "/DIconPath=$icon" "/DLicensePath=$license" packaging\windows\eddora.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
