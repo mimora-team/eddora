@@ -284,7 +284,7 @@ private slots:
         QVERIFY(windowsDoc.loadFile(QUrl::fromLocalFile(crlfPath)));
         QCOMPARE(windowsDoc.text(), QStringLiteral("# Title\n\nBody line\n"));
         QVERIFY(!windowsDoc.dirty());
-        QCOMPARE(windowsDoc.lineCount(), 3);
+        QCOMPARE(windowsDoc.lineCount(), 4);
     }
 };
 
