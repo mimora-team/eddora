@@ -1318,11 +1318,12 @@ Window {
                     anchors.margins: 26
                     spacing: 14
 
-                    Row {
+                    RowLayout {
+                        width: parent.width
                         spacing: 14
 
                         Image {
-                            anchors.verticalCenter: parent.verticalCenter
+                            Layout.alignment: Qt.AlignVCenter
                             source: Theme.dark ? "qrc:/icons/eddora-icon-light.svg"
                                                : "qrc:/icons/eddora-icon-dark.svg"
                             sourceSize.width: 112
@@ -1333,10 +1334,12 @@ Window {
                         }
 
                         Column {
-                            anchors.verticalCenter: parent.verticalCenter
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
                             spacing: 1
 
                             Text {
+                                width: parent.width
                                 text: "Eddora"
                                 horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                                 LayoutMirroring.enabled: false
@@ -1347,6 +1350,7 @@ Window {
                             }
 
                             Text {
+                                width: parent.width
                                 text: "WRITE • ORGANIZE • EXPLORE"
                                 horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                                 LayoutMirroring.enabled: false
@@ -1358,6 +1362,7 @@ Window {
                             }
 
                             Text {
+                                width: parent.width
                                 text: "Version " + Qt.application.version
                                 horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                                 LayoutMirroring.enabled: false
@@ -1369,6 +1374,7 @@ Window {
                     }
 
                     Rectangle {
+                        x: Theme.rtl ? aboutColumn.width - width : 0
                         width: 44
                         height: 3
                         radius: 1.5
