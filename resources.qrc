@@ -14,6 +14,8 @@
     <file alias="icons/ellipsis.svg">resources/icons/ellipsis.svg</file>
     <file alias="icons/external-link.svg">resources/icons/external-link.svg</file>
     <file alias="icons/eye.svg">resources/icons/eye.svg</file>
+    <file alias="icons/eddora-icon-dark.svg">resources/icons/eddora-icon-dark.svg</file>
+    <file alias="icons/eddora-icon-light.svg">resources/icons/eddora-icon-light.svg</file>
     <file alias="icons/file-code.svg">resources/icons/file-code.svg</file>
     <file alias="icons/file-plus.svg">resources/icons/file-plus.svg</file>
     <file alias="icons/file-text.svg">resources/icons/file-text.svg</file>
