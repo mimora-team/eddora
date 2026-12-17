@@ -11,6 +11,7 @@ Rectangle {
     property int fontPx: App.fontSize
     readonly property bool paneRtl: Theme.editorRtl
     readonly property bool readingMode: App.viewMode === "preview"
+    property bool applyingScroll: false
     property int cursorLine: 1
     property int cursorColumn: 1
 
@@ -20,6 +21,7 @@ Rectangle {
     readonly property alias cursorPosition: editor.cursorPosition
 
     signal textEdited()
+    signal userScrolled()
 
     radius: 14
     color: Theme.editorBg
@@ -56,8 +58,10 @@ Rectangle {
         updateCursorInfo();
         Qt.callLater(function() {
             if (scroll.contentItem) {
+                applyingScroll = true;
                 scroll.contentItem.contentY = 0;
                 scroll.contentItem.contentX = 0;
+                applyingScroll = false;
             }
         });
     }
@@ -70,6 +74,25 @@ Rectangle {
     function releaseFocus() {
         if (editor.activeFocus)
             editor.focus = false;
+    }
+
+    function scrollRatio() {
+        if (!scroll.contentItem || scroll.contentItem.height <= 0)
+            return 0;
+        const maxY = scroll.contentItem.contentHeight - scroll.contentItem.height;
+        if (maxY <= 0)
+            return 0;
+        return Math.max(0, Math.min(1, scroll.contentItem.contentY / maxY));
+    }
+
+    function setScrollRatio(ratio) {
+        if (!scroll.contentItem || scroll.contentItem.height <= 0)
+            return;
+        const maxY = Math.max(0, scroll.contentItem.contentHeight - scroll.contentItem.height);
+        const clamped = Math.max(0, Math.min(1, ratio));
+        applyingScroll = true;
+        scroll.contentItem.contentY = clamped * maxY;
+        applyingScroll = false;
     }
 
     function updateCursorInfo() {
@@ -460,6 +483,18 @@ Rectangle {
                 buttonSize: 28
                 iconSize: 15
                 radius: 7
+                icon: "arrow-up-down"
+                tooltip: App.syncScroll ? "Scroll sync is on (click to turn off)" : "Scroll sync is off (click to turn on)"
+                active: App.syncScroll
+                showActive: App.syncScroll
+                onClicked: App.toggleSyncScroll()
+            }
+
+            IconButton {
+                Layout.alignment: Qt.AlignVCenter
+                buttonSize: 28
+                iconSize: 15
+                radius: 7
                 icon: "wrap-text"
                 tooltip: App.editorWrap ? "Line wrap is on (click to turn off)" : "Line wrap is off (click to turn on)"
                 active: App.editorWrap
@@ -543,6 +578,15 @@ Rectangle {
                 }
             }
             onCursorPositionChanged: root.updateCursorInfo()
+        }
+    }
+
+    Connections {
+        target: scroll.contentItem
+        enabled: target !== null
+        function onContentYChanged() {
+            if (!root.applyingScroll && !root.loading)
+                root.userScrolled();
         }
     }
 }

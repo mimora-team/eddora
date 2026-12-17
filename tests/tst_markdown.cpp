@@ -281,6 +281,34 @@ private slots:
             qputenv("EDDORA_TEST_SETTINGS", previous);
     }
 
+    void syncScrollPersists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("sync-scroll.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        {
+            AppController app;
+            QCOMPARE(app.syncScroll(), false);
+            app.toggleSyncScroll();
+            QCOMPARE(app.syncScroll(), true);
+        }
+
+        {
+            AppController restored;
+            QCOMPARE(restored.syncScroll(), true);
+            restored.setSyncScroll(false);
+            QCOMPARE(restored.syncScroll(), false);
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
+    }
+
     void windowStatePersists()
     {
         QTemporaryDir dir;

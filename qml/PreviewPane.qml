@@ -9,7 +9,10 @@ Rectangle {
     property string sourceText: ""
     property string baseUrl: ""
     property var blocks: []
+    property bool applyingScroll: false
     readonly property bool paneRtl: Theme.previewRtl
+
+    signal userScrolled()
 
     // These triggers cause the preview to re-parse when the theme or font size changes.
     property bool darkMode: Theme.dark
@@ -24,8 +27,6 @@ Rectangle {
     border.width: 1
     border.color: Theme.previewBorder
     clip: true
-    LayoutMirroring.enabled: paneRtl
-    LayoutMirroring.childrenInherit: true
 
     function rebuild() {
         rebuildTimer.stop();
@@ -37,7 +38,24 @@ Rectangle {
     }
 
     function scrollToTop() {
+        applyingScroll = true;
         scroll.contentY = 0;
+        applyingScroll = false;
+    }
+
+    function scrollRatio() {
+        const maxY = scroll.contentHeight - scroll.height;
+        if (maxY <= 0)
+            return 0;
+        return Math.max(0, Math.min(1, scroll.contentY / maxY));
+    }
+
+    function setScrollRatio(ratio) {
+        const maxY = Math.max(0, scroll.contentHeight - scroll.height);
+        const clamped = Math.max(0, Math.min(1, ratio));
+        applyingScroll = true;
+        scroll.contentY = clamped * maxY;
+        applyingScroll = false;
     }
 
     Component.onCompleted: rebuild()
@@ -95,6 +113,18 @@ Rectangle {
             }
 
             Item { Layout.fillWidth: true }
+
+            IconButton {
+                Layout.alignment: Qt.AlignVCenter
+                buttonSize: 26
+                iconSize: 14
+                radius: 7
+                icon: "arrow-up-down"
+                tooltip: App.syncScroll ? "Scroll sync is on (click to turn off)" : "Scroll sync is off (click to turn on)"
+                active: App.syncScroll
+                showActive: App.syncScroll
+                onClicked: App.toggleSyncScroll()
+            }
         }
     }
 
@@ -112,6 +142,10 @@ Rectangle {
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.VerticalFlick
         interactive: contentHeight > height
+        onContentYChanged: {
+            if (!root.applyingScroll)
+                root.userScrolled();
+        }
         ScrollBar.vertical: AppScrollBar {
             policy: ScrollBar.AsNeeded
             barColor: Theme.previewScrollbar
