@@ -35,7 +35,7 @@ public:
     int lineCount() const { return m_lineCount; }
     QStringList recentFiles() const { return m_recentFiles; }
 
-    Q_INVOKABLE void loadWelcome(const QString &language = QStringLiteral("fa"));
+    Q_INVOKABLE void loadWelcome(const QString &language = QStringLiteral("ar"));
     Q_INVOKABLE void newDocument();
     Q_INVOKABLE bool loadFile(const QUrl &url);
     Q_INVOKABLE bool loadFilePath(const QString &path);

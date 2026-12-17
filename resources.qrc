@@ -72,7 +72,7 @@
     <file alias="licenses/Vazirmatn-OFL.txt">resources/fonts/Vazirmatn-OFL.txt</file>
     <file alias="licenses/JetBrainsMono-OFL.txt">resources/fonts/JetBrainsMono-OFL.txt</file>
     <file alias="samples/welcome-en.md">resources/samples/welcome-en.md</file>
-    <file alias="samples/welcome-fa.md">resources/samples/welcome-fa.md</file>
+    <file alias="samples/welcome-ar.md">resources/samples/welcome-ar.md</file>
   </qresource>
 </RCC>
 

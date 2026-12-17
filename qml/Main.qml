@@ -211,7 +211,7 @@ Window {
         guardUnsaved(function() {
             Doc.loadWelcome(language);
             afterDocumentLoaded();
-            showToast(language === "en" ? "Loaded English sample" : "Loaded Persian sample");
+            showToast(language === "en" ? "Loaded English sample" : "Loaded Arabic sample");
         });
     }
 
@@ -1118,7 +1118,7 @@ Window {
                             icon: "languages"
                             title: "Persian sample"
                             subtitle: "نمونه سند راست‌به‌چپ با قلم وزیرمتن"
-                            onClicked: window.loadSample("fa")
+                            onClicked: window.loadSample("ar")
                         }
                         MenuRow {
                             icon: "file-text"

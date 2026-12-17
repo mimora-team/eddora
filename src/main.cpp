@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
                                         QStringLiteral("Render the window, save a PNG to <path>, and exit."),
                                         QStringLiteral("path"));
     QCommandLineOption sampleOption(QStringLiteral("sample"),
-                                    QStringLiteral("Load the bundled sample (fa or en)."),
+                                    QStringLiteral("Load the bundled sample (ar or en)."),
                                     QStringLiteral("language"));
     QCommandLineOption themeOption(QStringLiteral("theme"),
                                    QStringLiteral("Override the theme for this run (dark or light)."),
@@ -133,9 +133,9 @@ int main(int argc, char *argv[])
         openedFile = documentController.loadFile(QUrl::fromLocalFile(path));
     }
     if (!openedFile) {
-        QString sample = cli.isSet(sampleOption) ? cli.value(sampleOption).toLower() : QStringLiteral("fa");
+        QString sample = cli.isSet(sampleOption) ? cli.value(sampleOption).toLower() : QStringLiteral("ar");
         if (sample != QLatin1String("en"))
-            sample = QStringLiteral("fa");
+            sample = QStringLiteral("ar");
         documentController.loadWelcome(sample);
     }
 

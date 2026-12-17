@@ -214,6 +214,21 @@ private slots:
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), QStringLiteral("C:/notes/images/diagram.png"));
     }
 
+    void arabicSampleIsDefaultRtlSample()
+    {
+        DocumentController doc;
+        doc.loadWelcome();
+        QCOMPARE(doc.fileName(), QStringLiteral("welcome-ar.md"));
+        QVERIFY(doc.autoRtl());
+        QVERIFY(doc.wordCount() > 40);
+        QVERIFY(doc.lineCount() > 20);
+        QVERIFY(!doc.dirty());
+
+        doc.loadWelcome("en");
+        QCOMPARE(doc.fileName(), QStringLiteral("welcome-en.md"));
+        QVERIFY(!doc.autoRtl());
+    }
+
     void documentStatsAndAutoDirection()
     {
         DocumentController doc;
