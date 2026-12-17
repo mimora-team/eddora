@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Eddora
+GenericName=Markdown Editor
+Comment=Write and preview Markdown with Arabic RTL support
+Exec=eddora %F
+Icon=dev.mimora.eddora
+Terminal=false
+StartupNotify=true
+StartupWMClass=eddora
+Categories=Office;TextEditor;
+MimeType=text/markdown;text/plain;
+Keywords=markdown;editor;notes;rtl;arabic;writing;
