@@ -1,6 +1,9 @@
 build/
 build-*/
 dist/
+AppDir/
+stage/
+*.AppImage
 *.user
 *.autosave
 CMakeLists.txt.user

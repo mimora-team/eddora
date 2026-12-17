@@ -42,9 +42,14 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.2.0" date="2026-12-17">
+      <description>
+        <p>Reliable preview and editor scrollbars, a clickable manual RTL/LTR page-direction control, embedded Windows and macOS application icons, Mimora Team copyright attribution and official release packaging for Windows, macOS and Linux.</p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-17">
       <description>
-        <p>Initial Eddora release with Nordic branding and Arabic RTL support.</p>
+        <p>Eddora Nordic rebrand with Arabic RTL sample, bundled Cormorant Garamond display typography and refreshed screenshots.</p>
       </description>
     </release>
   </releases>

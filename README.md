@@ -30,10 +30,10 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
 ## Highlights
 
 - **First-class RTL support**
-  - `Auto`, `RTL`, and `LTR` direction controls; Auto mode detects direction from the document's letter counts.
+  - `Auto`, `RTL`, and `LTR` direction controls in the title bar, plus a clickable page-direction pill in the editor header to switch the document manually between **RTL** and **LTR** at any time. Auto mode detects direction from the document's letter counts.
   - The chrome, toolbar, editor, preview, menus, and dialogs mirror automatically for RTL.
   - The editor sets paragraph direction explicitly so cursor movement and selection behave naturally.
-  - A visible `RTL` / `LTR` badge in both panes shows how the document is being rendered.
+  - A visible `RTL` / `LTR` pill in both panes shows the current direction and keeps the editor, title bar, and preview in sync.
 - **Arabic-first RTL samples and typography**
   - Vazirmatn (Regular through ExtraBold) is bundled for the UI and RTL prose, so Arabic and Persian typography is available offline.
   - The bundled RTL sample (`--sample ar`) is written in Modern Standard Arabic and is the default welcome document.
@@ -50,6 +50,7 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Markdown syntax highlighting directly in the source editor via `QSyntaxHighlighter` on the QML `TextArea`'s `QTextDocument`.
   - Formatting toolbar with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2, Bulleted/Numbered/Task list, Link, Undo, and Redo.
   - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
+  - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
 - **Desktop integration**
   - Frameless window with custom caption buttons, edge resizing, drag-to-move, and double-click to maximize.
   - Open, save, save as, recent files, bundled Arabic and English samples, drag-and-drop a Markdown file onto the window, and an unsaved-changes guard with Save / Don't save / Cancel.
@@ -182,6 +183,7 @@ def greet(name: str) -> str:
 ```text
 AGENTS.md                  Contributor and agent guide (Git workflow + brand rules)
 CMakeLists.txt
+LICENSE                    Copyright (c) 2026 Mimora Team. All rights reserved.
 src/
   main.cpp                 App bootstrap, font loading, window icon, CLI, QML engine
   appcontroller.*          Persisted preferences, clipboard, URL opening
@@ -192,9 +194,10 @@ src/
 qml/
   Main.qml                 Frameless window, header, toolbar, workspace, dialogs
   Theme.qml                Nordic light/dark palettes, paper and code tokens
-  EditorPane.qml           Source editor and formatting commands
-  PreviewPane.qml          Live preview host
+  EditorPane.qml           Source editor, direction switch and formatting commands
+  PreviewPane.qml          Live preview host and vertical Flickable scrolling
   BlockView.qml            Renders parsed blocks (recursive block quotes)
+  NordicRule.qml           Gold diamond H1 ornament
   CodeBlock.qml            Always-LTR code block with copy button
   TableBlock.qml           GFM table renderer
   Icon.qml, IconButton.qml, WindowButton.qml, AppButton.qml,
@@ -203,11 +206,56 @@ tests/
   tst_markdown.cpp         Qt Test suite
 resources/
   fonts/                   Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
-  icons/                   Eddora logo assets + Lucide icons (ISC)
+  icons/                   Eddora logo/ico/icns/png + Windows RC + Lucide + Mimora
   samples/                 welcome-ar.md and welcome-en.md
+packaging/
+  windows/eddora.iss       Inno Setup installer definition
+  linux/                   Desktop entry and launcher icon
+  flatpak/                 AppStream metainfo
+dev.mimora.eddora.yml      Flatpak manifest (org.kde.Sdk//6.9)
+site/                      Static landing page for https://eddora.mimora.dev
+.github/workflows/
+  release.yml              Tag-triggered Windows/macOS/Linux release pipeline
+  pages.yml                GitHub Pages deployment for site/
 docs/
   Eddora Nordic App Branding Board.png
   screenshots/             Curated release screenshots
+```
+
+## Downloads, packaging and releases
+
+Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds and tests Eddora with Qt 6.9.3 and publishes a GitHub Release with:
+
+| Platform | Release asset |
+| --- | --- |
+| Windows 10/11 (x64) | `Eddora-<version>-windows-x64-setup.exe` (Inno Setup installer) |
+| macOS (Apple silicon) | `Eddora-<version>-macos-arm64.dmg` |
+| macOS (Intel) | `Eddora-<version>-macos-x64.dmg` |
+| Linux (x86_64) | `Eddora-<version>-linux-x86_64.AppImage` |
+| Linux (x86_64) | `Eddora-<version>-linux-x86_64.flatpak` |
+| Checksums | `SHA256SUMS.txt` |
+
+- **Windows:** `windeployqt --compiler-runtime` stages the Qt runtime, then `packaging/windows/eddora.iss` creates a per-user-capable installer with Start Menu/optional desktop shortcuts, license page and Eddora setup icon. `eddora.exe` embeds the multi-size `resources/icons/eddora.ico` and Mimora Team VERSIONINFO from `resources/icons/eddora.rc`.
+- **macOS:** the app bundle is built as `Eddora.app` with `eddora.icns`, deployed with `macdeployqt -qmldir=qml`, ad-hoc signed, and packed into a drag-to-Applications DMG. It is not notarized unless Apple signing secrets are added.
+- **Linux AppImage:** built on Ubuntu 22.04 with `linuxdeploy` and `linuxdeploy-plugin-qt`, using `packaging/linux/dev.mimora.eddora.desktop` and its 256px launcher icon.
+- **Linux Flatpak:** built from `dev.mimora.eddora.yml` on `org.kde.Sdk//6.9`; the CMake install rules ship the desktop entry, AppStream metainfo, hicolor icons and `LICENSE`.
+- Installer, DMG and AppImage artifacts are not commercially code-signed; Windows SmartScreen or Gatekeeper may ask for confirmation.
+
+## Landing page (GitHub Pages)
+
+The static landing page lives in [`site/`](site) and is published to **https://eddora.mimora.dev** by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on pushes to `main` that affect the site. It has no build step and no external dependencies: fonts are self-hosted WOFF2 files, screenshots are WebP copies of `docs/screenshots`, and the official Mimora wordmarks come from [mimora-team/website](https://github.com/mimora-team/website).
+
+To enable it on the repository:
+
+1. **Settings → Pages → Build and deployment → Source:** `GitHub Actions`.
+2. **Settings → Pages → Custom domain:** `eddora.mimora.dev` (the artifact also contains `site/CNAME`).
+3. At the DNS provider, create `CNAME eddora → mimora-team.github.io`; GitHub provisions the TLS certificate.
+
+Preview locally without any tooling:
+
+```bash
+python -m http.server 8000 --directory site
+# open http://localhost:8000 (add ?theme=light to inspect the light theme)
 ```
 
 ## Design notes
@@ -217,6 +265,7 @@ docs/
 - **Code blocks:** Code HTML gets a left-to-right mark (`U+200E`) at the start of every line, uses non-breaking spaces to preserve indentation, and disables layout mirroring on the code text and its flickable, so no RTL document can flip or right-align it.
 - **Ivory paper preview:** Preview tokens live in `Theme.paperPalette`, independent of the dark/light chrome palette, so the document sheet and its typography stay consistent while the surrounding workspace changes theme.
 - **Editor highlighting:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. Formatting commands operate on plain text ranges and keep the Markdown source portable.
+- **Page direction and scrollbars:** the editor-header pill switches `App.directionMode` manually between `rtl` and `ltr`; `EditorBridge` applies the matching `QTextOption` direction while `Theme.rtl` mirrors the workspace. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport.
 - **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
 
 ## Copyright and licenses
