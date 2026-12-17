@@ -860,6 +860,7 @@ Window {
                 }
 
                 Item {
+                    id: zoomControl
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: zoomLabel.implicitWidth + 10
                     implicitHeight: 24
@@ -880,28 +881,13 @@ Window {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: App.resetZoom()
+                    }
 
-                        ToolTip {
-                            id: zoomTooltip
-                            visible: zoomMouse.containsMouse
-                            delay: 550
-                            text: "Reset text size  ·  Ctrl+0"
-                            font.family: Theme.proseFont
-                            font.pixelSize: 12
-                            padding: 0
-                            background: Rectangle {
-                                color: Theme.tooltipBg
-                                radius: 7
-                                implicitWidth: zoomTipText.implicitWidth + 20
-                                implicitHeight: zoomTipText.implicitHeight + 12
-                            }
-                            contentItem: Text {
-                                id: zoomTipText
-                                text: zoomTooltip.text
-                                color: Theme.tooltipText
-                                font: zoomTooltip.font
-                            }
-                        }
+                    AppToolTip {
+                        anchorItem: zoomControl
+                        hovered: zoomMouse.containsMouse
+                        text: "Reset text size  ·  Ctrl+0"
+                        delay: 550
                     }
                 }
 
@@ -1436,28 +1422,13 @@ Window {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: App.openUrl("https://mimora.dev")
+                        }
 
-                            ToolTip {
-                                id: mimoraTip
-                                visible: mimoraFooterMouse.containsMouse
-                                delay: 500
-                                text: "Mimora — Wisdom meets engineering"
-                                font.family: Theme.proseFont
-                                font.pixelSize: 12
-                                padding: 0
-                                background: Rectangle {
-                                    color: Theme.tooltipBg
-                                    radius: 7
-                                    implicitWidth: mimoraTipLabel.implicitWidth + 20
-                                    implicitHeight: mimoraTipLabel.implicitHeight + 12
-                                }
-                                contentItem: Text {
-                                    id: mimoraTipLabel
-                                    text: mimoraTip.text
-                                    color: Theme.tooltipText
-                                    font: mimoraTip.font
-                                }
-                            }
+                        AppToolTip {
+                            anchorItem: mimoraFooter
+                            hovered: mimoraFooterMouse.containsMouse
+                            text: "Mimora — Wisdom meets engineering"
+                            delay: 500
                         }
                     }
 

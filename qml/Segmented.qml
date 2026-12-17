@@ -70,26 +70,11 @@ Rectangle {
                     onClicked: root.selected(segment.modelData.value)
                 }
 
-                ToolTip {
-                    id: tip
-                    visible: mouse.containsMouse && (segment.modelData.tooltip || "").length > 0
-                    delay: 550
+                AppToolTip {
+                    anchorItem: segment
+                    hovered: mouse.containsMouse
                     text: segment.modelData.tooltip || ""
-                    font.family: Theme.proseFont
-                    font.pixelSize: 12
-                    padding: 0
-                    background: Rectangle {
-                        color: Theme.tooltipBg
-                        radius: 7
-                        implicitWidth: tipLabel.implicitWidth + 20
-                        implicitHeight: tipLabel.implicitHeight + 12
-                    }
-                    contentItem: Text {
-                        id: tipLabel
-                        text: tip.text
-                        color: Theme.tooltipText
-                        font: tip.font
-                    }
+                    delay: 550
                 }
             }
         }

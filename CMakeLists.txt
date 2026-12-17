@@ -45,6 +45,7 @@ set(QML_FILES
     "${QML_DIR}/CodeBlock.qml"
     "${QML_DIR}/TableBlock.qml"
     "${QML_DIR}/MenuRow.qml"
+    "${QML_DIR}/AppToolTip.qml"
     "${QML_DIR}/NordicRule.qml"
 )
 

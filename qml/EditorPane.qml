@@ -417,27 +417,12 @@ Rectangle {
                     onClicked: App.editorDirectionMode = directionButton.editorRtl ? "ltr" : "rtl"
                 }
 
-                ToolTip {
-                    id: directionTip
-                    visible: directionMouse.containsMouse
-                    delay: 500
+                AppToolTip {
+                    anchorItem: directionButton
+                    hovered: directionMouse.containsMouse
                     text: directionButton.editorRtl ? "Editor direction: RTL. Click to switch to LTR."
                                                     : "Editor direction: LTR. Click to switch to RTL."
-                    font.family: Theme.proseFont
-                    font.pixelSize: 12
-                    padding: 0
-                    background: Rectangle {
-                        color: Theme.tooltipBg
-                        radius: 7
-                        implicitWidth: directionTipLabel.implicitWidth + 20
-                        implicitHeight: directionTipLabel.implicitHeight + 12
-                    }
-                    contentItem: Text {
-                        id: directionTipLabel
-                        text: directionTip.text
-                        color: Theme.tooltipText
-                        font: directionTip.font
-                    }
+                    delay: 500
                 }
             }
 
