@@ -36,8 +36,7 @@ Rectangle {
     }
 
     function scrollToTop() {
-        if (scroll.contentItem)
-            scroll.contentItem.contentY = 0;
+        scroll.contentY = 0;
     }
 
     Component.onCompleted: rebuild()
@@ -131,26 +130,30 @@ Rectangle {
         }
     }
 
-    // Document
-    ScrollView {
+    // Document: a plain Flickable keeps contentHeight explicit and lets the
+    // attached themed ScrollBar track and drag reliably in both directions.
+    Flickable {
         id: scroll
         anchors.top: paneHeader.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         clip: true
-        contentWidth: availableWidth
+        contentWidth: width
+        contentHeight: Math.max(height, contentColumn.height + 72)
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.VerticalFlick
+        interactive: contentHeight > height
         ScrollBar.vertical: AppScrollBar {
             policy: ScrollBar.AsNeeded
             barColor: Theme.previewScrollbar
             activeColor: Theme.previewGold
         }
-        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
         Item {
             id: canvas
-            width: scroll.availableWidth
-            height: Math.max(scroll.availableHeight, contentColumn.height + 72)
+            width: scroll.width
+            height: scroll.contentHeight
 
             Column {
                 id: contentColumn
