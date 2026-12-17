@@ -2,6 +2,7 @@
 
 #include <QDir>
 
+#include "appcontroller.h"
 #include "documentcontroller.h"
 #include "markdownparser.h"
 
@@ -216,6 +217,129 @@ private slots:
         QCOMPARE(image.value("alt").toString(), QStringLiteral("A diagram"));
         const QString expected = QDir::cleanPath(baseDir + QStringLiteral("images/diagram.png"));
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), expected);
+    }
+
+    void paragraphDirectionDetection()
+    {
+        MarkdownParser parser;
+        const QVariantList blocks = parser.parse(
+            QStringLiteral("# عنوان\n\nHello world.\n\n## سلام\n\nEnglish paragraph.\n\n"
+                           "- مرحبا\n- hello\n\n"
+                           "> سلام\n>\n> English quote\n\n"
+                           "```cpp\nint main() {}\n```"),
+            darkPalette());
+        QCOMPARE(blocks.size(), 7);
+
+        QCOMPARE(blocks.at(0).toMap().value("rtl").toBool(), true);
+        QCOMPARE(blocks.at(1).toMap().value("rtl").toBool(), false);
+        QCOMPARE(blocks.at(2).toMap().value("rtl").toBool(), true);
+        QCOMPARE(blocks.at(3).toMap().value("rtl").toBool(), false);
+
+        const QVariantList items = blocks.at(4).toMap().value("items").toList();
+        QCOMPARE(items.size(), 2);
+        QCOMPARE(items.at(0).toMap().value("rtl").toBool(), true);
+        QCOMPARE(items.at(1).toMap().value("rtl").toBool(), false);
+
+        const QVariantList quoteBlocks = blocks.at(5).toMap().value("blocks").toList();
+        QCOMPARE(quoteBlocks.size(), 2);
+        QCOMPARE(quoteBlocks.at(0).toMap().value("rtl").toBool(), true);
+        QCOMPARE(quoteBlocks.at(1).toMap().value("rtl").toBool(), false);
+
+        QCOMPARE(blocks.at(6).toMap().value("rtl").toBool(), false);
+
+        const QVariantList tableBlocks = parser.parse(
+            QStringLiteral("| الاسم | القيمة |\n| --- | --- |\n| a | 1 |"), darkPalette());
+        QCOMPARE(tableBlocks.size(), 1);
+        QCOMPARE(tableBlocks.at(0).toMap().value("rtl").toBool(), true);
+    }
+
+    void editorDirectionPersists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("editor-direction.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        {
+            AppController app;
+            QCOMPARE(app.editorDirectionMode(), QStringLiteral("auto"));
+            app.setEditorDirectionMode(QStringLiteral("ltr"));
+            QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
+            app.setEditorDirectionMode(QStringLiteral("invalid"));
+            QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
+        }
+
+        {
+            AppController restored;
+            QCOMPARE(restored.editorDirectionMode(), QStringLiteral("ltr"));
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
+    }
+
+    void syncScrollPersists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("sync-scroll.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        {
+            AppController app;
+            QCOMPARE(app.syncScroll(), false);
+            app.toggleSyncScroll();
+            QCOMPARE(app.syncScroll(), true);
+        }
+
+        {
+            AppController restored;
+            QCOMPARE(restored.syncScroll(), true);
+            restored.setSyncScroll(false);
+            QCOMPARE(restored.syncScroll(), false);
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
+    }
+
+    void windowStatePersists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("window-state.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        {
+            AppController app;
+            const QVariantMap initial = app.windowState();
+            QCOMPARE(initial.value("width").toInt(), 0);
+            QCOMPARE(initial.value("height").toInt(), 0);
+            QCOMPARE(initial.value("maximized").toBool(), false);
+
+            app.saveWindowState(1280, 720, true);
+            app.saveWindowState(0, -10, false);
+        }
+
+        {
+            AppController restored;
+            const QVariantMap state = restored.windowState();
+            QCOMPARE(state.value("width").toInt(), 1280);
+            QCOMPARE(state.value("height").toInt(), 720);
+            QCOMPARE(state.value("maximized").toBool(), true);
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
     }
 
     void arabicSampleIsDefaultRtlSample()

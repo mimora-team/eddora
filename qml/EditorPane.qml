@@ -8,7 +8,10 @@ Rectangle {
     id: root
     property bool loading: false
     property bool darkMode: Theme.dark
-    property bool rtlMode: Theme.rtl
+    property int fontPx: App.fontSize
+    readonly property bool paneRtl: Theme.editorRtl
+    readonly property bool readingMode: App.viewMode === "preview"
+    property bool applyingScroll: false
     property int cursorLine: 1
     property int cursorColumn: 1
 
@@ -18,17 +21,27 @@ Rectangle {
     readonly property alias cursorPosition: editor.cursorPosition
 
     signal textEdited()
+    signal userScrolled()
 
     radius: 14
     color: Theme.editorBg
     border.width: 1
     border.color: Theme.border
     clip: true
-    LayoutMirroring.enabled: Theme.rtl
+    LayoutMirroring.enabled: paneRtl
     LayoutMirroring.childrenInherit: true
 
     onDarkModeChanged: Editor.setPalette(Theme.editorPalette)
-    onRtlModeChanged: Editor.setRtl(Theme.rtl)
+    onFontPxChanged: Editor.setBasePixelSize(fontPx)
+    onPaneRtlChanged: Editor.setRtl(paneRtl)
+    onVisibleChanged: {
+        if (!visible)
+            releaseFocus();
+    }
+    onReadingModeChanged: {
+        if (readingMode)
+            releaseFocus();
+    }
     onLoadingChanged: {
         if (!loading)
             updateCursorInfo();
@@ -40,17 +53,71 @@ Rectangle {
         editor.cursorPosition = 0;
         editor.deselect();
         loading = false;
+        Editor.refreshLayout();
+        Editor.clearUndoHistory();
         updateCursorInfo();
         Qt.callLater(function() {
             if (scroll.contentItem) {
+                applyingScroll = true;
                 scroll.contentItem.contentY = 0;
                 scroll.contentItem.contentX = 0;
+                applyingScroll = false;
             }
         });
     }
 
     function focusEditor() {
+        if (!readingMode)
+            editor.forceActiveFocus();
+    }
+
+    function releaseFocus() {
+        if (editor.activeFocus)
+            editor.focus = false;
+    }
+
+    function scrollRatio() {
+        if (!scroll.contentItem || scroll.contentItem.height <= 0)
+            return 0;
+        const maxY = scroll.contentItem.contentHeight - scroll.contentItem.height;
+        if (maxY <= 0)
+            return 0;
+        return Math.max(0, Math.min(1, scroll.contentItem.contentY / maxY));
+    }
+
+    function setScrollRatio(ratio) {
+        if (!scroll.contentItem || scroll.contentItem.height <= 0)
+            return;
+        const maxY = Math.max(0, scroll.contentItem.contentHeight - scroll.contentItem.height);
+        const clamped = Math.max(0, Math.min(1, ratio));
+        applyingScroll = true;
+        scroll.contentItem.contentY = clamped * maxY;
+        applyingScroll = false;
+    }
+
+    function pageScroll(direction) {
+        if (!scroll.contentItem || scroll.contentItem.height <= 0)
+            return;
+        const flick = scroll.contentItem;
+        const margin = 28;
+        const page = Math.max(40, flick.height - margin * 2);
+        const maxY = Math.max(0, flick.contentHeight - flick.height);
+        const currentY = flick.contentY;
+        const targetY = Math.max(0, Math.min(maxY, currentY + direction * page));
+
+        const cursorRect = editor.cursorRectangle;
+        const desiredY = Math.max(margin, Math.min(flick.contentHeight - margin,
+                                                   cursorRect.y + direction * page));
+        const desiredX = Math.max(0, Math.min(editor.width, cursorRect.x + 1));
+        const pos = editor.positionAt(desiredX, desiredY);
+        if (pos >= 0)
+            editor.cursorPosition = pos;
+
+        applyingScroll = true;
+        flick.contentY = targetY;
+        applyingScroll = false;
         editor.forceActiveFocus();
+        updateCursorInfo();
     }
 
     function updateCursorInfo() {
@@ -66,7 +133,7 @@ Rectangle {
     // -----------------------------------------------------------------------
 
     function t(english, arabic) {
-        return Theme.rtl ? arabic : english;
+        return paneRtl ? arabic : english;
     }
 
     function replaceRange(start, end, replacement, selectFrom, selectTo) {
@@ -241,6 +308,27 @@ Rectangle {
         }
     }
 
+    function tableCommand() {
+        const range = lineRange();
+        const block = editor.text.substring(range.start, range.end);
+        const firstHeader = t("Header 1", "العنوان 1");
+        const header = t("| Header 1 | Header 2 | Header 3 |",
+                         "| العنوان 1 | العنوان 2 | العنوان 3 |");
+        const separator = "| --- | --- | --- |";
+        const row = "|  |  |  |";
+        const snippet = header + "\n" + separator + "\n" + row + "\n" + row;
+        const selectFrom = 2;
+        const selectTo = selectFrom + firstHeader.length;
+        if (range.hasSelection || block.trim().length === 0) {
+            replaceRange(range.start, range.end, snippet, selectFrom, selectTo);
+        } else {
+            const at = range.end;
+            const prefix = "\n\n";
+            replaceRange(at, at, prefix + snippet,
+                         prefix.length + selectFrom, prefix.length + selectTo);
+        }
+    }
+
     function applyCommand(command) {
         switch (command) {
         case "bold":
@@ -278,6 +366,9 @@ Rectangle {
         case "link":
             linkCommand();
             break;
+        case "table":
+            tableCommand();
+            break;
         case "heading1":
             headingCommand(1);
             break;
@@ -286,6 +377,9 @@ Rectangle {
             break;
         case "heading3":
             headingCommand(3);
+            break;
+        case "heading4":
+            headingCommand(4);
             break;
         case "undo":
             editor.undo();
@@ -300,7 +394,8 @@ Rectangle {
 
     Component.onCompleted: {
         Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
-        Editor.setRtl(Theme.rtl);
+        Editor.setBasePixelSize(fontPx);
+        Editor.setRtl(paneRtl);
         updateCursorInfo();
     }
 
@@ -353,13 +448,12 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            // Click to switch the page direction manually between RTL and LTR.
-            // The choice is explicit and stays in sync with the title-bar
-            // Auto / RTL / LTR control.
+            // Click to switch the editor direction manually between RTL and
+            // LTR. The preview always follows automatic document detection.
             Rectangle {
                 id: directionButton
                 Layout.alignment: Qt.AlignVCenter
-                readonly property bool editorRtl: Theme.rtl
+                readonly property bool editorRtl: root.paneRtl
                 width: directionRow.implicitWidth + 18
                 height: 24
                 radius: 7
@@ -397,31 +491,28 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: App.directionMode = directionButton.editorRtl ? "ltr" : "rtl"
+                    onClicked: App.editorDirectionMode = directionButton.editorRtl ? "ltr" : "rtl"
                 }
 
-                ToolTip {
-                    id: directionTip
-                    visible: directionMouse.containsMouse
+                AppToolTip {
+                    anchorItem: directionButton
+                    hovered: directionMouse.containsMouse
+                    text: directionButton.editorRtl ? "Editor direction: RTL. Click to switch to LTR."
+                                                    : "Editor direction: LTR. Click to switch to RTL."
                     delay: 500
-                    text: directionButton.editorRtl ? "Page direction: RTL. Click to switch to LTR."
-                                                    : "Page direction: LTR. Click to switch to RTL."
-                    font.family: Theme.proseFont
-                    font.pixelSize: 12
-                    padding: 0
-                    background: Rectangle {
-                        color: Theme.tooltipBg
-                        radius: 7
-                        implicitWidth: directionTipLabel.implicitWidth + 20
-                        implicitHeight: directionTipLabel.implicitHeight + 12
-                    }
-                    contentItem: Text {
-                        id: directionTipLabel
-                        text: directionTip.text
-                        color: Theme.tooltipText
-                        font: directionTip.font
-                    }
                 }
+            }
+
+            IconButton {
+                Layout.alignment: Qt.AlignVCenter
+                buttonSize: 28
+                iconSize: 15
+                radius: 7
+                icon: "arrow-up-down"
+                tooltip: App.syncScroll ? "Scroll sync is on (click to turn off)" : "Scroll sync is off (click to turn on)"
+                active: App.syncScroll
+                showActive: App.syncScroll
+                onClicked: App.toggleSyncScroll()
             }
 
             IconButton {
@@ -456,7 +547,7 @@ Rectangle {
         ScrollBar.vertical: AppScrollBar {
             parent: scroll
             z: 2
-            x: Theme.rtl ? 0 : scroll.width - width
+            x: root.paneRtl ? 0 : scroll.width - width
             y: 0
             height: scroll.height
             policy: ScrollBar.AsNeeded
@@ -472,11 +563,14 @@ Rectangle {
 
         TextArea {
             id: editor
+            LayoutMirroring.enabled: false
             width: App.editorWrap ? scroll.width
                                   : Math.max(scroll.width, contentWidth + 64)
             height: Math.max(scroll.height, contentHeight)
             wrapMode: App.editorWrap ? TextEdit.Wrap : TextEdit.NoWrap
             textFormat: TextEdit.PlainText
+            readOnly: root.readingMode
+            activeFocusOnPress: !root.readingMode
             selectByMouse: true
             persistentSelection: true
             leftPadding: 30
@@ -489,8 +583,8 @@ Rectangle {
             color: Theme.text
             selectionColor: Theme.selection
             selectedTextColor: Theme.selectionText
-            horizontalAlignment: Theme.rtl ? TextEdit.AlignRight : TextEdit.AlignLeft
-            placeholderText: Theme.rtl ? "ابدأ كتابة Markdown…" : "Start writing Markdown…"
+            horizontalAlignment: root.paneRtl ? TextEdit.AlignRight : TextEdit.AlignLeft
+            placeholderText: root.paneRtl ? "ابدأ كتابة Markdown…" : "Start writing Markdown…"
             placeholderTextColor: Theme.textMuted
             tabStopDistance: font.pixelSize * 2.4
 
@@ -509,6 +603,24 @@ Rectangle {
                 }
             }
             onCursorPositionChanged: root.updateCursorInfo()
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_PageDown) {
+                    root.pageScroll(1);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_PageUp) {
+                    root.pageScroll(-1);
+                    event.accepted = true;
+                }
+            }
+        }
+    }
+
+    Connections {
+        target: scroll.contentItem
+        enabled: target !== null
+        function onContentYChanged() {
+            if (!root.applyingScroll && !root.loading)
+                root.userScrolled();
         }
     }
 }

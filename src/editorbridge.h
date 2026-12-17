@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QTimer>
 #include <QVariantMap>
 
 class QQuickTextDocument;
@@ -21,11 +22,18 @@ public:
                             const QString &monoFamily);
     Q_INVOKABLE void setPalette(const QVariantMap &palette);
     Q_INVOKABLE void setRtl(bool rtl);
+    Q_INVOKABLE void setBasePixelSize(int pixelSize);
+    Q_INVOKABLE void refreshLayout();
+    Q_INVOKABLE void clearUndoHistory();
 
 private:
     void applyDirection();
+    void scheduleBlockDirections();
+    void applyBlockDirections();
 
     QPointer<QTextDocument> m_document;
     QPointer<MarkdownHighlighter> m_highlighter;
+    QTimer m_directionTimer;
     bool m_rtl = false;
+    bool m_applyingBlockFormats = false;
 };

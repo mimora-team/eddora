@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="/">
     <file alias="icons/arrow-right-left.svg">resources/icons/arrow-right-left.svg</file>
+    <file alias="icons/arrow-up-down.svg">resources/icons/arrow-up-down.svg</file>
     <file alias="icons/bold.svg">resources/icons/bold.svg</file>
     <file alias="icons/book-open.svg">resources/icons/book-open.svg</file>
     <file alias="icons/check.svg">resources/icons/check.svg</file>
@@ -22,6 +23,7 @@
     <file alias="icons/heading-1.svg">resources/icons/heading-1.svg</file>
     <file alias="icons/heading-2.svg">resources/icons/heading-2.svg</file>
     <file alias="icons/heading-3.svg">resources/icons/heading-3.svg</file>
+    <file alias="icons/heading-4.svg">resources/icons/heading-4.svg</file>
     <file alias="icons/image.svg">resources/icons/image.svg</file>
     <file alias="icons/info.svg">resources/icons/info.svg</file>
     <file alias="icons/italic.svg">resources/icons/italic.svg</file>
@@ -47,6 +49,7 @@
     <file alias="icons/square.svg">resources/icons/square.svg</file>
     <file alias="icons/strikethrough.svg">resources/icons/strikethrough.svg</file>
     <file alias="icons/sun.svg">resources/icons/sun.svg</file>
+    <file alias="icons/table.svg">resources/icons/table.svg</file>
     <file alias="icons/terminal.svg">resources/icons/terminal.svg</file>
     <file alias="icons/text-quote.svg">resources/icons/text-quote.svg</file>
     <file alias="icons/text.svg">resources/icons/text.svg</file>

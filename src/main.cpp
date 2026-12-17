@@ -70,7 +70,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("Eddora"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("mimora.dev"));
     QCoreApplication::setApplicationName(QStringLiteral("Eddora"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.2.4"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.3.0"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Eddora"));
     QGuiApplication::setDesktopFileName(QStringLiteral("dev.mimora.eddora"));
     QGuiApplication::setWindowIcon(makeWindowIcon());
@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
                                    QStringLiteral("Override the theme for this run (dark or light)."),
                                    QStringLiteral("theme"));
     QCommandLineOption directionOption(QStringLiteral("direction"),
-                                       QStringLiteral("Override text direction (auto, rtl or ltr)."),
+                                       QStringLiteral("Override editor direction (auto, rtl or ltr)."),
                                        QStringLiteral("direction"));
     QCommandLineOption viewOption(QStringLiteral("view"),
                                   QStringLiteral("Override view mode (edit, split or preview)."),
@@ -124,7 +124,7 @@ int main(int argc, char *argv[])
             appController.setDark(theme == QLatin1String("dark"));
     }
     if (cli.isSet(directionOption))
-        appController.setDirectionMode(cli.value(directionOption).toLower());
+        appController.setEditorDirectionMode(cli.value(directionOption).toLower());
     if (cli.isSet(viewOption))
         appController.setViewMode(cli.value(viewOption).toLower());
 

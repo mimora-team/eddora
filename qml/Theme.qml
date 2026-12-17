@@ -10,9 +10,11 @@ QtObject {
     id: root
 
     readonly property bool dark: App.dark
-    readonly property bool rtl: App.directionMode === "rtl"
-                                ? true
-                                : (App.directionMode === "ltr" ? false : Doc.autoRtl)
+    readonly property bool editorRtl: App.editorDirectionMode === "rtl"
+                                      ? true
+                                      : (App.editorDirectionMode === "ltr" ? false : Doc.autoRtl)
+    // The preview always follows the document's automatically detected direction.
+    readonly property bool previewRtl: Doc.autoRtl
 
     // Brand constants from docs/Eddora Nordic App Branding Board.png
     readonly property color nordicBlue: "#0B2D4B"
@@ -258,7 +260,12 @@ QtObject {
         "code": p.editorCode,
         "inlineCode": p.inlineCode,
         "inlineCodeBg": p.inlineCodeBg,
-        "quote": p.textSecondary
+        "quote": p.textSecondary,
+        "codeBlockBg": code.codeBg,
+        "codeBlockHeader": code.codeHeader,
+        "codeBlockText": code.codeText,
+        "codeBlockMuted": code.codeMuted,
+        "codeBlockGold": code.codeGold
     })
 
     function alpha(color, a) {

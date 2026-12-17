@@ -1,8 +1,31 @@
 # AGENTS.md — Eddora contributor and agent guide
 
 This file is the working agreement for every human or automated contributor to
-this repository. Read it before touching branches, code, branding or docs. The
-Git rules below are mandatory.
+this repository. Eddora is a Mimora Team app and follows the shared baseline in
+[`docs/mimora-agents-template.md`](docs/mimora-agents-template.md); read both
+before touching branches, code, branding, docs, packaging or releases. The
+shared baseline is authoritative for organization-wide ownership, official
+assets, Git and release integrity, and security. Its design, RTL and delivery
+rules are strong defaults that Eddora follows unless a documented deviation
+below says otherwise. This file records Eddora's concrete profile,
+implementation and product-specific rules. Where Eddora adds a stricter rule,
+the stricter rule applies. The Git rules below are mandatory.
+
+## Shared Mimora baseline
+
+The reusable guide in
+[`docs/mimora-agents-template.md`](docs/mimora-agents-template.md) defines the
+Mimora-wide rules for app repositories: ownership and legal notices, naming,
+the Nordic design palette and typography, themes, RTL and Arabic-reference
+samples, the Git and commit workflow, versioning and release distribution,
+landing pages, security, verification, documentation and the project-specific
+appendix template.
+
+Eddora follows that baseline and implements its strong defaults with the
+product choices recorded below. When a rule changes for every Mimora app,
+update the shared template; when a rule is Eddora-only, update this file.
+Record any future adaptation of a strong default under
+[Eddora deviations from shared defaults](#eddora-deviations-from-shared-defaults).
 
 ## Project
 
@@ -17,13 +40,18 @@ Core capabilities:
   nested lists, task lists, GFM tables, images, rules and code blocks.
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
   an RTL document.
-- RTL support: `Auto`, `RTL` and `LTR` modes; mirrored chrome, preview and
-  dialogs; Vazirmatn for UI and RTL prose; Arabic is the reference RTL language
-  for samples, docs and screenshots.
-- Dark and light themes with persisted preferences.
+- RTL support: manual `Auto`, `RTL` and `LTR` direction for the editor pane;
+  the preview detects direction per paragraph/block automatically and cannot be
+  switched manually; the surrounding chrome, menus and dialogs stay fixed LTR;
+  Vazirmatn for UI and RTL prose; Arabic is the reference RTL language for
+  samples, docs and screenshots. Editor-pane code blocks are always LTR and
+  left-aligned, even inside RTL paragraphs.
+- Dark and light themes with persisted preferences, plus persisted window size,
+  maximized state and scroll-sync toggle.
 - Desktop features: file open/save/save as, recents, unsaved-changes guard,
-  drag and drop, formatting toolbar, shortcuts, zoom, wrap toggle and a
-  draggable editor/preview splitter.
+  drag and drop, formatting toolbar (including H3/H4 and table insertion),
+  shortcuts, zoom, wrap toggle, aligned tooltips, scroll-synchronized editor
+  and preview panes, and a draggable editor/preview splitter.
 
 ## Git workflow (mandatory)
 
@@ -132,15 +160,23 @@ Before merging a feature branch into `dev`, and again on the merge result:
    Stderr must be empty. The `--eval "<qml expression>"` hook can capture
    states such as `openBrandMenu()`, `aboutOpen=true`, or a dirty-document
    confirm dialog.
-4. **Check RTL and LTR**: mirroring must be correct in RTL; code blocks must
-   remain left-to-right and left-aligned; Arabic text must use Vazirmatn with
-   proper shaping.
+4. **Check RTL and LTR**: the editor direction pill must change editor text
+   direction and paragraph alignment (RTL right-aligned, LTR left-aligned)
+   while the preview detects direction per paragraph/block with no manual
+   control and the window chrome stays fixed LTR. A mixed document must render
+   both RTL and LTR paragraphs in one preview. Code blocks must remain
+   left-to-right and left-aligned in both the preview and the editor pane,
+   even inside an RTL document; Arabic text must use Vazirmatn with proper
+   shaping. Toggling scroll sync and scrolling either split pane must move the
+   other to the same relative position. Reading mode must stay read-only and
+   the editor must keep its visual Markdown styling in Write and Split modes.
 5. **Check the worktree** is clean (`git status`) and only intended files are
    staged.
 
 ## Brand, language and RTL rules
 
-The visual source of truth is
+These are Eddora's concrete implementation of the shared Nordic design,
+typography, RTL and Arabic-reference defaults. The visual source of truth is
 `docs/Eddora Nordic App Branding Board.png`. Keep the app, docs and screenshots
 aligned with it.
 
@@ -188,11 +224,18 @@ aligned with it.
 - Keep at least the Arabic (`welcome-ar.md`) and English (`welcome-en.md`)
   sample documents working; `--sample ar|en` selects them.
 - In Arabic (and any RTL document):
-  - Mirror the chrome, toolbar, preview, menus and dialogs.
+  - Apply RTL to the editor and preview panes only; keep the chrome, toolbar,
+    menus and dialogs fixed LTR. Changing the editor direction must never
+    change the preview or the rest of the application; the preview direction
+    is automatic and has no manual toggle.
+  - Detect preview direction per paragraph/block: an RTL paragraph is
+    right-aligned and an LTR paragraph is left-aligned even when both appear in
+    the same document; list items, quotes, and tables keep their own direction.
   - Right-align RTL prose, headings, list markers, quote bars and table
-    columns.
-  - Keep code spans and entire code blocks **left-to-right and left-aligned**,
-    even when code contains Arabic comments or strings.
+    columns inside a right-to-left block.
+  - Keep code spans and entire code blocks **left-to-right and left-aligned**
+    in both panes, even when code contains Arabic comments or strings or sits
+    inside an RTL editor paragraph.
   - Use Vazirmatn for Arabic prose; never italicise or letterspace Arabic
     script as a styling gimmick.
 
@@ -218,13 +261,14 @@ src/editorbridge.*        Attaches highlighter and text direction to the TextAre
 qml/Main.qml              Frameless window, header, toolbar, workspace, dialogs
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
 qml/EditorPane.qml        Source editor and formatting commands
-qml/PreviewPane.qml       Live preview and debounced parser scheduling
-qml/BlockView.qml         Recursive block rendering (headings, lists, quotes)
+qml/PreviewPane.qml       Live preview, scroll sync and debounced parser scheduling
+qml/BlockView.qml         Recursive per-block direction rendering (headings, lists, quotes)
 qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
 qml/CodeBlock.qml         Forced-LTR code block card with copy action
 qml/TableBlock.qml        GFM table renderer
+qml/AppToolTip.qml        Centred themed tooltip with bottom-edge flipping
 qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
-tests/tst_markdown.cpp    Qt Test coverage for parser and document controller
+tests/tst_markdown.cpp    Qt Test coverage for parser, preferences and document controller
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
 resources/icons/          Eddora SVG/PNG/ICO/ICNS logos + Windows RC + Lucide + Mimora
 resources/samples/        welcome-ar.md and welcome-en.md
@@ -234,6 +278,7 @@ packaging/flatpak/        dev.mimora.eddora.metainfo.xml for AppStream
 dev.mimora.eddora.yml     Flatpak manifest on org.kde.Sdk//6.9
 site/                     Static landing page for https://eddora.mimora.dev
 .github/workflows/        release.yml (tag packaging), release-retry.yml, pages.yml and pages-retry.yml
+docs/mimora-agents-template.md  Shared Mimora Team app AGENTS.md baseline
 docs/screenshots/         Curated release screenshots
 docs/landing-preview/     Desktop and mobile preview captures of site/
 ```
@@ -245,12 +290,40 @@ Implementation guardrails:
 - The preview is rendered from parser block maps by QML components, not by
   injecting raw Markdown HTML into a `Text` element. Raw HTML in Markdown must
   stay escaped; link schemes must stay allow-listed.
-- `PreviewPane` enables `LayoutMirroring` in RTL. Preview body text relies on
-  Qt's mirrored alignment (`Text.AlignLeft` becomes visually right-aligned in
-  RTL); code and table cells explicitly disable mirroring where literal LTR or
-  left/right semantics are required.
+- `Theme.editorRtl` drives editor `LayoutMirroring` through
+  `App.editorDirectionMode` (default `auto`). `Theme.previewRtl` remains the
+  document-level fallback (`Doc.autoRtl`) for the preview empty state; there is
+  no preview direction button or preview direction preference. Window chrome,
+  menus and dialogs do not mirror. The editor `TextArea` opts out of
+  `LayoutMirroring` and uses explicit alignment, while `EditorBridge` sets the
+  document `QTextOption` direction, applies explicit direction and alignment
+  block formats to every paragraph when direction changes, and overrides
+  fenced code block lines to LTR/left-aligned block formats. The parser inserts an `rtl` flag on each block/item from its
+  first strong directional letter; `PreviewPane` does not mirror the whole
+  document, and each `BlockView`/list row enables `LayoutMirroring` from that
+  block's own direction. Preview body text relies on Qt's mirrored alignment
+  (`Text.AlignLeft` becomes visually right-aligned in RTL); code and table
+  cells explicitly disable mirroring where literal LTR or left/right semantics
+  are required.
+- Scroll sync is stored as `App.syncScroll`. Both pane headers expose the same
+  toggle; scrolling either pane emits `userScrolled()` and the other pane
+  applies the same normalized `scrollRatio()` via `setScrollRatio()`, with an
+  applying guard to prevent feedback loops.
+- All custom tooltips use `AppToolTip` so they remain centred on their trigger
+  control and flip above near the bottom of the window. `AppController`
+  persists window width, height and maximized state via `windowState()` and
+  `saveWindowState()`; QML restores and updates them around normal window
+  events and close.
+- Reading mode hides the editor, releases its focus and sets it read-only so
+  keyboard input or paste cannot modify the document. The editor's
+  `MarkdownHighlighter` keeps Markdown markers visible while visualizing
+  heading hierarchy, bold/italic/strikethrough, inline code, links and dark
+  Nordic code blocks in Write and Split modes.
 - Editor formatting commands must keep the Markdown source portable and use
-  Arabic placeholders when the active document is RTL.
+  Arabic placeholders when the editor direction is RTL. The toolbar includes
+  H1-H4 headings and a table-layout insertion button. `EditorBridge` clears the
+  undo history after loading a document so programmatic code-block block
+  formats do not appear as user undo steps.
 - QSettings uses organization/application name `Eddora`; test runs must set
   `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
   preferences.
@@ -298,5 +371,8 @@ Implementation guardrails:
   the about dialog come from the official
   https://github.com/mimora-team/website repository and must not be redrawn.
 
+## Eddora deviations from shared defaults
 
-
+- None. Eddora follows the shared baseline; the sections above record the
+  product-specific implementation. Add an entry here if a later product
+  decision adapts or omits a strong default, with the reason.

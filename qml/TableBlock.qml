@@ -13,6 +13,7 @@ Rectangle {
     readonly property var aligns: block && block.aligns ? block.aligns : []
     readonly property var weights: block && block.weights ? block.weights : []
     readonly property int columns: headers.length
+    readonly property bool blockRtl: block && block.rtl === true
 
     width: parent ? parent.width : 420
     implicitHeight: tableColumn.implicitHeight
@@ -31,7 +32,7 @@ Rectangle {
             return Text.AlignRight;
         if (a === "left")
             return Text.AlignLeft;
-        return Theme.rtl ? Text.AlignRight : Text.AlignLeft;
+        return root.blockRtl ? Text.AlignRight : Text.AlignLeft;
     }
 
     function columnWidth(col, fallbackCount) {

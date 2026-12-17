@@ -11,6 +11,7 @@ Item {
 
     readonly property string kind: block && block.type ? block.type : "paragraph"
     readonly property int level: block && block.level ? block.level : 1
+    readonly property bool blockRtl: block && block.rtl === true
     readonly property real extraTop: kind === "heading"
                                         ? (level === 1 ? 16 : (level === 2 ? 10 : 4))
                                         : (kind === "hr" ? 2 : 0)
@@ -19,6 +20,8 @@ Item {
     width: parent ? parent.width : 420
     implicitHeight: (loader.item ? loader.item.implicitHeight : 0) + extraTop + extraBottom
     height: implicitHeight
+    LayoutMirroring.enabled: blockRtl
+    LayoutMirroring.childrenInherit: true
 
     readonly property real bodySize: App.fontSize + 1
     readonly property color bodyColor: muted ? Theme.previewSecondary : Theme.previewText
@@ -58,7 +61,7 @@ Item {
 
             Text {
                 id: headingText
-                readonly property bool displayType: !Theme.rtl && root.level <= 3
+                readonly property bool displayType: !root.blockRtl && root.level <= 3
 
                 width: parent.width
                 text: root.block && root.block.html !== undefined ? root.block.html : ""
@@ -84,7 +87,7 @@ Item {
 
             NordicRule {
                 visible: root.level === 1
-                x: Theme.rtl ? headingColumn.width - width : 0
+                x: root.blockRtl ? headingColumn.width - width : 0
                 width: 96
                 height: 10
             }
@@ -128,12 +131,15 @@ Item {
                     id: listRow
                     required property var modelData
                     readonly property int itemLevel: modelData.level || 0
+                    readonly property bool itemRtl: modelData.rtl === true
                     readonly property bool isTask: modelData.task === true
                     readonly property bool isChecked: modelData.checked === true
                     readonly property real indent: itemLevel * 22
 
                     width: listColumn.width
                     height: itemText.implicitHeight
+                    LayoutMirroring.enabled: itemRtl
+                    LayoutMirroring.childrenInherit: true
 
                     Text {
                         id: markerText
@@ -147,7 +153,7 @@ Item {
                         font.pixelSize: root.bodySize
                         font.weight: Font.DemiBold
                         color: Theme.previewGold
-                        horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Text.AlignLeft
                     }
 
                     Rectangle {

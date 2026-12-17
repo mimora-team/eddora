@@ -121,26 +121,11 @@ Rectangle {
                         }
                     }
 
-                    ToolTip {
-                        id: copyTip
-                        visible: copyMouse.containsMouse
-                        delay: 550
+                    AppToolTip {
+                        anchorItem: copyButton
+                        hovered: copyMouse.containsMouse
                         text: "Copy code"
-                        font.family: Theme.proseFont
-                        font.pixelSize: 12
-                        padding: 0
-                        background: Rectangle {
-                            color: Theme.tooltipBg
-                            radius: 7
-                            implicitWidth: copyTipLabel.implicitWidth + 20
-                            implicitHeight: copyTipLabel.implicitHeight + 12
-                        }
-                        contentItem: Text {
-                            id: copyTipLabel
-                            text: copyTip.text
-                            color: Theme.tooltipText
-                            font: copyTip.font
-                        }
+                        delay: 550
                     }
                 }
             }

@@ -26,14 +26,20 @@ AppController::AppController(QObject *parent)
 {
     auto settings = makeSettings();
     m_dark = settings->value(QStringLiteral("theme"), QStringLiteral("dark")).toString() != QLatin1String("light");
-    const QString dir = settings->value(QStringLiteral("directionMode"), QStringLiteral("auto")).toString();
-    if (dir == QLatin1String("auto") || dir == QLatin1String("rtl") || dir == QLatin1String("ltr"))
-        m_directionMode = dir;
+    const QString legacyDir = settings->value(QStringLiteral("directionMode"), QStringLiteral("auto")).toString();
+    const QString fallbackDir = (legacyDir == QLatin1String("auto") || legacyDir == QLatin1String("rtl")
+                                 || legacyDir == QLatin1String("ltr"))
+                                    ? legacyDir
+                                    : QStringLiteral("auto");
+    const QString editorDir = settings->value(QStringLiteral("editorDirectionMode"), fallbackDir).toString();
+    if (editorDir == QLatin1String("auto") || editorDir == QLatin1String("rtl") || editorDir == QLatin1String("ltr"))
+        m_editorDirectionMode = editorDir;
     const QString view = settings->value(QStringLiteral("viewMode"), QStringLiteral("split")).toString();
     if (view == QLatin1String("edit") || view == QLatin1String("split") || view == QLatin1String("preview"))
         m_viewMode = view;
     m_fontSize = qBound(kMinFontSize, settings->value(QStringLiteral("fontSize"), 15).toInt(), kMaxFontSize);
     m_editorWrap = settings->value(QStringLiteral("editorWrap"), true).toBool();
+    m_syncScroll = settings->value(QStringLiteral("syncScroll"), false).toBool();
 }
 
 void AppController::setDark(bool value)
@@ -45,15 +51,15 @@ void AppController::setDark(bool value)
     emit darkChanged();
 }
 
-void AppController::setDirectionMode(const QString &mode)
+void AppController::setEditorDirectionMode(const QString &mode)
 {
     if (mode != QLatin1String("auto") && mode != QLatin1String("rtl") && mode != QLatin1String("ltr"))
         return;
-    if (m_directionMode == mode)
+    if (m_editorDirectionMode == mode)
         return;
-    m_directionMode = mode;
-    makeSettings()->setValue(QStringLiteral("directionMode"), mode);
-    emit directionModeChanged();
+    m_editorDirectionMode = mode;
+    makeSettings()->setValue(QStringLiteral("editorDirectionMode"), mode);
+    emit editorDirectionModeChanged();
 }
 
 void AppController::setViewMode(const QString &mode)
@@ -86,19 +92,18 @@ void AppController::setEditorWrap(bool wrap)
     emit editorWrapChanged();
 }
 
+void AppController::setSyncScroll(bool sync)
+{
+    if (m_syncScroll == sync)
+        return;
+    m_syncScroll = sync;
+    makeSettings()->setValue(QStringLiteral("syncScroll"), m_syncScroll);
+    emit syncScrollChanged();
+}
+
 void AppController::toggleTheme()
 {
     setDark(!m_dark);
-}
-
-void AppController::cycleDirection()
-{
-    if (m_directionMode == QLatin1String("auto"))
-        setDirectionMode(QStringLiteral("rtl"));
-    else if (m_directionMode == QLatin1String("rtl"))
-        setDirectionMode(QStringLiteral("ltr"));
-    else
-        setDirectionMode(QStringLiteral("auto"));
 }
 
 void AppController::zoomIn()
@@ -119,6 +124,11 @@ void AppController::resetZoom()
 void AppController::toggleWrap()
 {
     setEditorWrap(!m_editorWrap);
+}
+
+void AppController::toggleSyncScroll()
+{
+    setSyncScroll(!m_syncScroll);
 }
 
 void AppController::copyText(const QString &text, bool announce)
@@ -152,4 +162,24 @@ void AppController::openUrl(const QString &rawUrl)
     }
     if (!QDesktopServices::openUrl(url))
         emit notifyRequested(tr("Could not open the link"));
+}
+
+QVariantMap AppController::windowState() const
+{
+    auto settings = makeSettings();
+    QVariantMap state;
+    state.insert(QStringLiteral("width"), settings->value(QStringLiteral("windowWidth"), 0).toInt());
+    state.insert(QStringLiteral("height"), settings->value(QStringLiteral("windowHeight"), 0).toInt());
+    state.insert(QStringLiteral("maximized"), settings->value(QStringLiteral("windowMaximized"), false).toBool());
+    return state;
+}
+
+void AppController::saveWindowState(int width, int height, bool maximized)
+{
+    if (width <= 0 || height <= 0)
+        return;
+    auto settings = makeSettings();
+    settings->setValue(QStringLiteral("windowWidth"), width);
+    settings->setValue(QStringLiteral("windowHeight"), height);
+    settings->setValue(QStringLiteral("windowMaximized"), maximized);
 }

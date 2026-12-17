@@ -9,6 +9,10 @@ Rectangle {
     property string sourceText: ""
     property string baseUrl: ""
     property var blocks: []
+    property bool applyingScroll: false
+    readonly property bool paneRtl: Theme.previewRtl
+
+    signal userScrolled()
 
     // These triggers cause the preview to re-parse when the theme or font size changes.
     property bool darkMode: Theme.dark
@@ -23,8 +27,6 @@ Rectangle {
     border.width: 1
     border.color: Theme.previewBorder
     clip: true
-    LayoutMirroring.enabled: Theme.rtl
-    LayoutMirroring.childrenInherit: true
 
     function rebuild() {
         rebuildTimer.stop();
@@ -36,7 +38,24 @@ Rectangle {
     }
 
     function scrollToTop() {
+        applyingScroll = true;
         scroll.contentY = 0;
+        applyingScroll = false;
+    }
+
+    function scrollRatio() {
+        const maxY = scroll.contentHeight - scroll.height;
+        if (maxY <= 0)
+            return 0;
+        return Math.max(0, Math.min(1, scroll.contentY / maxY));
+    }
+
+    function setScrollRatio(ratio) {
+        const maxY = Math.max(0, scroll.contentHeight - scroll.height);
+        const clamped = Math.max(0, Math.min(1, ratio));
+        applyingScroll = true;
+        scroll.contentY = clamped * maxY;
+        applyingScroll = false;
     }
 
     Component.onCompleted: rebuild()
@@ -95,37 +114,16 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            Rectangle {
+            IconButton {
                 Layout.alignment: Qt.AlignVCenter
-                visible: Theme.rtl
-                width: rtlBadge.implicitWidth + 16
-                height: 21
-                radius: 6
-                color: Theme.previewGoldSoft
-                border.width: 1
-                border.color: Theme.previewGoldBorder
-
-                Text {
-                    id: rtlBadge
-                    anchors.centerIn: parent
-                    text: "RTL"
-                    font.family: Theme.proseFont
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 0.6
-                    color: Theme.previewGoldStrong
-                }
-            }
-
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                visible: !Theme.rtl
-                text: "LTR"
-                font.family: Theme.proseFont
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                font.letterSpacing: 0.6
-                color: Theme.previewMuted
+                buttonSize: 26
+                iconSize: 14
+                radius: 7
+                icon: "arrow-up-down"
+                tooltip: App.syncScroll ? "Scroll sync is on (click to turn off)" : "Scroll sync is off (click to turn on)"
+                active: App.syncScroll
+                showActive: App.syncScroll
+                onClicked: App.toggleSyncScroll()
             }
         }
     }
@@ -144,6 +142,10 @@ Rectangle {
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.VerticalFlick
         interactive: contentHeight > height
+        onContentYChanged: {
+            if (!root.applyingScroll)
+                root.userScrolled();
+        }
         ScrollBar.vertical: AppScrollBar {
             policy: ScrollBar.AsNeeded
             barColor: Theme.previewScrollbar
@@ -198,7 +200,7 @@ Rectangle {
 
                 Text {
                     width: parent.width
-                    text: Theme.rtl ? "ابدأ الكتابة" : "Nothing to preview yet"
+                    text: root.paneRtl ? "ابدأ الكتابة" : "Nothing to preview yet"
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     font.family: Theme.proseFont
@@ -209,8 +211,8 @@ Rectangle {
 
                 Text {
                     width: parent.width
-                    text: Theme.rtl ? "ستظهر معاينة Markdown هنا أثناء كتابتك."
-                                   : "Your Markdown will appear here as you type in the editor."
+                    text: root.paneRtl ? "ستظهر معاينة Markdown هنا أثناء كتابتك."
+                                       : "Your Markdown will appear here as you type in the editor."
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     font.family: Theme.proseFont

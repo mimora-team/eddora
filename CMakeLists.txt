@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Eddora VERSION 1.2.4 LANGUAGES CXX)
+project(Eddora VERSION 1.3.0 LANGUAGES CXX)
 
 if(WIN32)
     enable_language(RC)
@@ -45,6 +45,7 @@ set(QML_FILES
     "${QML_DIR}/CodeBlock.qml"
     "${QML_DIR}/TableBlock.qml"
     "${QML_DIR}/MenuRow.qml"
+    "${QML_DIR}/AppToolTip.qml"
     "${QML_DIR}/NordicRule.qml"
 )
 
@@ -139,6 +140,8 @@ if(BUILD_TESTING)
     find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
     qt_add_executable(tst_markdown
         tests/tst_markdown.cpp
+        src/appcontroller.h
+        src/appcontroller.cpp
         src/documentcontroller.h
         src/documentcontroller.cpp
         src/markdownparser.h
