@@ -1,0 +1,262 @@
+#include <QtTest>
+
+#include "documentcontroller.h"
+#include "markdownparser.h"
+
+namespace {
+
+QVariantMap darkPalette()
+{
+    return {
+        { QStringLiteral("text"), QStringLiteral("#F0ECE4") },
+        { QStringLiteral("secondary"), QStringLiteral("#A9A49B") },
+        { QStringLiteral("accent"), QStringLiteral("#EF8767") },
+        { QStringLiteral("accentSoft"), QStringLiteral("#3B241D") },
+        { QStringLiteral("link"), QStringLiteral("#62C7BD") },
+        { QStringLiteral("inlineCode"), QStringLiteral("#F2A98A") },
+        { QStringLiteral("inlineCodeBg"), QStringLiteral("#30231E") },
+        { QStringLiteral("codeText"), QStringLiteral("#E8E3DA") },
+        { QStringLiteral("monoFont"), QStringLiteral("JetBrains Mono") },
+        { QStringLiteral("hlKeyword"), QStringLiteral("#E88CA9") },
+        { QStringLiteral("hlString"), QStringLiteral("#9BD48A") },
+        { QStringLiteral("hlNumber"), QStringLiteral("#F0B36A") },
+        { QStringLiteral("hlComment"), QStringLiteral("#81808A") },
+        { QStringLiteral("hlFunction"), QStringLiteral("#8BB9F2") },
+        { QStringLiteral("hlTag"), QStringLiteral("#E88CA9") },
+        { QStringLiteral("hlProperty"), QStringLiteral("#F0C27A") },
+    };
+}
+
+QString blockHtml(const QVariant &block)
+{
+    return block.toMap().value(QStringLiteral("html")).toString();
+}
+
+} // namespace
+
+class MarkdownTests : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void initTestCase()
+    {
+        qputenv("MARKDOWER_TEST_SETTINGS", QDir::tempPath().toUtf8() + "/markdower-test-settings.ini");
+    }
+
+    void headingsAndParagraphs()
+    {
+        MarkdownParser parser;
+        const QVariantList blocks = parser.parse(
+            QStringLiteral("# Title\n\nHello **world**\n\nSub\n---"), darkPalette());
+        QCOMPARE(blocks.size(), 3);
+        QCOMPARE(blocks.at(0).toMap().value("type").toString(), QStringLiteral("heading"));
+        QCOMPARE(blocks.at(0).toMap().value("level").toInt(), 1);
+        QVERIFY(blockHtml(blocks.at(0)).contains("Title"));
+        QCOMPARE(blocks.at(1).toMap().value("type").toString(), QStringLiteral("paragraph"));
+        QVERIFY(blockHtml(blocks.at(1)).contains("<b>world</b>"));
+        QCOMPARE(blocks.at(2).toMap().value("level").toInt(), 2);
+    }
+
+    void inlineFormatting()
+    {
+        MarkdownParser parser;
+        const QVariantList blocks = parser.parse(
+            QStringLiteral("**bold** *italic* ~~gone~~ `code` [link](https://example.com) [bad](javascript:alert(1)) <https://qt.io> snake_case_name"),
+            darkPalette());
+        QCOMPARE(blocks.size(), 1);
+        const QString html = blockHtml(blocks.at(0));
+        QVERIFY(html.contains("<b>bold</b>"));
+        QVERIFY(html.contains("<i>italic</i>"));
+        QVERIFY(html.contains("<s>gone</s>"));
+        QVERIFY(html.contains("font-family:'JetBrains Mono'"));
+        QVERIFY(html.contains("<a href=\"https://example.com\">link</a>"));
+        QVERIFY(!html.contains("href=\"javascript:"));
+        QVERIFY(html.contains("<a href=\"https://qt.io\">https://qt.io</a>"));
+        QVERIFY(html.contains("snake_case_name"));
+        QVERIFY(!html.contains("snake<i>"));
+    }
+
+    void escapesHtml()
+    {
+        MarkdownParser parser;
+        const QVariantList blocks = parser.parse(QStringLiteral("<script>alert(\"x\")</script> & stuff"), darkPalette());
+        const QString html = blockHtml(blocks.at(0));
+        QVERIFY(!html.contains("<script>"));
+        QVERIFY(html.contains("&lt;script&gt;"));
+        QVERIFY(html.contains("&amp; stuff"));
+    }
+
+    void codeBlockStaysLtr()
+    {
+        MarkdownParser parser;
+        const QString md = QStringLiteral("```qml\n// سلام\nRectangle {\n    width: 42\n}\n```\n");
+        const QVariantList blocks = parser.parse(md, darkPalette());
+        QCOMPARE(blocks.size(), 1);
+        const QVariantMap block = blocks.at(0).toMap();
+        QCOMPARE(block.value("type").toString(), QStringLiteral("code"));
+        QCOMPARE(block.value("lang").toString(), QStringLiteral("qml"));
+        QCOMPARE(block.value("code").toString(), QStringLiteral("// سلام\nRectangle {\n    width: 42\n}"));
+        const QString html = block.value("html").toString();
+        QVERIFY(html.startsWith(QStringLiteral("&#8206;")));
+        QVERIFY(html.contains(QStringLiteral("<br/>&#8206;Rectangle")));
+        QVERIFY(html.contains(QStringLiteral("color:#81808A"))); // comments
+        QVERIFY(html.contains(QStringLiteral("&nbsp;&nbsp;&nbsp;&nbsp;<span style=\"color:#F0C27A;\">width</span>")));
+        QVERIFY(html.contains(QStringLiteral("42")));
+    }
+
+    void highlightCodeLanguages()
+    {
+        MarkdownParser parser;
+        const QString python = parser.highlightCode(
+            QStringLiteral("def hello(name):\n    # greet\n    return f\"hi {name}\"\n\nprint(hello(\"world\"))"),
+            QStringLiteral("python"), darkPalette());
+        QVERIFY(python.contains(QStringLiteral(">def</span>")));
+        QVERIFY(python.contains(QStringLiteral(">return</span>")));
+        QVERIFY(python.contains(QStringLiteral(">#&nbsp;greet</span>")));
+        QVERIFY(python.contains(QStringLiteral(">\"hi&nbsp;{name}\"</span>")));
+        QVERIFY(python.contains(QStringLiteral(">hello</span>")));
+        QVERIFY(python.contains(QStringLiteral(">print</span>")));
+
+        const QString empty = parser.highlightCode(QString(), QStringLiteral("cpp"), darkPalette());
+        QVERIFY(empty.isEmpty());
+    }
+
+    void listsAndTasks()
+    {
+        MarkdownParser parser;
+        const QString md = QStringLiteral(
+            "- first\n"
+            "- second\n"
+            "  - nested\n"
+            "  - nested two\n"
+            "- [x] done\n"
+            "- [ ] open\n"
+            "\n"
+            "1. one\n"
+            "1. two\n");
+        const QVariantList blocks = parser.parse(md, darkPalette());
+        QCOMPARE(blocks.size(), 2);
+
+        const QVariantList items = blocks.at(0).toMap().value("items").toList();
+        QCOMPARE(items.size(), 6);
+        QCOMPARE(items.at(0).toMap().value("level").toInt(), 0);
+        QCOMPARE(items.at(1).toMap().value("level").toInt(), 0);
+        QCOMPARE(items.at(2).toMap().value("level").toInt(), 1);
+        QCOMPARE(items.at(3).toMap().value("level").toInt(), 1);
+        QCOMPARE(items.at(4).toMap().value("task").toBool(), true);
+        QCOMPARE(items.at(4).toMap().value("checked").toBool(), true);
+        QCOMPARE(items.at(5).toMap().value("checked").toBool(), false);
+        QCOMPARE(items.at(5).toMap().value("level").toInt(), 0);
+
+        const QVariantList ordered = blocks.at(1).toMap().value("items").toList();
+        QCOMPARE(ordered.size(), 2);
+        QCOMPARE(ordered.at(0).toMap().value("marker").toString(), QStringLiteral("1."));
+        QCOMPARE(ordered.at(1).toMap().value("marker").toString(), QStringLiteral("2."));
+    }
+
+    void blockQuoteIsRecursive()
+    {
+        MarkdownParser parser;
+        const QString md = QStringLiteral(
+            "> A quote with **bold**.\n"
+            ">\n"
+            "> - one\n"
+            "> - two\n");
+        const QVariantList blocks = parser.parse(md, darkPalette());
+        QCOMPARE(blocks.size(), 1);
+        QVariantMap quote = blocks.at(0).toMap();
+        QCOMPARE(quote.value("type").toString(), QStringLiteral("quote"));
+        const QVariantList children = quote.value("blocks").toList();
+        QCOMPARE(children.size(), 2);
+        QCOMPARE(children.at(0).toMap().value("type").toString(), QStringLiteral("paragraph"));
+        QVERIFY(blockHtml(children.at(0)).contains("<b>bold</b>"));
+        QCOMPARE(children.at(1).toMap().value("type").toString(), QStringLiteral("list"));
+        QCOMPARE(children.at(1).toMap().value("items").toList().size(), 2);
+    }
+
+    void table()
+    {
+        MarkdownParser parser;
+        const QString md = QStringLiteral(
+            "| Name | Value | Notes |\n"
+            "| :--- | :---: | ---: |\n"
+            "| a | 1 | long note here |\n"
+            "| b | 2 | another note |\n");
+        const QVariantList blocks = parser.parse(md, darkPalette());
+        QCOMPARE(blocks.size(), 1);
+        const QVariantMap table = blocks.at(0).toMap();
+        QCOMPARE(table.value("type").toString(), QStringLiteral("table"));
+        QCOMPARE(table.value("headers").toList().size(), 3);
+        QCOMPARE(table.value("aligns").toList().at(0).toString(), QStringLiteral("left"));
+        QCOMPARE(table.value("aligns").toList().at(1).toString(), QStringLiteral("center"));
+        QCOMPARE(table.value("aligns").toList().at(2).toString(), QStringLiteral("right"));
+        QCOMPARE(table.value("rows").toList().size(), 2);
+        const QVariantList firstRowCells = table.value("rows").toList().at(0).toMap().value("cells").toList();
+        QCOMPARE(firstRowCells.size(), 3);
+        QCOMPARE(firstRowCells.at(0).toString(), QStringLiteral("a"));
+        double total = 0;
+        for (const QVariant &w : table.value("weights").toList())
+            total += w.toDouble();
+        QVERIFY(qAbs(total - 1.0) < 0.0001);
+    }
+
+    void standaloneImageIsResolved()
+    {
+        MarkdownParser parser;
+        QVariantMap options;
+        options.insert("baseUrl", QUrl::fromLocalFile(QStringLiteral("C:/notes/")));
+        const QVariantList blocks = parser.parse(QStringLiteral("![A diagram](images/diagram.png)"), darkPalette(), options);
+        QCOMPARE(blocks.size(), 1);
+        const QVariantMap image = blocks.at(0).toMap();
+        QCOMPARE(image.value("type").toString(), QStringLiteral("image"));
+        QCOMPARE(image.value("alt").toString(), QStringLiteral("A diagram"));
+        QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), QStringLiteral("C:/notes/images/diagram.png"));
+    }
+
+    void documentStatsAndAutoDirection()
+    {
+        DocumentController doc;
+        doc.loadWelcome("en");
+        QVERIFY(!doc.autoRtl());
+        QVERIFY(doc.wordCount() > 50);
+        QVERIFY(doc.lineCount() > 10);
+        QVERIFY(!doc.dirty());
+
+        doc.updateText(QStringLiteral("سلام دنیا\nاین یک متن آزمایشی است."));
+        QVERIFY(doc.autoRtl());
+        QVERIFY(doc.dirty());
+        QCOMPARE(doc.wordCount(), 7);
+        QCOMPARE(doc.lineCount(), 2);
+
+        doc.updateText(QStringLiteral("This is an English sentence."));
+        QVERIFY(!doc.autoRtl());
+        QCOMPARE(doc.wordCount(), 5);
+    }
+
+    void documentSaveAndLoad()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("note"));
+
+        DocumentController doc;
+        doc.newDocument();
+        doc.updateText(QStringLiteral("# سلام\n\nمتن آزمایشی"));
+        QVERIFY(doc.saveFile(QUrl::fromLocalFile(path)));
+        const QString expectedPath = QDir(dir.path()).absoluteFilePath("note.md");
+        QCOMPARE(doc.filePath(), expectedPath);
+        QVERIFY(!doc.dirty());
+        QVERIFY(QFileInfo::exists(expectedPath));
+
+        DocumentController other;
+        other.newDocument();
+        QVERIFY(other.loadFile(QUrl::fromLocalFile(expectedPath)));
+        QCOMPARE(other.text(), doc.text());
+        QVERIFY(other.autoRtl());
+        QCOMPARE(other.fileName(), QStringLiteral("note.md"));
+    }
+};
+
+QTEST_MAIN(MarkdownTests)
+#include "tst_markdown.moc"
