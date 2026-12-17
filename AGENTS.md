@@ -273,8 +273,9 @@ Implementation guardrails:
   with `site/` download suffixes and README.
 - `.github/workflows/release-retry.yml` reruns failed jobs of a failed `Release`
   run while its attempt count is below three, covering transient GitHub-hosted
-  macOS arm64 runner acquisition failures. Do not remove this safety net while
-  the release matrix still depends on `macos-15` arm64 runners.
+  runner failures. Keep macOS builds on `macos-15-intel` and cross-build the
+  arm64 slice with `CMAKE_OSX_ARCHITECTURES=arm64` from Qt's universal macOS
+  package; do not move the arm64 job back to a `macos-15` arm64 runner.
 - `.github/workflows/pages.yml` deploys `site/` to GitHub Pages. The canonical
   URL is `https://eddora.mimora.dev` (`site/CNAME`); repository Pages settings
   must use GitHub Actions as the source, with `eddora` CNAME-pointed to
