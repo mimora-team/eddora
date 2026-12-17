@@ -41,6 +41,7 @@ set(QML_FILES
     "${QML_DIR}/CodeBlock.qml"
     "${QML_DIR}/TableBlock.qml"
     "${QML_DIR}/MenuRow.qml"
+    "${QML_DIR}/NordicRule.qml"
 )
 
 foreach(qml_file IN LISTS QML_FILES)
