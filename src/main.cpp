@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("Eddora"));
     QCoreApplication::setApplicationName(QStringLiteral("Eddora"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.0"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Eddora"));
     QGuiApplication::setWindowIcon(makeWindowIcon());
 

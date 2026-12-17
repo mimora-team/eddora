@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Eddora VERSION 1.0.0 LANGUAGES CXX)
+project(Eddora VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -41,6 +41,7 @@ set(QML_FILES
     "${QML_DIR}/CodeBlock.qml"
     "${QML_DIR}/TableBlock.qml"
     "${QML_DIR}/MenuRow.qml"
+    "${QML_DIR}/NordicRule.qml"
 )
 
 foreach(qml_file IN LISTS QML_FILES)

@@ -270,6 +270,21 @@ private slots:
         QCOMPARE(other.text(), doc.text());
         QVERIFY(other.autoRtl());
         QCOMPARE(other.fileName(), QStringLiteral("note.md"));
+
+        // A CRLF document must load clean, normalised to LF so the QML
+        // TextArea does not immediately report an edit.
+        const QString crlfPath = dir.filePath(QStringLiteral("crlf.md"));
+        QFile crlfFile(crlfPath);
+        QVERIFY(crlfFile.open(QIODevice::WriteOnly));
+        crlfFile.write("\xEF\xBB\xBF# Title\r\n\r\nBody line\r\n");
+        crlfFile.close();
+
+        DocumentController windowsDoc;
+        windowsDoc.newDocument();
+        QVERIFY(windowsDoc.loadFile(QUrl::fromLocalFile(crlfPath)));
+        QCOMPARE(windowsDoc.text(), QStringLiteral("# Title\n\nBody line\n"));
+        QVERIFY(!windowsDoc.dirty());
+        QCOMPARE(windowsDoc.lineCount(), 4);
     }
 };
 

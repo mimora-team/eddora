@@ -54,37 +54,39 @@ Item {
         Column {
             id: headingColumn
             width: loader.width
-            spacing: 8
+            spacing: 7
 
             Text {
+                id: headingText
+                readonly property bool displayType: !Theme.rtl && root.level <= 3
+
                 width: parent.width
                 text: root.block && root.block.html !== undefined ? root.block.html : ""
                 textFormat: Text.RichText
                 wrapMode: Text.Wrap
-                font.family: Theme.proseFont
-                font.pixelSize: root.level === 1 ? App.fontSize + 15
-                               : root.level === 2 ? App.fontSize + 9
-                               : root.level === 3 ? App.fontSize + 5
+                font.family: displayType ? Theme.displayFont : Theme.proseFont
+                font.pixelSize: root.level === 1 ? (displayType ? App.fontSize + 22 : App.fontSize + 15)
+                               : root.level === 2 ? (displayType ? App.fontSize + 14 : App.fontSize + 9)
+                               : root.level === 3 ? (displayType ? App.fontSize + 8 : App.fontSize + 5)
                                : root.level === 4 ? App.fontSize + 3
                                : root.level === 5 ? App.fontSize + 1
                                : App.fontSize
                 font.weight: root.level <= 2 ? Font.Bold
                              : root.level <= 4 ? Font.DemiBold : Font.Medium
+                font.letterSpacing: displayType ? 0.1 : 0
                 color: root.level <= 3 ? Theme.previewHeading : Theme.previewSecondary
-                lineHeight: root.level <= 2 ? 1.08 : 1.12
+                lineHeight: displayType ? (root.level <= 2 ? 1.02 : 1.06)
+                                        : (root.level <= 2 ? 1.08 : 1.12)
                 horizontalAlignment: root.bodyAlign
                 linkColor: Theme.previewLink
                 onLinkActivated: (link) => App.openUrl(link)
             }
 
-            Rectangle {
+            NordicRule {
                 visible: root.level === 1
                 x: Theme.rtl ? headingColumn.width - width : 0
-                width: visible ? 46 : 0
-                height: visible ? 3 : 0
-                radius: 1.5
-                color: Theme.previewGold
-                opacity: 0.9
+                width: 96
+                height: 10
             }
         }
     }
