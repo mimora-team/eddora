@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.mimora.eddora</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>Eddora</name>
+  <summary>Calm Markdown editor with first-class Arabic RTL support</summary>
+  <description>
+    <p>
+      Eddora is a focused desktop Markdown editor built with Qt 6 and QML, shaped
+      by Nordic clarity: deep Nordic-blue surfaces, an ivory-paper preview and
+      restrained rune-gold details.
+    </p>
+    <ul>
+      <li>Live preview for headings, lists, task lists, tables, quotes, images and code</li>
+      <li>First-class right-to-left writing with Vazirmatn and an Arabic reference sample</li>
+      <li>Code blocks that always stay left-to-right, even inside RTL documents</li>
+      <li>Nordic dark and light themes, bundled fonts and icons, and full offline use</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">dev.mimora.eddora.desktop</launchable>
+  <developer id="dev.mimora">
+    <name>Mimora Team</name>
+  </developer>
+  <url type="homepage">https://eddora.mimora.dev</url>
+  <url type="bugtracker">https://github.com/mimora-team/eddora/issues</url>
+  <url type="vcs-browser">https://github.com/mimora-team/eddora</url>
+  <project_group>Mimora</project_group>
+  <icon type="remote" width="512" height="512">https://eddora.mimora.dev/assets/icon-512.png</icon>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Eddora editing an Arabic RTL document in the Nordic dark theme</caption>
+      <image type="source">https://eddora.mimora.dev/assets/screenshots/dark-rtl.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Light theme with English display headings</caption>
+      <image type="source">https://eddora.mimora.dev/assets/screenshots/light-ltr.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Arabic RTL features: gold ornaments, task lists, tables and LTR code</caption>
+      <image type="source">https://eddora.mimora.dev/assets/screenshots/light-features-rtl.webp</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.1.0" date="2026-12-17">
+      <description>
+        <p>Initial Eddora release with Nordic branding and Arabic RTL support.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

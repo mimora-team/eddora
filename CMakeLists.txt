@@ -113,6 +113,26 @@ install(TARGETS eddora
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+if(UNIX AND NOT APPLE)
+    # Flatpak packaging installs into /app; regular distro installs also pick
+    # these up via CMAKE_INSTALL_PREFIX.
+    install(FILES packaging/linux/dev.mimora.eddora.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES packaging/flatpak/dev.mimora.eddora.metainfo.xml
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+    install(FILES resources/icons/eddora-128.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/128x128/apps
+        RENAME dev.mimora.eddora.png)
+    install(FILES resources/icons/eddora-256.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
+        RENAME dev.mimora.eddora.png)
+    install(FILES resources/icons/eddora-512.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/512x512/apps
+        RENAME dev.mimora.eddora.png)
+    install(FILES LICENSE
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/dev.mimora.eddora
+        RENAME LICENSE)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)
