@@ -1,8 +1,11 @@
 pragma Singleton
 import QtQuick
 
-// Central design tokens for both themes. C++ helpers receive htmlPalette /
-// editorPalette maps so that inline HTML and syntax colors stay in sync.
+// Central design tokens for the Eddora Nordic identity.
+//
+// The interface follows Nordic Blue / Ivory Cream / Rune Gold. Previews are
+// always rendered on an ivory "paper" sheet, while the editor and chrome react
+// to the dark / light toggle. Code blocks use a deep Nordic navy in both themes.
 QtObject {
     id: root
 
@@ -11,117 +14,152 @@ QtObject {
                                 ? true
                                 : (App.directionMode === "ltr" ? false : Doc.autoRtl)
 
+    // Brand constants from docs/Eddora Nordic App Branding Board.png
+    readonly property color nordicBlue: "#0B2D4B"
+    readonly property color fjordBlue: "#4A7CA6"
+    readonly property color ivoryCream: "#F7F6F1"
+    readonly property color stoneGray: "#6B7280"
+    readonly property color runeGold: "#D4AF37"
+
     readonly property string proseFont: "Vazirmatn"
+    readonly property string displayFont: "Cormorant Garamond"
     readonly property string monoFont: "JetBrains Mono"
 
+    // The ivory preview sheet is intentionally light in both themes, echoing
+    // the paper preview of the Eddora branding board.
+    readonly property var paperPalette: ({
+        "previewBg": "#F7F6F1",
+        "previewSurface": "#FFFDF9",
+        "previewText": "#0B2239",
+        "previewHeading": "#0B2D4B",
+        "previewSecondary": "#536273",
+        "previewMuted": "#7B8693",
+        "previewBorder": "#DDD8CB",
+        "previewBorderStrong": "#C6BEAD",
+        "previewAccent": "#A47B1F",
+        "previewGold": "#B18A24",
+        "previewGoldStrong": "#8F6C16",
+        "previewGoldSoft": "#F3E8C8",
+        "previewGoldBorder": "#E3D3A4",
+        "previewLink": "#26618B",
+        "previewInlineCode": "#0B2D4B",
+        "previewInlineCodeBg": "#E4EBF1",
+        "previewQuoteBg": "#EFECE3",
+        "previewQuoteBorder": "#DDD6C6",
+        "previewTableHeader": "#ECE8DD",
+        "previewTableStripe": "#F3F1E8",
+        "previewScrollbar": "#BDB5A4",
+        "previewHover": "#ECE8DD"
+    })
+
+    // Code blocks and their highlighting are dark Nordic navy in both themes.
+    readonly property var codePalette: ({
+        "codeBg": "#071C2F",
+        "codeHeader": "#051625",
+        "codeBorder": "#1B3A53",
+        "codeText": "#F3F0E7",
+        "codeMuted": "#8FA7BA",
+        "codeHover": "#133450",
+        "codeGold": "#D4AF37",
+        "codeScrollbar": "#2A506C",
+        "hlKeyword": "#E2C05A",
+        "hlString": "#9BCFB9",
+        "hlNumber": "#E9AE74",
+        "hlComment": "#7F97AB",
+        "hlFunction": "#86BEE9",
+        "hlTag": "#E2C05A",
+        "hlProperty": "#C9D8E6"
+    })
+
     readonly property var lightPalette: ({
-        "window": "#EFEBE4",
-        "chrome": "#F7F4EF",
-        "surface": "#FFFFFF",
-        "surfaceAlt": "#F1EDE6",
-        "segmentSelected": "#FFFFFF",
-        "hover": "#EAE4DA",
-        "pressed": "#E1D9CD",
-        "toolbarBg": "#FAF8F4",
-        "editorBg": "#FFFDF9",
-        "previewBg": "#FBF9F5",
-        "border": "#E2DCD1",
-        "borderStrong": "#CEC6B8",
-        "text": "#27241F",
-        "heading": "#211E1A",
-        "textSecondary": "#6E685E",
-        "textMuted": "#9A9387",
-        "accent": "#C2583B",
-        "accentHover": "#AB4A30",
-        "accentSoft": "#F7E5DE",
-        "accentBorder": "#EBC5B7",
-        "onAccent": "#FFF9F5",
-        "link": "#1E7972",
-        "selection": "#F2D2C6",
-        "selectionText": "#27241F",
-        "codeBg": "#F5F2EC",
-        "codeHeader": "#ECE7DE",
-        "codeBorder": "#E3DCD0",
-        "codeText": "#2C2925",
-        "inlineCode": "#B5482C",
-        "inlineCodeBg": "#F3E9DF",
-        "quoteBg": "#F6F1E8",
-        "quoteBorder": "#E7DCCB",
-        "tableHeader": "#F3EFE7",
-        "tableStripe": "#FAF8F4",
-        "scrollbar": "#C6BEB1",
-        "tooltipBg": "#2A2724",
-        "tooltipText": "#FAF7F2",
-        "toastBg": "#2A2724",
-        "toastText": "#FAF7F2",
-        "shadow": "#26000000",
-        "overlay": "#66000000",
-        "danger": "#D14B4B",
-        "dangerSoft": "#FBE7E5",
-        "hlKeyword": "#A63D67",
-        "hlString": "#2F7D52",
-        "hlNumber": "#B5651D",
-        "hlComment": "#979084",
-        "hlFunction": "#2A62A8",
-        "hlTag": "#A63D67",
-        "hlProperty": "#8A5A1F"
+        "window": "#ECE9DF",
+        "chrome": "#F7F6F1",
+        "surface": "#FFFDF8",
+        "surfaceAlt": "#EFECE4",
+        "segmentSelected": "#FFFDF9",
+        "hover": "#E9E5DA",
+        "pressed": "#DDD8CA",
+        "toolbarBg": "#FBFAF6",
+        "editorBg": "#FFFDF8",
+        "border": "#DDD8CB",
+        "borderStrong": "#C5BEAD",
+        "text": "#0B2239",
+        "heading": "#0B2D4B",
+        "textSecondary": "#536273",
+        "textMuted": "#7C8794",
+        "accent": "#0B2D4B",
+        "accentHover": "#123E63",
+        "accentSoft": "#E5EDF3",
+        "accentBorder": "#C3D3E0",
+        "onAccent": "#F7F6F1",
+        "link": "#245F89",
+        "selection": "#CFE0EE",
+        "selectionText": "#0B2239",
+        "editorCode": "#163B5C",
+        "inlineCode": "#0B2D4B",
+        "inlineCodeBg": "#E4EBF1",
+        "scrollbar": "#B9B2A2",
+        "tooltipBg": "#0B2239",
+        "tooltipText": "#F7F6F1",
+        "toastBg": "#0B2239",
+        "toastText": "#F7F6F1",
+        "shadow": "#260B2239",
+        "overlay": "#660B2239",
+        "danger": "#B4443F",
+        "dangerSoft": "#F7E5E2",
+        "gold": "#9C771F",
+        "goldHover": "#836317",
+        "goldSoft": "#F3E8C8",
+        "goldBorder": "#E3D3A4"
     })
 
     readonly property var darkPalette: ({
-        "window": "#101012",
-        "chrome": "#141416",
-        "surface": "#1F1F23",
-        "surfaceAlt": "#26262B",
-        "segmentSelected": "#34343B",
-        "hover": "#2A2A30",
-        "pressed": "#323239",
-        "toolbarBg": "#1A1A1D",
-        "editorBg": "#18181B",
-        "previewBg": "#151517",
-        "border": "#2B2B32",
-        "borderStrong": "#3E3E47",
-        "text": "#F0ECE4",
-        "heading": "#F8F3EB",
-        "textSecondary": "#A9A49B",
-        "textMuted": "#7A766F",
-        "accent": "#EF8767",
-        "accentHover": "#F59B80",
-        "accentSoft": "#3B241D",
-        "accentBorder": "#61372B",
-        "onAccent": "#22110B",
-        "link": "#62C7BD",
-        "selection": "#4D3027",
-        "selectionText": "#FFF7F0",
-        "codeBg": "#121215",
-        "codeHeader": "#1C1C20",
-        "codeBorder": "#2B2B31",
-        "codeText": "#E8E3DA",
-        "inlineCode": "#F2A98A",
-        "inlineCodeBg": "#30231E",
-        "quoteBg": "#1C1A19",
-        "quoteBorder": "#2E2926",
-        "tableHeader": "#242226",
-        "tableStripe": "#1B1B1E",
-        "scrollbar": "#4A4A53",
-        "tooltipBg": "#F0ECE4",
-        "tooltipText": "#1E1D1B",
-        "toastBg": "#F0ECE4",
-        "toastText": "#1E1D1B",
-        "shadow": "#7A000000",
-        "overlay": "#99000000",
-        "danger": "#F07272",
-        "dangerSoft": "#3A1E1E",
-        "hlKeyword": "#E88CA9",
-        "hlString": "#9BD48A",
-        "hlNumber": "#F0B36A",
-        "hlComment": "#81808A",
-        "hlFunction": "#8BB9F2",
-        "hlTag": "#E88CA9",
-        "hlProperty": "#F0C27A"
+        "window": "#061826",
+        "chrome": "#0A2135",
+        "surface": "#0F2B42",
+        "surfaceAlt": "#15354F",
+        "segmentSelected": "#1E4664",
+        "hover": "#183D59",
+        "pressed": "#21506F",
+        "toolbarBg": "#0B253B",
+        "editorBg": "#0C263C",
+        "border": "#1C3E58",
+        "borderStrong": "#2F5878",
+        "text": "#F2EFE6",
+        "heading": "#FAF7EE",
+        "textSecondary": "#B2C4D3",
+        "textMuted": "#819BAF",
+        "accent": "#D9B650",
+        "accentHover": "#E8C969",
+        "accentSoft": "#332E1C",
+        "accentBorder": "#5E4F25",
+        "onAccent": "#0A2033",
+        "link": "#80B9E2",
+        "selection": "#244C6A",
+        "selectionText": "#FAF7EE",
+        "editorCode": "#D8E4EE",
+        "inlineCode": "#EACB6B",
+        "inlineCodeBg": "#163650",
+        "scrollbar": "#456884",
+        "tooltipBg": "#F2EFE6",
+        "tooltipText": "#0A2033",
+        "toastBg": "#F2EFE6",
+        "toastText": "#0A2033",
+        "shadow": "#99040F19",
+        "overlay": "#A6040F19",
+        "danger": "#F08A85",
+        "dangerSoft": "#3A2224",
+        "gold": "#E2C15B",
+        "goldHover": "#EFD274",
+        "goldSoft": "#332F1C",
+        "goldBorder": "#5E4F25"
     })
 
     readonly property var p: dark ? darkPalette : lightPalette
+    readonly property var paper: paperPalette
+    readonly property var code: codePalette
 
+    // Interface chrome and editor
     readonly property color window: p.window
     readonly property color chrome: p.chrome
     readonly property color surface: p.surface
@@ -131,7 +169,6 @@ QtObject {
     readonly property color pressed: p.pressed
     readonly property color toolbarBg: p.toolbarBg
     readonly property color editorBg: p.editorBg
-    readonly property color previewBg: p.previewBg
     readonly property color border: p.border
     readonly property color borderStrong: p.borderStrong
     readonly property color text: p.text
@@ -146,16 +183,6 @@ QtObject {
     readonly property color link: p.link
     readonly property color selection: p.selection
     readonly property color selectionText: p.selectionText
-    readonly property color codeBg: p.codeBg
-    readonly property color codeHeader: p.codeHeader
-    readonly property color codeBorder: p.codeBorder
-    readonly property color codeText: p.codeText
-    readonly property color inlineCode: p.inlineCode
-    readonly property color inlineCodeBg: p.inlineCodeBg
-    readonly property color quoteBg: p.quoteBg
-    readonly property color quoteBorder: p.quoteBorder
-    readonly property color tableHeader: p.tableHeader
-    readonly property color tableStripe: p.tableStripe
     readonly property color scrollbar: p.scrollbar
     readonly property color tooltipBg: p.tooltipBg
     readonly property color tooltipText: p.tooltipText
@@ -165,32 +192,70 @@ QtObject {
     readonly property color overlay: p.overlay
     readonly property color danger: p.danger
     readonly property color dangerSoft: p.dangerSoft
+    readonly property color gold: p.gold
+    readonly property color goldHover: p.goldHover
+    readonly property color goldSoft: p.goldSoft
+    readonly property color goldBorder: p.goldBorder
+
+    // Preview paper (ivory in both themes)
+    readonly property color previewBg: paper.previewBg
+    readonly property color previewSurface: paper.previewSurface
+    readonly property color previewText: paper.previewText
+    readonly property color previewHeading: paper.previewHeading
+    readonly property color previewSecondary: paper.previewSecondary
+    readonly property color previewMuted: paper.previewMuted
+    readonly property color previewBorder: paper.previewBorder
+    readonly property color previewBorderStrong: paper.previewBorderStrong
+    readonly property color previewAccent: paper.previewAccent
+    readonly property color previewGold: paper.previewGold
+    readonly property color previewGoldStrong: paper.previewGoldStrong
+    readonly property color previewGoldSoft: paper.previewGoldSoft
+    readonly property color previewGoldBorder: paper.previewGoldBorder
+    readonly property color previewLink: paper.previewLink
+    readonly property color previewInlineCode: paper.previewInlineCode
+    readonly property color previewInlineCodeBg: paper.previewInlineCodeBg
+    readonly property color previewQuoteBg: paper.previewQuoteBg
+    readonly property color previewQuoteBorder: paper.previewQuoteBorder
+    readonly property color previewTableHeader: paper.previewTableHeader
+    readonly property color previewTableStripe: paper.previewTableStripe
+    readonly property color previewScrollbar: paper.previewScrollbar
+    readonly property color previewHover: paper.previewHover
+
+    // Code blocks (dark Nordic navy in both themes)
+    readonly property color codeBg: code.codeBg
+    readonly property color codeHeader: code.codeHeader
+    readonly property color codeBorder: code.codeBorder
+    readonly property color codeText: code.codeText
+    readonly property color codeMuted: code.codeMuted
+    readonly property color codeHover: code.codeHover
+    readonly property color codeGold: code.codeGold
+    readonly property color codeScrollbar: code.codeScrollbar
 
     readonly property var htmlPalette: ({
-        "text": p.text,
-        "secondary": p.textSecondary,
-        "accent": p.accent,
-        "accentSoft": p.accentSoft,
-        "link": p.link,
-        "inlineCode": p.inlineCode,
-        "inlineCodeBg": p.inlineCodeBg,
-        "codeText": p.codeText,
+        "text": paper.previewText,
+        "secondary": paper.previewSecondary,
+        "accent": paper.previewAccent,
+        "accentSoft": paper.previewGoldSoft,
+        "link": paper.previewLink,
+        "inlineCode": paper.previewInlineCode,
+        "inlineCodeBg": paper.previewInlineCodeBg,
+        "codeText": code.codeText,
         "monoFont": monoFont,
-        "hlKeyword": p.hlKeyword,
-        "hlString": p.hlString,
-        "hlNumber": p.hlNumber,
-        "hlComment": p.hlComment,
-        "hlFunction": p.hlFunction,
-        "hlTag": p.hlTag,
-        "hlProperty": p.hlProperty
+        "hlKeyword": code.hlKeyword,
+        "hlString": code.hlString,
+        "hlNumber": code.hlNumber,
+        "hlComment": code.hlComment,
+        "hlFunction": code.hlFunction,
+        "hlTag": code.hlTag,
+        "hlProperty": code.hlProperty
     })
 
     readonly property var editorPalette: ({
         "heading": p.heading,
-        "marker": p.accent,
+        "marker": p.gold,
         "faint": p.textMuted,
         "link": p.link,
-        "code": p.codeText,
+        "code": p.editorCode,
         "inlineCode": p.inlineCode,
         "inlineCodeBg": p.inlineCodeBg,
         "quote": p.textSecondary
