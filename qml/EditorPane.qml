@@ -353,37 +353,75 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
+            // Click to switch the page direction manually between RTL and LTR.
+            // The choice is explicit and stays in sync with the title-bar
+            // Auto / RTL / LTR control.
             Rectangle {
+                id: directionButton
                 Layout.alignment: Qt.AlignVCenter
-                visible: Theme.rtl
-                width: rtlBadge.implicitWidth + 16
-                height: 21
-                radius: 6
-                color: Theme.accentSoft
+                readonly property bool editorRtl: Theme.rtl
+                width: directionRow.implicitWidth + 18
+                height: 24
+                radius: 7
+                color: editorRtl ? Theme.accentSoft : Theme.surfaceAlt
                 border.width: 1
-                border.color: Theme.accentBorder
+                border.color: directionMouse.containsMouse ? Theme.borderStrong
+                                                              : (editorRtl ? Theme.accentBorder : Theme.border)
+                Behavior on color { ColorAnimation { duration: 110 } }
 
-                Text {
-                    id: rtlBadge
+                Row {
+                    id: directionRow
                     anchors.centerIn: parent
-                    text: "RTL"
-                    font.family: Theme.proseFont
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 0.6
-                    color: Theme.accent
-                }
-            }
+                    spacing: 5
 
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                visible: !Theme.rtl
-                text: "LTR"
-                font.family: Theme.proseFont
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                font.letterSpacing: 0.6
-                color: Theme.textMuted
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: directionButton.editorRtl ? "RTL" : "LTR"
+                        font.family: Theme.proseFont
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: 0.6
+                        color: directionButton.editorRtl ? Theme.accent : Theme.textSecondary
+                    }
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "arrow-right-left"
+                        size: 12
+                        color: directionButton.editorRtl ? Theme.accent : Theme.textSecondary
+                    }
+                }
+
+                MouseArea {
+                    id: directionMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: App.directionMode = directionButton.editorRtl ? "ltr" : "rtl"
+                }
+
+                ToolTip {
+                    id: directionTip
+                    visible: directionMouse.containsMouse
+                    delay: 500
+                    text: directionButton.editorRtl ? "Page direction: RTL. Click to switch to LTR."
+                                                    : "Page direction: LTR. Click to switch to RTL."
+                    font.family: Theme.proseFont
+                    font.pixelSize: 12
+                    padding: 0
+                    background: Rectangle {
+                        color: Theme.tooltipBg
+                        radius: 7
+                        implicitWidth: directionTipLabel.implicitWidth + 20
+                        implicitHeight: directionTipLabel.implicitHeight + 12
+                    }
+                    contentItem: Text {
+                        id: directionTipLabel
+                        text: directionTip.text
+                        color: Theme.tooltipText
+                        font: directionTip.font
+                    }
+                }
             }
 
             IconButton {
