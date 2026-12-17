@@ -31,6 +31,8 @@
     <file alias="icons/list-todo.svg">resources/icons/list-todo.svg</file>
     <file alias="icons/list.svg">resources/icons/list.svg</file>
     <file alias="icons/minus.svg">resources/icons/minus.svg</file>
+    <file alias="icons/mimora-wordmark-dark.png">resources/icons/mimora-wordmark-dark.png</file>
+    <file alias="icons/mimora-wordmark-light.png">resources/icons/mimora-wordmark-light.png</file>
     <file alias="icons/moon.svg">resources/icons/moon.svg</file>
     <file alias="icons/panel-left.svg">resources/icons/panel-left.svg</file>
     <file alias="icons/pencil-line.svg">resources/icons/pencil-line.svg</file>

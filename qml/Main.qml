@@ -1433,6 +1433,98 @@ Window {
                         lineHeight: 1.05
                     }
 
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: Theme.border
+                    }
+
+                    Item {
+                        id: mimoraFooter
+                        width: parent.width
+                        height: mimoraFooterRow.implicitHeight
+
+                        RowLayout {
+                            id: mimoraFooterRow
+                            anchors.fill: parent
+                            spacing: 12
+
+                            Column {
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 1
+
+                                Text {
+                                    width: parent.width
+                                    text: "© 2026 Mimora Team"
+                                    horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                    LayoutMirroring.enabled: false
+                                    font.family: Theme.proseFont
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: mimoraFooterMouse.containsMouse ? Theme.gold : Theme.textSecondary
+                                    Behavior on color { ColorAnimation { duration: 110 } }
+                                }
+
+                                Text {
+                                    width: parent.width
+                                    text: "A Mimora product · Wisdom meets engineering"
+                                    horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                    LayoutMirroring.enabled: false
+                                    font.family: Theme.proseFont
+                                    font.pixelSize: 11
+                                    color: Theme.textMuted
+                                }
+                            }
+
+                            Item {
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.preferredWidth: 116
+                                Layout.preferredHeight: 16
+
+                                Image {
+                                    anchors.fill: parent
+                                    source: Theme.dark ? "qrc:/icons/mimora-wordmark-dark.png"
+                                                       : "qrc:/icons/mimora-wordmark-light.png"
+                                    sourceSize.width: 320
+                                    sourceSize.height: 44
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: mimoraFooterMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: App.openUrl("https://mimora.dev")
+
+                            ToolTip {
+                                id: mimoraTip
+                                visible: mimoraFooterMouse.containsMouse
+                                delay: 500
+                                text: "Mimora — Wisdom meets engineering"
+                                font.family: Theme.proseFont
+                                font.pixelSize: 12
+                                padding: 0
+                                background: Rectangle {
+                                    color: Theme.tooltipBg
+                                    radius: 7
+                                    implicitWidth: mimoraTipLabel.implicitWidth + 20
+                                    implicitHeight: mimoraTipLabel.implicitHeight + 12
+                                }
+                                contentItem: Text {
+                                    id: mimoraTipLabel
+                                    text: mimoraTip.text
+                                    color: Theme.tooltipText
+                                    font: mimoraTip.font
+                                }
+                            }
+                        }
+                    }
+
                     RowLayout {
                         width: parent.width
                         spacing: 8

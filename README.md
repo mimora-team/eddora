@@ -219,7 +219,11 @@ docs/
 - **Editor highlighting:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. Formatting commands operate on plain text ranges and keep the Markdown source portable.
 - **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
 
-## Licenses
+## Copyright and licenses
+
+**Eddora — Copyright © 2026 Mimora Team (https://mimora.dev). All rights reserved.**
+
+Eddora is designed and maintained by [Mimora Team](https://mimora.dev). See [`LICENSE`](LICENSE) for the full copyright notice. Mimora brand assets are taken from the official [Mimora website repository](https://github.com/mimora-team/website) without redrawing.
 
 - **Vazirmatn** by Saber Rastikerdar — SIL Open Font License 1.1. See `resources/fonts/Vazirmatn-OFL.txt`.
 - **Cormorant Garamond** by Christian Thalmann — SIL Open Font License 1.1. See `resources/fonts/CormorantGaramond-OFL.txt`.

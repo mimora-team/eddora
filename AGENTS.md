@@ -147,6 +147,12 @@ aligned with it.
 
 - Name: **Eddora** (never “Markdower” or “Eddora Editor”). Tagline:
   `WRITE • ORGANIZE • EXPLORE`.
+- Ownership: Eddora is a product of **Mimora Team**
+  (https://mimora.dev). Keep the copyright notice `© 2026 Mimora Team` current
+  in the about dialog, README, package metadata, installers, website footer
+  and `LICENSE`. Use only official Mimora assets from
+  https://github.com/mimora-team/website (never redraw or stretch them), and
+  preserve the third-party license notices listed in `LICENSE`.
 - Logo: the serif **E** crossed by a quill inside a rounded square. Use the
   bundled `eddora-icon-dark` / `eddora-icon-light` assets (and monochrome mark
   where a neutral glyph is needed); do not draw an unrelated book icon or use

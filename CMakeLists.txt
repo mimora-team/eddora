@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.21)
 
 project(Eddora VERSION 1.1.0 LANGUAGES CXX)
 
+if(WIN32)
+    enable_language(RC)
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -79,12 +83,29 @@ target_link_libraries(eddora PRIVATE
     Qt6::Svg
 )
 
+if(WIN32)
+    # Embeds the application icon and Mimora Team VERSIONINFO into eddora.exe.
+    target_sources(eddora PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/eddora.rc")
+endif()
+
+if(APPLE)
+    set(EDDORA_MACOS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/eddora.icns")
+    set_source_files_properties("${EDDORA_MACOS_ICON}" PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
+    target_sources(eddora PRIVATE "${EDDORA_MACOS_ICON}")
+endif()
+
 set_target_properties(eddora PROPERTIES
     WIN32_EXECUTABLE TRUE
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_BUNDLE_NAME "Eddora"
-    MACOSX_BUNDLE_GUI_IDENTIFIER "app.eddora.editor"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "dev.mimora.eddora"
+    MACOSX_BUNDLE_ICON_FILE "eddora.icns"
+    MACOSX_BUNDLE_COPYRIGHT "Copyright © 2026 Mimora Team (https://mimora.dev)"
 )
+if(APPLE)
+    # Produces Eddora.app with an internal executable matching the case.
+    set_target_properties(eddora PROPERTIES OUTPUT_NAME "Eddora")
+endif()
 eddora_set_output_dir(eddora)
 
 include(GNUInstallDirs)
