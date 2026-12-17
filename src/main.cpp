@@ -75,6 +75,10 @@ QPixmap makeWindowIcon()
 void loadFonts()
 {
     const QStringList fonts = {
+        QStringLiteral(":/fonts/CormorantGaramond-Regular.ttf"),
+        QStringLiteral(":/fonts/CormorantGaramond-Medium.ttf"),
+        QStringLiteral(":/fonts/CormorantGaramond-SemiBold.ttf"),
+        QStringLiteral(":/fonts/CormorantGaramond-Bold.ttf"),
         QStringLiteral(":/fonts/Vazirmatn-Regular.ttf"),
         QStringLiteral(":/fonts/Vazirmatn-Medium.ttf"),
         QStringLiteral(":/fonts/Vazirmatn-SemiBold.ttf"),
