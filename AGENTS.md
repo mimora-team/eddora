@@ -199,4 +199,49 @@ aligned with it.
 - Regenerate curated screenshots in `docs/screenshots/` when branding, theme,
   layout or sample documents change. Keep local/debug screenshots out of Git.
 
+## Code and architecture map
+
+```text
+src/main.cpp              Entry point, font loading, Basic style, CLI, QML engine
+src/appcontroller.*       Persisted preferences, clipboard, safe URL opening
+src/documentcontroller.*  Document state, file I/O, recents, stats, auto-RTL
+src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
+src/markdownhighlighter.* Editor QSyntaxHighlighter
+src/editorbridge.*        Attaches highlighter and text direction to the TextArea
+qml/Main.qml              Frameless window, header, toolbar, workspace, dialogs
+qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
+qml/EditorPane.qml        Source editor and formatting commands
+qml/PreviewPane.qml       Live preview and debounced parser scheduling
+qml/BlockView.qml         Recursive block rendering (headings, lists, quotes)
+qml/CodeBlock.qml         Forced-LTR code block card with copy action
+qml/TableBlock.qml        GFM table renderer
+qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
+tests/tst_markdown.cpp    Qt Test coverage for parser and document controller
+resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
+resources/icons/          Lucide icons + Eddora logo assets
+resources/samples/        welcome-ar.md and welcome-en.md
+docs/screenshots/         Curated release screenshots
+```
+
+Implementation guardrails:
+
+- Keep the frameless `Window` rooted in `qml/Main.qml`; caption buttons stay on
+  the physical top-right so native window conventions remain familiar.
+- The preview is rendered from parser block maps by QML components, not by
+  injecting raw Markdown HTML into a `Text` element. Raw HTML in Markdown must
+  stay escaped; link schemes must stay allow-listed.
+- `PreviewPane` enables `LayoutMirroring` in RTL. Preview body text relies on
+  Qt's mirrored alignment (`Text.AlignLeft` becomes visually right-aligned in
+  RTL); code and table cells explicitly disable mirroring where literal LTR or
+  left/right semantics are required.
+- Editor formatting commands must keep the Markdown source portable and use
+  Arabic placeholders when the active document is RTL.
+- QSettings uses organization/application name `Eddora`; test runs must set
+  `MARKDOWER_TEST_SETTINGS` or `EDDORA_TEST_SETTINGS` (temporary INI) so they
+  never touch real user preferences.
+- When renaming the target or module, update `CMakeLists.txt`, `src/main.cpp`,
+  `README.md`, `AGENTS.md`, tests, resources and the deploy/test commands in
+  one feature branch. `build/` is disposable and may be regenerated.
+
+
 
