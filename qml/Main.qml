@@ -12,7 +12,7 @@ Window {
     minimumHeight: 640
     visible: true
     color: Theme.window
-    title: (Doc.dirty ? "• " : "") + Doc.fileName + " — Markdower"
+    title: (Doc.dirty ? "• " : "") + Doc.fileName + " — Eddora"
     flags: Qt.Window | Qt.FramelessWindowHint
 
     readonly property int headerHeight: 54
@@ -211,7 +211,7 @@ Window {
         guardUnsaved(function() {
             Doc.loadWelcome(language);
             afterDocumentLoaded();
-            showToast(language === "en" ? "Loaded English sample" : "Loaded Persian sample");
+            showToast(language === "en" ? "Loaded English sample" : "Loaded Arabic sample");
         });
     }
 
@@ -385,21 +385,22 @@ Window {
 
                                 Image {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    source: "qrc:/icons/app.svg"
-                                    sourceSize.width: 56
-                                    sourceSize.height: 56
-                                    width: 27
-                                    height: 27
+                                    source: Theme.dark ? "qrc:/icons/eddora-icon-light.svg"
+                                                       : "qrc:/icons/eddora-icon-dark.svg"
+                                    sourceSize.width: 64
+                                    sourceSize.height: 64
+                                    width: 30
+                                    height: 30
                                     smooth: true
                                 }
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "Markdower"
-                                    font.family: Theme.proseFont
-                                    font.pixelSize: 16
-                                    font.weight: Font.DemiBold
-                                    font.letterSpacing: 0.2
+                                    text: "Eddora"
+                                    font.family: Theme.displayFont
+                                    font.pixelSize: 27
+                                    font.weight: Font.Bold
+                                    font.letterSpacing: 0.1
                                     color: Theme.text
                                 }
 
@@ -1116,9 +1117,9 @@ Window {
 
                         MenuRow {
                             icon: "languages"
-                            title: "Persian sample"
-                            subtitle: "نمونه سند راست‌به‌چپ با قلم وزیرمتن"
-                            onClicked: window.loadSample("fa")
+                            title: "Arabic sample"
+                            subtitle: "مستند عربي من اليمين إلى اليسار بخط Vazirmatn"
+                            onClicked: window.loadSample("ar")
                         }
                         MenuRow {
                             icon: "file-text"
@@ -1257,8 +1258,8 @@ Window {
 
                         MenuRow {
                             icon: "info"
-                            title: "About Markdower"
-                            shortcut: "v1.0"
+                            title: "About Eddora"
+                            shortcut: "v" + Qt.application.version
                             onClicked: {
                                 window.brandMenuOpen = false;
                                 window.aboutOpen = true;
@@ -1318,14 +1319,16 @@ Window {
                     spacing: 14
 
                     Row {
-                        spacing: 12
+                        spacing: 14
 
                         Image {
-                            source: "qrc:/icons/app.svg"
-                            sourceSize.width: 96
-                            sourceSize.height: 96
-                            width: 46
-                            height: 46
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: Theme.dark ? "qrc:/icons/eddora-icon-light.svg"
+                                               : "qrc:/icons/eddora-icon-dark.svg"
+                            sourceSize.width: 112
+                            sourceSize.height: 112
+                            width: 56
+                            height: 56
                             smooth: true
                         }
 
@@ -1334,29 +1337,47 @@ Window {
                             spacing: 1
 
                             Text {
-                                text: "Markdower"
+                                text: "Eddora"
                                 horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                                 LayoutMirroring.enabled: false
-                                font.family: Theme.proseFont
-                                font.pixelSize: 21
+                                font.family: Theme.displayFont
+                                font.pixelSize: 34
                                 font.weight: Font.Bold
-                                color: Theme.text
+                                color: Theme.heading
                             }
 
                             Text {
-                                text: "Version 1.0.0"
+                                text: "WRITE • ORGANIZE • EXPLORE"
                                 horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.proseFont
-                                font.pixelSize: 12
+                                font.pixelSize: 9
+                                font.weight: Font.DemiBold
+                                font.letterSpacing: 1.6
+                                color: Theme.gold
+                            }
+
+                            Text {
+                                text: "Version " + Qt.application.version
+                                horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
+                                LayoutMirroring.enabled: false
+                                font.family: Theme.proseFont
+                                font.pixelSize: 11
                                 color: Theme.textMuted
                             }
                         }
                     }
 
+                    Rectangle {
+                        width: 44
+                        height: 3
+                        radius: 1.5
+                        color: Theme.gold
+                    }
+
                     Text {
                         width: parent.width
-                        text: "A focused Markdown editor with first-class right-to-left writing. Mix Persian or Arabic prose with code blocks that always stay left-to-right, in a calm interface that follows your theme."
+                        text: "A calm Markdown editor shaped by Nordic clarity: ivory paper, deep blue ink and rune-gold details. Write Arabic or Persian from right to left while code blocks stay firmly left-to-right."
                         wrapMode: Text.Wrap
                         horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                         LayoutMirroring.enabled: false
@@ -1371,7 +1392,7 @@ Window {
                         spacing: 7
 
                         Repeater {
-                            model: ["RTL-aware layout", "Vazirmatn", "JetBrains Mono", "Live preview", "Dark & Light"]
+                            model: ["RTL-aware layout", "Vazirmatn", "Cormorant Garamond", "JetBrains Mono", "Nordic palette", "Live preview"]
                             delegate: Rectangle {
                                 required property var modelData
                                 width: chipText.implicitWidth + 18
@@ -1396,7 +1417,7 @@ Window {
 
                     Text {
                         width: parent.width
-                        text: "Icons by Lucide (ISC). Vazirmatn and JetBrains Mono are bundled under the SIL Open Font License."
+                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License."
                         wrapMode: Text.Wrap
                         horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                         LayoutMirroring.enabled: false

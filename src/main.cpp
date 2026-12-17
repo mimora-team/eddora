@@ -55,7 +55,7 @@ void loadFonts()
     };
     for (const QString &font : fonts) {
         if (QFontDatabase::addApplicationFont(font) < 0)
-            qWarning("Markdower: could not load font %s", qPrintable(font));
+            qWarning("Eddora: could not load font %s", qPrintable(font));
     }
 }
 
@@ -67,14 +67,14 @@ int main(int argc, char *argv[])
     // every platform; all visual styling lives in the QML theme.
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     QGuiApplication app(argc, argv);
-    QCoreApplication::setOrganizationName(QStringLiteral("Markdower"));
-    QCoreApplication::setApplicationName(QStringLiteral("Markdower"));
+    QCoreApplication::setOrganizationName(QStringLiteral("Eddora"));
+    QCoreApplication::setApplicationName(QStringLiteral("Eddora"));
     QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
-    QGuiApplication::setApplicationDisplayName(QStringLiteral("Markdower"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("Eddora"));
     QGuiApplication::setWindowIcon(makeWindowIcon());
 
     QCommandLineParser cli;
-    cli.setApplicationDescription(QStringLiteral("Markdower — a focused Markdown editor with first-class RTL support."));
+    cli.setApplicationDescription(QStringLiteral("Eddora — a focused Markdown editor with first-class RTL support."));
     cli.addHelpOption();
     cli.addVersionOption();
     cli.addPositionalArgument(QStringLiteral("file"), QStringLiteral("Markdown file to open."));
@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
                                         QStringLiteral("Render the window, save a PNG to <path>, and exit."),
                                         QStringLiteral("path"));
     QCommandLineOption sampleOption(QStringLiteral("sample"),
-                                    QStringLiteral("Load the bundled sample (fa or en)."),
+                                    QStringLiteral("Load the bundled sample (ar or en)."),
                                     QStringLiteral("language"));
     QCommandLineOption themeOption(QStringLiteral("theme"),
                                    QStringLiteral("Override the theme for this run (dark or light)."),
@@ -133,9 +133,9 @@ int main(int argc, char *argv[])
         openedFile = documentController.loadFile(QUrl::fromLocalFile(path));
     }
     if (!openedFile) {
-        QString sample = cli.isSet(sampleOption) ? cli.value(sampleOption).toLower() : QStringLiteral("fa");
+        QString sample = cli.isSet(sampleOption) ? cli.value(sampleOption).toLower() : QStringLiteral("ar");
         if (sample != QLatin1String("en"))
-            sample = QStringLiteral("fa");
+            sample = QStringLiteral("ar");
         documentController.loadWelcome(sample);
     }
 
@@ -144,7 +144,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Doc"), &documentController);
     engine.rootContext()->setContextProperty(QStringLiteral("Parser"), &markdownParser);
     engine.rootContext()->setContextProperty(QStringLiteral("Editor"), &editorBridge);
-    engine.loadFromModule(QStringLiteral("Markdower"), QStringLiteral("Main"));
+    engine.loadFromModule(QStringLiteral("Eddora"), QStringLiteral("Main"));
     if (engine.rootObjects().isEmpty())
         return -1;
 
@@ -162,7 +162,7 @@ int main(int argc, char *argv[])
             QQmlExpression expression(engine.rootContext(), window, expressionText);
             expression.evaluate();
             if (expression.hasError())
-                qWarning("Markdower: --eval failed: %s", qPrintable(expression.error().toString()));
+                qWarning("Eddora: --eval failed: %s", qPrintable(expression.error().toString()));
         });
     }
 
@@ -173,7 +173,7 @@ int main(int argc, char *argv[])
             if (!image.isNull())
                 image.save(path);
             else
-                qWarning("Markdower: screenshot capture failed");
+                qWarning("Eddora: screenshot capture failed");
             // Screenshot mode is non-interactive: bypass the unsaved-changes
             // guard so a dirty document can never block an automated exit.
             window->setProperty("forceClose", true);

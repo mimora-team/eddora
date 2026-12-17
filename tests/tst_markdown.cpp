@@ -41,7 +41,7 @@ class MarkdownTests : public QObject
 private slots:
     void initTestCase()
     {
-        qputenv("MARKDOWER_TEST_SETTINGS", QDir::tempPath().toUtf8() + "/markdower-test-settings.ini");
+        qputenv("EDDORA_TEST_SETTINGS", QDir::tempPath().toUtf8() + "/eddora-test-settings.ini");
     }
 
     void headingsAndParagraphs()
@@ -212,6 +212,21 @@ private slots:
         QCOMPARE(image.value("type").toString(), QStringLiteral("image"));
         QCOMPARE(image.value("alt").toString(), QStringLiteral("A diagram"));
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), QStringLiteral("C:/notes/images/diagram.png"));
+    }
+
+    void arabicSampleIsDefaultRtlSample()
+    {
+        DocumentController doc;
+        doc.loadWelcome();
+        QCOMPARE(doc.fileName(), QStringLiteral("welcome-ar.md"));
+        QVERIFY(doc.autoRtl());
+        QVERIFY(doc.wordCount() > 40);
+        QVERIFY(doc.lineCount() > 20);
+        QVERIFY(!doc.dirty());
+
+        doc.loadWelcome("en");
+        QCOMPARE(doc.fileName(), QStringLiteral("welcome-en.md"));
+        QVERIFY(!doc.autoRtl());
     }
 
     void documentStatsAndAutoDirection()

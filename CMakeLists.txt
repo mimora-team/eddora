@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Markdower VERSION 1.0.0 LANGUAGES CXX)
+project(Eddora VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,6 +10,20 @@ set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Svg)
 
 qt_standard_project_setup(REQUIRES 6.5)
+
+# Keep executables at the build root for both single- and multi-config generators,
+# so build/eddora.exe and build/tst_markdown.exe are stable paths for scripts.
+function(eddora_set_output_dir target)
+    set_target_properties(${target} PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+    )
+    foreach(config Debug Release RelWithDebInfo MinSizeRel)
+        string(TOUPPER "${config}" CONFIG)
+        set_target_properties(${target} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY_${CONFIG} "${CMAKE_BINARY_DIR}"
+        )
+    endforeach()
+endfunction()
 
 set(QML_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 set(QML_FILES
@@ -35,7 +49,7 @@ foreach(qml_file IN LISTS QML_FILES)
 endforeach()
 set_source_files_properties("${QML_DIR}/Theme.qml" PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
-qt_add_executable(markdower WIN32
+qt_add_executable(eddora WIN32
     src/main.cpp
     src/appcontroller.h
     src/appcontroller.cpp
@@ -50,13 +64,13 @@ qt_add_executable(markdower WIN32
     resources.qrc
 )
 
-qt_add_qml_module(markdower
-    URI Markdower
+qt_add_qml_module(eddora
+    URI Eddora
     VERSION 1.0
     QML_FILES ${QML_FILES}
 )
 
-target_link_libraries(markdower PRIVATE
+target_link_libraries(eddora PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Quick
@@ -64,15 +78,16 @@ target_link_libraries(markdower PRIVATE
     Qt6::Svg
 )
 
-set_target_properties(markdower PROPERTIES
+set_target_properties(eddora PROPERTIES
     WIN32_EXECUTABLE TRUE
     MACOSX_BUNDLE TRUE
-    MACOSX_BUNDLE_BUNDLE_NAME "Markdower"
-    MACOSX_BUNDLE_GUI_IDENTIFIER "app.markdower.editor"
+    MACOSX_BUNDLE_BUNDLE_NAME "Eddora"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "app.eddora.editor"
 )
+eddora_set_output_dir(eddora)
 
 include(GNUInstallDirs)
-install(TARGETS markdower
+install(TARGETS eddora
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
@@ -90,5 +105,6 @@ if(BUILD_TESTING)
     )
     target_include_directories(tst_markdown PRIVATE src)
     target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    eddora_set_output_dir(tst_markdown)
     add_test(NAME markdown COMMAND tst_markdown)
 endif()

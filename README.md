@@ -1,51 +1,71 @@
-# Markdower
+# Eddora
 
-A focused desktop Markdown editor built with **Qt 6 and QML**, designed from the start for right-to-left writing.
+**WRITE • ORGANIZE • EXPLORE**
 
-Markdower pairs a clean source editor with a live rendered preview, bundles the [Vazirmatn](https://fonts.google.com/specimen/Vazirmatn) typeface for Persian/Arabic prose, mirrors its entire interface for RTL documents, and keeps code blocks strictly left-to-right.
+Eddora is a calm desktop Markdown editor built with **Qt 6 and QML**, shaped by Nordic clarity: deep Nordic-blue surfaces, an ivory-paper preview and restrained rune-gold details. It is designed from the start for right-to-left writing, using **Arabic** as the reference RTL language.
 
-![Markdower in dark mode, editing a Persian document](docs/screenshots/dark-rtl.png)
+Eddora pairs a focused source editor with a live rendered preview, bundles **Vazirmatn** for Arabic/Persian prose, **Cormorant Garamond** for the wordmark and LTR display headings, and **JetBrains Mono** for code. The interface mirrors itself for RTL documents while code blocks always stay left-to-right.
 
-*Dark theme, RTL document, split view. The preview and editor swap sides, while the code block stays left-to-right.*
+![Eddora in dark mode, editing an Arabic document](docs/screenshots/dark-rtl.png)
+
+*Nordic dark theme, Arabic RTL document, split view. The editor chrome and preview mirror, while code blocks stay left-to-right.*
+
+## Brand identity
+
+The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs/Eddora%20Nordic%20App%20Branding%20Board.png).
+
+| Token | Value | Role |
+| :--- | :--- | :--- |
+| Nordic Blue | `#0B2D4B` | Primary ink, dark chrome, light-theme actions |
+| Fjord Blue | `#4A7CA6` | Secondary blue, links, cool highlights |
+| Ivory Cream | `#F7F6F1` | Preview paper, light surfaces, text on navy |
+| Stone Gray | `#6B7280` | Muted text and borders |
+| Rune Gold | `#D4AF37` | Rules, ornaments, active details and dark-theme emphasis |
+
+- **Logo:** a serif **E** crossed by a quill inside a rounded square, with dark, light and drawn-from-SVG window variants.
+- **Dark theme (Nordic night):** deep Nordic-blue window, chrome and editor, ivory text, gold accents and a light ivory-paper preview.
+- **Light theme:** ivory-cream surfaces, Nordic-blue actions, fjord-blue secondary details and rune-gold accents.
+- **Code blocks:** dark Nordic navy in both themes with light syntax colors, a language label and a one-click **Copy** action.
 
 ## Highlights
 
 - **First-class RTL support**
-  - `Auto`, `RTL`, and `LTR` direction controls. Auto mode picks the direction from the document's letter counts.
-  - The chrome, toolbars, editor, preview, menus, and dialogs mirror automatically for RTL.
-  - The editor sets the paragraph direction explicitly so cursor movement and selection behave naturally.
-  - A visible `RTL` / `LTR` badge in both panes tells you how the document is being rendered.
-- **Vazirmatn by default**
-  - Vazirmatn (Regular, Medium, SemiBold, Bold, ExtraBold) is bundled and used for the UI and prose in both directions, so Persian typography is always available even offline.
-  - JetBrains Mono is bundled for code.
+  - `Auto`, `RTL`, and `LTR` direction controls; Auto mode detects direction from the document's letter counts.
+  - The chrome, toolbar, editor, preview, menus, and dialogs mirror automatically for RTL.
+  - The editor sets paragraph direction explicitly so cursor movement and selection behave naturally.
+  - A visible `RTL` / `LTR` badge in both panes shows how the document is being rendered.
+- **Arabic-first RTL samples and typography**
+  - Vazirmatn (Regular through ExtraBold) is bundled for the UI and RTL prose, so Arabic and Persian typography is available offline.
+  - The bundled RTL sample (`--sample ar`) is written in Modern Standard Arabic and is the default welcome document.
+  - Cormorant Garamond (Regular through Bold) drives the Eddora wordmark and display headings in LTR previews; JetBrains Mono is bundled for code.
 - **Code blocks that remain LTR**
-  - In the preview, every fenced or indented code block is rendered left-to-right and left-aligned with its own horizontal scroll area, even when its comments are Persian or Arabic.
-  - Fenced code blocks get lightweight syntax highlighting for common languages (QML, C-family, Python, JavaScript/TypeScript, JSON, YAML, Bash, SQL, HTML/XML, CSS, and more) and a one-click **Copy** button.
+  - In the preview, every fenced or indented code block is forced left-to-right and left-aligned with its own horizontal scroll area, even when its comments and strings are Arabic.
+  - Fenced code blocks get lightweight syntax highlighting for common languages (QML, C-family, Python, JavaScript/TypeScript, JSON, YAML, Bash, SQL, HTML/XML, CSS, and more) and a click-to-copy button.
 - **Live preview**
-  - Headings, paragraphs, emphasis, strikethrough, inline code, links, block quotes (nested recursively), ordered/unordered/task lists, horizontal rules, GFM pipe tables, standalone images, and fenced/indented code.
+  - Headings, paragraphs, emphasis, strikethrough, inline code, links, nested block quotes, ordered/unordered/task lists, horizontal rules, GFM pipe tables, standalone images, and fenced/indented code.
   - Links are restricted to safe schemes (`http`, `https`, `mailto`, `ftp`, `tel`); raw HTML in Markdown is escaped.
-- **Dark and light themes**
-  - Two complete, hand-tuned palettes for the whole application, persisted between sessions.
+- **Nordic dark and light themes**
+  - Two complete hand-tuned palettes with persisted preferences; the preview always uses the ivory-paper tokens.
 - **A comfortable editor**
   - Markdown syntax highlighting directly in the source editor via `QSyntaxHighlighter` on the QML `TextArea`'s `QTextDocument`.
   - Formatting toolbar with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2, Bulleted/Numbered/Task list, Link, Undo, and Redo.
   - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
 - **Desktop integration**
   - Frameless window with custom caption buttons, edge resizing, drag-to-move, and double-click to maximize.
-  - Open, save, save as, recent files, bundled Persian/English samples, drag-and-drop a Markdown file onto the window, and an unsaved-changes guard with Save / Don't save / Cancel.
-  - Everything works offline; fonts, icons, and samples are compiled into the executable.
+  - Open, save, save as, recent files, bundled Arabic and English samples, drag-and-drop a Markdown file onto the window, and an unsaved-changes guard with Save / Don't save / Cancel.
+  - Everything works offline; fonts, icons, logos, and samples are compiled into the executable.
 
 ## Screenshots
 
-| Light theme, English document (LTR) | Light theme, Persian document (RTL) |
+| Light theme, English document (LTR) | Light theme, Arabic document (RTL) |
 | :---: | :---: |
-| ![Light theme, English document](docs/screenshots/light-ltr.png) | ![Light theme, Persian document](docs/screenshots/light-rtl.png) |
+| ![Light theme, English document](docs/screenshots/light-ltr.png) | ![Light theme, Arabic document](docs/screenshots/light-rtl.png) |
 
-| Code blocks, tables and tasks in RTL | Title-bar menu (mirrored for RTL) |
+| Code blocks, tables and tasks in Arabic RTL | Title-bar menu (mirrored for RTL) |
 | :---: | :---: |
 | ![Light theme RTL features](docs/screenshots/light-features-rtl.png) | ![Dark RTL menu](docs/screenshots/dark-menu-rtl.png) |
 
-| Dark theme RTL features | Forced RTL while editing English |
+| Dark theme Arabic RTL features | Forced RTL while editing English |
 | :---: | :---: |
 | ![Dark theme RTL features](docs/screenshots/dark-features-rtl.png) | ![English document forced to RTL](docs/screenshots/forced-rtl-english.png) |
 
@@ -55,10 +75,9 @@ More screenshots (about dialog, unsaved-changes dialog) are in [`docs/screenshot
 
 Requirements:
 
-- Qt **6.5 or newer** with the `Core`, `Gui`, `Quick`, `QuickControls2`, `QuickDialogs2`, `QuickEffects`, and `Test` modules
+- Qt **6.5 or newer** with `Core`, `Gui`, `Quick`, `QuickControls2`, `Svg`, and `Test` development modules; `QtQuick.Dialogs` and `QtQuick.Effects` are loaded from the Qt installation at runtime.
 - CMake 3.21+
 - A C++17 compiler
-- For tests: Qt Test (included in Qt 6)
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<toolchain>
@@ -68,9 +87,9 @@ cmake --build build
 Run it:
 
 ```bash
-./build/markdower                      # Linux
-./build/markdower.exe                  # Windows
-./build/markdower.app/Contents/MacOS/markdower  # macOS
+./build/eddora                         # Linux
+./build/eddora.exe                     # Windows
+./build/eddora.app/Contents/MacOS/eddora   # macOS
 ```
 
 ### Windows example (MinGW + Ninja)
@@ -83,7 +102,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release `
 cmake --build build
 ```
 
-For a standalone Windows folder, run `windeployqt build\markdower.exe` once. With the environment above, the executable also runs directly from the build directory.
+For a standalone Windows folder, run `windeployqt build\eddora.exe` once. Runtime outputs are pinned to the build root for both single- and multi-config generators, so `build\eddora.exe` and `build\tst_markdown.exe` stay in stable paths.
 
 ### Tests
 
@@ -91,13 +110,13 @@ For a standalone Windows folder, run `windeployqt build\markdower.exe` once. Wit
 ctest --test-dir build --output-on-failure
 ```
 
-The test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, and save/load round-trips. Test runs use a temporary settings file and do not touch your real preferences.
+The Qt Test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, Arabic and English sample loading, and save/load round-trips. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
 ```text
-markdower [file]
-  --sample fa|en       Load the bundled Persian or English sample
+eddora [file]
+  --sample ar|en       Load the bundled Arabic or English sample
   --theme dark|light   Start with a specific theme
   --direction auto|rtl|ltr
   --view edit|split|preview
@@ -107,10 +126,10 @@ markdower [file]
                        (developer utility; combine with --screenshot to capture a state)
 ```
 
-For example, this captures the opened title-bar menu:
+For example, this captures the opened title-bar menu with the Arabic sample:
 
 ```bash
-./build/markdower --sample fa --direction rtl --eval "openBrandMenu()" --screenshot menu.png
+./build/eddora --sample ar --theme dark --eval "openBrandMenu()" --screenshot menu.png
 ```
 
 ## Keyboard shortcuts
@@ -137,33 +156,34 @@ For example, this captures the opened title-bar menu:
 ````markdown
 # عنوان
 
-متن **پررنگ**، *کج*، `کد درون‌خطی` و [پیوند](https://example.com).
+نص **عريض**، *مائل*، `كود مضمّن` و[رابط](https://example.com).
 
-> نقل‌قول
+> اقتباس
 >
-> - مورد اول
-> - مورد دوم
+> - العنصر الأول
+> - العنصر الثاني
 
-- [x] کار انجام‌شده
-- [ ] کار باقی‌مانده
+- [x] مهمة مكتملة
+- [ ] مهمة متبقية
 
 ```python
 # Code blocks are always rendered left-to-right.
 def greet(name: str) -> str:
-    return f"سلام، {name}!"
+    return f"مرحبًا، {name}!"
 ```
 
-| ویژگی | وضعیت |
+| الميزة | الحالة |
 | :--- | :---: |
-| راست‌به‌چپ | ✅ |
+| من اليمين إلى اليسار | ✅ |
 ````
 
 ## Project layout
 
 ```text
+AGENTS.md                  Contributor and agent guide (Git workflow + brand rules)
 CMakeLists.txt
 src/
-  main.cpp                 App bootstrap, font loading, CLI, QML engine
+  main.cpp                 App bootstrap, font loading, window icon, CLI, QML engine
   appcontroller.*          Persisted preferences, clipboard, URL opening
   documentcontroller.*     Document state, file I/O, recents, stats, auto-RTL
   markdownparser.*         Markdown block/inline parser + code syntax highlighter
@@ -171,7 +191,7 @@ src/
   editorbridge.*           Attaches the highlighter and direction to the QML TextArea
 qml/
   Main.qml                 Frameless window, header, toolbar, workspace, dialogs
-  Theme.qml                Light/dark palettes and shared tokens
+  Theme.qml                Nordic light/dark palettes, paper and code tokens
   EditorPane.qml           Source editor and formatting commands
   PreviewPane.qml          Live preview host
   BlockView.qml            Renders parsed blocks (recursive block quotes)
@@ -182,23 +202,29 @@ qml/
 tests/
   tst_markdown.cpp         Qt Test suite
 resources/
-  fonts/                   Vazirmatn + JetBrains Mono (with OFL licenses)
-  icons/                   Lucide icons (ISC)
-  samples/                 Bundled Persian and English sample documents
+  fonts/                   Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
+  icons/                   Eddora logo assets + Lucide icons (ISC)
+  samples/                 welcome-ar.md and welcome-en.md
+docs/
+  Eddora Nordic App Branding Board.png
+  screenshots/             Curated release screenshots
 ```
 
 ## Design notes
 
-- **Parsing**: The C++ parser produces a list of block objects. Inline Markdown is converted to a small, safe subset of rich-text HTML with colors supplied by the active theme. The QML preview renders blocks with native items, which allows real rounded code cards, tables, task checkboxes, and mirrored list markers that a single rich-text document could not provide.
-- **RTL in preview**: The preview pane enables `LayoutMirroring` in RTL. Anchored elements (list markers, checkboxes, quote bars, table columns) mirror, while prose uses explicit `horizontalAlignment` and code blocks explicitly opt out of mirroring.
-- **Code blocks**: Code HTML gets a left-to-right mark (`U+200E`) at the start of every line, uses non-breaking spaces to preserve indentation, and disables layout mirroring on the code text and its flickable, so no RTL document can flip or right-align it.
-- **Editor highlighting**: `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. Formatting commands operate on plain text ranges and keep the Markdown source portable.
-- **Frameless window**: The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
+- **Parsing:** The C++ parser produces a list of block objects. Inline Markdown is converted to a small, safe subset of rich-text HTML with colors supplied by the palette. The QML preview renders blocks with native items, which allows real rounded code cards, tables, task checkboxes, gold ornaments and mirrored list markers that a single rich-text document could not provide.
+- **RTL in the preview:** `PreviewPane` enables `LayoutMirroring` in RTL. Anchored elements (list markers, checkboxes, quote bars, table columns) mirror, while prose relies on Qt's mirrored alignment; code and table cells explicitly opt out where literal direction or alignment is required.
+- **Code blocks:** Code HTML gets a left-to-right mark (`U+200E`) at the start of every line, uses non-breaking spaces to preserve indentation, and disables layout mirroring on the code text and its flickable, so no RTL document can flip or right-align it.
+- **Ivory paper preview:** Preview tokens live in `Theme.paperPalette`, independent of the dark/light chrome palette, so the document sheet and its typography stay consistent while the surrounding workspace changes theme.
+- **Editor highlighting:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. Formatting commands operate on plain text ranges and keep the Markdown source portable.
+- **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
 
-## Fonts and icon licenses
+## Licenses
 
 - **Vazirmatn** by Saber Rastikerdar — SIL Open Font License 1.1. See `resources/fonts/Vazirmatn-OFL.txt`.
+- **Cormorant Garamond** by Christian Thalmann — SIL Open Font License 1.1. See `resources/fonts/CormorantGaramond-OFL.txt`.
 - **JetBrains Mono** by JetBrains — SIL Open Font License 1.1. See `resources/fonts/JetBrainsMono-OFL.txt`.
 - **Lucide icons** — ISC License. See `resources/icons/LICENSE`.
+- **Eddora name, logo and Nordic branding** — see `docs/Eddora Nordic App Branding Board.png`.
 
-The fonts and icons are bundled as resources so the application does not require network access or system-installed fonts.
+The fonts, icons and logos are compiled as Qt resources so Eddora does not require network access or system-installed fonts.

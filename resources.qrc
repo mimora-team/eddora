@@ -1,6 +1,5 @@
 <RCC>
   <qresource prefix="/">
-    <file alias="icons/app.svg">resources/icons/app.svg</file>
     <file alias="icons/arrow-right-left.svg">resources/icons/arrow-right-left.svg</file>
     <file alias="icons/bold.svg">resources/icons/bold.svg</file>
     <file alias="icons/book-open.svg">resources/icons/book-open.svg</file>
@@ -72,7 +71,7 @@
     <file alias="licenses/Vazirmatn-OFL.txt">resources/fonts/Vazirmatn-OFL.txt</file>
     <file alias="licenses/JetBrainsMono-OFL.txt">resources/fonts/JetBrainsMono-OFL.txt</file>
     <file alias="samples/welcome-en.md">resources/samples/welcome-en.md</file>
-    <file alias="samples/welcome-fa.md">resources/samples/welcome-fa.md</file>
+    <file alias="samples/welcome-ar.md">resources/samples/welcome-ar.md</file>
   </qresource>
 </RCC>
 

@@ -16,10 +16,10 @@ constexpr int kMaxRecentFiles = 8;
 
 std::unique_ptr<QSettings> makeSettings()
 {
-    const QString testSettings = qEnvironmentVariable("MARKDOWER_TEST_SETTINGS");
+    const QString testSettings = qEnvironmentVariable("EDDORA_TEST_SETTINGS");
     if (!testSettings.isEmpty())
         return std::make_unique<QSettings>(testSettings, QSettings::IniFormat);
-    return std::make_unique<QSettings>(QStringLiteral("Markdower"), QStringLiteral("Markdower"));
+    return std::make_unique<QSettings>(QStringLiteral("Eddora"), QStringLiteral("Eddora"));
 }
 
 QString localPathFromUrl(const QUrl &url)
@@ -102,7 +102,7 @@ void DocumentController::loadWelcome(const QString &language)
 {
     const bool english = language.compare(QLatin1String("en"), Qt::CaseInsensitive) == 0;
     const QString resource = english ? QStringLiteral(":/samples/welcome-en.md")
-                                      : QStringLiteral(":/samples/welcome-fa.md");
+                                      : QStringLiteral(":/samples/welcome-ar.md");
     QFile file(resource);
     if (!file.open(QIODevice::ReadOnly)) {
         setLoadedContent(QString(), QString(), QStringLiteral("Untitled.md"), false);
@@ -111,7 +111,7 @@ void DocumentController::loadWelcome(const QString &language)
     QString content = QString::fromUtf8(file.readAll());
     if (content.startsWith(QChar(0xFEFF)))
         content.remove(0, 1);
-    setLoadedContent(content, QString(), english ? QStringLiteral("welcome-en.md") : QStringLiteral("welcome-fa.md"), false);
+    setLoadedContent(content, QString(), english ? QStringLiteral("welcome-en.md") : QStringLiteral("welcome-ar.md"), false);
 }
 
 void DocumentController::newDocument()
