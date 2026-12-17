@@ -21,7 +21,7 @@ Item {
     height: implicitHeight
 
     readonly property real bodySize: App.fontSize + 1
-    readonly property color bodyColor: muted ? Theme.textSecondary : Theme.text
+    readonly property color bodyColor: muted ? Theme.previewSecondary : Theme.previewText
     // PreviewPane mirrors the layout in RTL. Qt mirrors explicit text alignment
     // under LayoutMirroring, so AlignLeft becomes visually right-aligned in RTL
     // and stays left-aligned in LTR.
@@ -70,10 +70,10 @@ Item {
                                : App.fontSize
                 font.weight: root.level <= 2 ? Font.Bold
                              : root.level <= 4 ? Font.DemiBold : Font.Medium
-                color: root.level <= 3 ? Theme.heading : Theme.textSecondary
+                color: root.level <= 3 ? Theme.previewHeading : Theme.previewSecondary
                 lineHeight: root.level <= 2 ? 1.08 : 1.12
                 horizontalAlignment: root.bodyAlign
-                linkColor: Theme.link
+                linkColor: Theme.previewLink
                 onLinkActivated: (link) => App.openUrl(link)
             }
 
@@ -83,7 +83,7 @@ Item {
                 width: visible ? 46 : 0
                 height: visible ? 3 : 0
                 radius: 1.5
-                color: Theme.accent
+                color: Theme.previewGold
                 opacity: 0.9
             }
         }
@@ -105,7 +105,7 @@ Item {
             color: root.bodyColor
             lineHeight: 1.12
             horizontalAlignment: root.bodyAlign
-            linkColor: Theme.link
+            linkColor: Theme.previewLink
             onLinkActivated: (link) => App.openUrl(link)
         }
     }
@@ -144,7 +144,7 @@ Item {
                         font.family: Theme.proseFont
                         font.pixelSize: root.bodySize
                         font.weight: Font.DemiBold
-                        color: Theme.accent
+                        color: Theme.previewGold
                         horizontalAlignment: Theme.rtl ? Text.AlignRight : Text.AlignLeft
                     }
 
@@ -158,16 +158,16 @@ Item {
                         width: 17
                         height: 17
                         radius: 5
-                        color: listRow.isChecked ? Theme.accent : "transparent"
+                        color: listRow.isChecked ? Theme.previewGold : "transparent"
                         border.width: 1.5
-                        border.color: listRow.isChecked ? Theme.accent : Theme.borderStrong
+                        border.color: listRow.isChecked ? Theme.previewGold : Theme.previewBorderStrong
 
                         Icon {
                             anchors.centerIn: parent
                             visible: listRow.isChecked
                             name: "check"
                             size: 12
-                            color: Theme.onAccent
+                            color: Theme.previewSurface
                         }
                     }
 
@@ -185,7 +185,7 @@ Item {
                         color: root.bodyColor
                         lineHeight: 1.1
                         horizontalAlignment: root.bodyAlign
-                        linkColor: Theme.link
+                        linkColor: Theme.previewLink
                         onLinkActivated: (link) => App.openUrl(link)
                     }
                 }
@@ -204,9 +204,9 @@ Item {
             implicitHeight: quoteColumn.implicitHeight + 28
             height: implicitHeight
             radius: 10
-            color: Theme.quoteBg
+            color: Theme.previewQuoteBg
             border.width: 1
-            border.color: Theme.quoteBorder
+            border.color: Theme.previewQuoteBorder
 
             Rectangle {
                 anchors.left: parent.left
@@ -216,7 +216,7 @@ Item {
                 anchors.bottomMargin: 10
                 width: 3
                 radius: 1.5
-                color: Theme.accent
+                color: Theme.previewGold
             }
 
             Column {
@@ -277,7 +277,7 @@ Item {
             width: loader.width
             height: 1
             implicitHeight: 1
-            color: Theme.border
+            color: Theme.previewBorder
         }
     }
 
