@@ -322,14 +322,14 @@ Window {
         anchors.fill: parent
         color: Theme.window
 
-        // Subtle ambient warmth at the top of the window.
+        // Quiet fjord-blue ambient light behind the header.
         Rectangle {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 170
+            height: 190
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Theme.alpha(Theme.accent, Theme.dark ? 0.055 : 0.045) }
+                GradientStop { position: 0.0; color: Theme.alpha(Theme.fjordBlue, Theme.dark ? 0.16 : 0.06) }
                 GradientStop { position: 1.0; color: "transparent" }
             }
         }
