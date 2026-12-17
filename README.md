@@ -216,6 +216,7 @@ dev.mimora.eddora.yml      Flatpak manifest (org.kde.Sdk//6.9)
 site/                      Static landing page for https://eddora.mimora.dev
 .github/workflows/
   release.yml              Tag-triggered Windows/macOS/Linux release pipeline
+  release-retry.yml        Retries failed release jobs when hosted runners are busy
   pages.yml                GitHub Pages deployment for site/
 docs/
   Eddora Nordic App Branding Board.png
@@ -236,7 +237,7 @@ Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/
 | Checksums | `SHA256SUMS.txt` |
 
 - **Windows:** `windeployqt --compiler-runtime` stages the Qt runtime, then `packaging/windows/eddora.iss` creates a per-user-capable installer with Start Menu/optional desktop shortcuts, license page and Eddora setup icon. `eddora.exe` embeds the multi-size `resources/icons/eddora.ico` and Mimora Team VERSIONINFO from `resources/icons/eddora.rc`.
-- **macOS:** the app bundle is built as `Eddora.app` with `eddora.icns`, deployed with `macdeployqt -qmldir=qml`, ad-hoc signed, and packed into a drag-to-Applications DMG. It is not notarized unless Apple signing secrets are added.
+- **macOS:** the app bundle is built as `Eddora.app` with `eddora.icns`, deployed with `macdeployqt -qmldir=qml`, ad-hoc signed, and packed into a drag-to-Applications DMG. It is not notarized unless Apple signing secrets are added. GitHub-hosted Apple-silicon runners can occasionally fail to acquire under capacity pressure; [`.github/workflows/release-retry.yml`](.github/workflows/release-retry.yml) automatically reruns failed release jobs up to three attempts.
 - **Linux AppImage:** built on Ubuntu 22.04 with `linuxdeploy` and `linuxdeploy-plugin-qt`, using `packaging/linux/dev.mimora.eddora.desktop` and its 256px launcher icon.
 - **Linux Flatpak:** built from `dev.mimora.eddora.yml` on `org.kde.Sdk//6.9`; the CMake install rules ship the desktop entry, AppStream metainfo, hicolor icons and `LICENSE`.
 - Installer, DMG and AppImage artifacts are not commercially code-signed; Windows SmartScreen or Gatekeeper may ask for confirmation.
