@@ -52,8 +52,11 @@ void EditorBridge::applyDirection()
         return;
     QTextOption option = m_document->defaultTextOption();
     const Qt::LayoutDirection direction = m_rtl ? Qt::RightToLeft : Qt::LeftToRight;
-    if (option.textDirection() == direction)
-        return;
-    option.setTextDirection(direction);
-    m_document->setDefaultTextOption(option);
+    if (option.textDirection() != direction) {
+        option.setTextDirection(direction);
+        m_document->setDefaultTextOption(option);
+    }
+    // Existing block layouts keep the direction they were created with, so
+    // invalidate them to make Qt Quick re-lay out every paragraph.
+    m_document->markContentsDirty(0, m_document->characterCount());
 }

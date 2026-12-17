@@ -13,9 +13,8 @@ QtObject {
     readonly property bool editorRtl: App.editorDirectionMode === "rtl"
                                       ? true
                                       : (App.editorDirectionMode === "ltr" ? false : Doc.autoRtl)
-    readonly property bool previewRtl: App.previewDirectionMode === "rtl"
-                                       ? true
-                                       : (App.previewDirectionMode === "ltr" ? false : Doc.autoRtl)
+    // The preview always follows the document's automatically detected direction.
+    readonly property bool previewRtl: Doc.autoRtl
 
     // Brand constants from docs/Eddora Nordic App Branding Board.png
     readonly property color nordicBlue: "#0B2D4B"

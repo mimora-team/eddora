@@ -34,16 +34,68 @@ Window {
     property bool aboutOpen: false
     property string toastMessage: ""
     property bool toastIsError: false
+    property bool windowStateReady: false
+    property real normalWidth: 1360
+    property real normalHeight: 860
 
     // -----------------------------------------------------------------------
     // Window and document helpers
     // -----------------------------------------------------------------------
 
     function toggleMaximize() {
-        if (window.visibility === Window.Maximized)
+        if (window.visibility === Window.Maximized) {
             window.showNormal();
-        else
+        } else {
+            if (window.visibility === Window.Windowed) {
+                normalWidth = window.width;
+                normalHeight = window.height;
+            }
             window.showMaximized();
+        }
+    }
+
+    function restoreWindowState() {
+        const s = window.screen;
+        const state = App.windowState();
+        let targetWidth = window.width;
+        let targetHeight = window.height;
+        if (state.width >= window.minimumWidth && state.height >= window.minimumHeight) {
+            targetWidth = state.width;
+            targetHeight = state.height;
+        }
+        if (s && s.desktopAvailableWidth > 0) {
+            targetWidth = Math.max(window.minimumWidth, Math.min(targetWidth, s.desktopAvailableWidth - 48));
+            targetHeight = Math.max(window.minimumHeight, Math.min(targetHeight, s.desktopAvailableHeight - 72));
+        }
+        window.width = targetWidth;
+        window.height = targetHeight;
+        if (s && s.desktopAvailableWidth > 0) {
+            window.x = s.virtualX + Math.round((s.desktopAvailableWidth - targetWidth) / 2);
+            window.y = s.virtualY + Math.round((s.desktopAvailableHeight - targetHeight) / 2);
+        }
+        normalWidth = targetWidth;
+        normalHeight = targetHeight;
+        if (state.maximized) {
+            Qt.callLater(function() {
+                if (window.visibility !== Window.Maximized)
+                    window.showMaximized();
+            });
+        }
+    }
+
+    function scheduleWindowStateSave() {
+        if (windowStateReady)
+            windowStateTimer.restart();
+    }
+
+    function saveWindowStateNow() {
+        if (!windowStateReady)
+            return;
+        const maximized = window.visibility === Window.Maximized;
+        const useNormal = window.visibility !== Window.Windowed;
+        const width = Math.round(useNormal ? normalWidth : window.width);
+        const height = Math.round(useNormal ? normalHeight : window.height);
+        App.saveWindowState(width, height, maximized);
     }
 
     function formatNumber(value) {
@@ -77,7 +129,7 @@ Window {
         }
     }
 
-    function cyclePaneDirection() {
+    function cycleEditorDirection() {
         const cycle = function(current) {
             if (current === "auto")
                 return "rtl";
@@ -85,10 +137,7 @@ Window {
                 return "ltr";
             return "auto";
         };
-        if (App.viewMode === "preview")
-            App.previewDirectionMode = cycle(App.previewDirectionMode);
-        else
-            App.editorDirectionMode = cycle(App.editorDirectionMode);
+        App.editorDirectionMode = cycle(App.editorDirectionMode);
     }
 
     function runFormat(command) {
@@ -221,7 +270,28 @@ Window {
         });
     }
 
+    onWidthChanged: {
+        if (windowStateReady && window.visibility === Window.Windowed)
+            normalWidth = window.width;
+        scheduleWindowStateSave();
+    }
+
+    onHeightChanged: {
+        if (windowStateReady && window.visibility === Window.Windowed)
+            normalHeight = window.height;
+        scheduleWindowStateSave();
+    }
+
+    onVisibilityChanged: {
+        if (windowStateReady && window.visibility === Window.Windowed) {
+            normalWidth = window.width;
+            normalHeight = window.height;
+        }
+        scheduleWindowStateSave();
+    }
+
     onClosing: function(close) {
+        saveWindowStateNow();
         if (!forceClose && Doc.dirty) {
             close.accepted = false;
             guardUnsaved(function() {
@@ -232,21 +302,21 @@ Window {
     }
 
     Component.onCompleted: {
-        const s = window.screen;
-        if (s && s.desktopAvailableWidth > 0) {
-            const targetWidth = Math.max(window.minimumWidth, Math.min(window.width, s.desktopAvailableWidth - 48));
-            const targetHeight = Math.max(window.minimumHeight, Math.min(window.height, s.desktopAvailableHeight - 72));
-            window.width = targetWidth;
-            window.height = targetHeight;
-            window.x = s.virtualX + Math.round((s.desktopAvailableWidth - targetWidth) / 2);
-            window.y = s.virtualY + Math.round((s.desktopAvailableHeight - targetHeight) / 2);
-        }
+        restoreWindowState();
+        windowStateReady = true;
         editorPane.loadText(Doc.text);
         Qt.callLater(function() {
             previewPane.scrollToTop();
             if (App.viewMode !== "preview")
                 editorPane.focusEditor();
         });
+    }
+
+    Timer {
+        id: windowStateTimer
+        interval: 350
+        repeat: false
+        onTriggered: window.saveWindowStateNow()
     }
 
     Connections {
@@ -282,7 +352,7 @@ Window {
     Shortcut { sequence: "Ctrl+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("inlineCode") }
     Shortcut { sequence: "Ctrl+Shift+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("codeblock") }
 
-    Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cyclePaneDirection() }
+    Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cycleEditorDirection() }
     Shortcut { sequence: "Ctrl+Shift+D"; enabled: !window.modalBlocking; onActivated: App.toggleTheme() }
     Shortcut { sequence: "Ctrl+1"; enabled: !window.modalBlocking; onActivated: window.setViewMode("edit") }
     Shortcut { sequence: "Ctrl+2"; enabled: !window.modalBlocking; onActivated: window.setViewMode("split") }
@@ -599,6 +669,18 @@ Window {
                         onClicked: window.runFormat("heading2")
                     }
                     IconButton {
+                        icon: "heading-3"
+                        enabled: window.formatsEnabled
+                        tooltip: "Heading 3"
+                        onClicked: window.runFormat("heading3")
+                    }
+                    IconButton {
+                        icon: "heading-4"
+                        enabled: window.formatsEnabled
+                        tooltip: "Heading 4"
+                        onClicked: window.runFormat("heading4")
+                    }
+                    IconButton {
                         icon: "bold"
                         enabled: window.formatsEnabled
                         tooltip: "Bold  ·  Ctrl+B"
@@ -657,6 +739,12 @@ Window {
                         enabled: window.formatsEnabled
                         tooltip: "Link  ·  Ctrl+K"
                         onClicked: window.runFormat("link")
+                    }
+                    IconButton {
+                        icon: "table"
+                        enabled: window.formatsEnabled
+                        tooltip: "Insert table"
+                        onClicked: window.runFormat("table")
                     }
 
                     Rectangle {
@@ -863,6 +951,7 @@ Window {
                 }
 
                 Item {
+                    id: zoomControl
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: zoomLabel.implicitWidth + 10
                     implicitHeight: 24
@@ -883,28 +972,13 @@ Window {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: App.resetZoom()
+                    }
 
-                        ToolTip {
-                            id: zoomTooltip
-                            visible: zoomMouse.containsMouse
-                            delay: 550
-                            text: "Reset text size  ·  Ctrl+0"
-                            font.family: Theme.proseFont
-                            font.pixelSize: 12
-                            padding: 0
-                            background: Rectangle {
-                                color: Theme.tooltipBg
-                                radius: 7
-                                implicitWidth: zoomTipText.implicitWidth + 20
-                                implicitHeight: zoomTipText.implicitHeight + 12
-                            }
-                            contentItem: Text {
-                                id: zoomTipText
-                                text: zoomTooltip.text
-                                color: Theme.tooltipText
-                                font: zoomTooltip.font
-                            }
-                        }
+                    AppToolTip {
+                        anchorItem: zoomControl
+                        hovered: zoomMouse.containsMouse
+                        text: "Reset text size  ·  Ctrl+0"
+                        delay: 550
                     }
                 }
 
@@ -1439,28 +1513,13 @@ Window {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: App.openUrl("https://mimora.dev")
+                        }
 
-                            ToolTip {
-                                id: mimoraTip
-                                visible: mimoraFooterMouse.containsMouse
-                                delay: 500
-                                text: "Mimora — Wisdom meets engineering"
-                                font.family: Theme.proseFont
-                                font.pixelSize: 12
-                                padding: 0
-                                background: Rectangle {
-                                    color: Theme.tooltipBg
-                                    radius: 7
-                                    implicitWidth: mimoraTipLabel.implicitWidth + 20
-                                    implicitHeight: mimoraTipLabel.implicitHeight + 12
-                                }
-                                contentItem: Text {
-                                    id: mimoraTipLabel
-                                    text: mimoraTip.text
-                                    color: Theme.tooltipText
-                                    font: mimoraTip.font
-                                }
-                            }
+                        AppToolTip {
+                            anchorItem: mimoraFooter
+                            hovered: mimoraFooterMouse.containsMouse
+                            text: "Mimora — Wisdom meets engineering"
+                            delay: 500
                         }
                     }
 

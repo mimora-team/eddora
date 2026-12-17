@@ -258,6 +258,27 @@ Rectangle {
         }
     }
 
+    function tableCommand() {
+        const range = lineRange();
+        const block = editor.text.substring(range.start, range.end);
+        const firstHeader = t("Header 1", "العنوان 1");
+        const header = t("| Header 1 | Header 2 | Header 3 |",
+                         "| العنوان 1 | العنوان 2 | العنوان 3 |");
+        const separator = "| --- | --- | --- |";
+        const row = "|  |  |  |";
+        const snippet = header + "\n" + separator + "\n" + row + "\n" + row;
+        const selectFrom = 2;
+        const selectTo = selectFrom + firstHeader.length;
+        if (range.hasSelection || block.trim().length === 0) {
+            replaceRange(range.start, range.end, snippet, selectFrom, selectTo);
+        } else {
+            const at = range.end;
+            const prefix = "\n\n";
+            replaceRange(at, at, prefix + snippet,
+                         prefix.length + selectFrom, prefix.length + selectTo);
+        }
+    }
+
     function applyCommand(command) {
         switch (command) {
         case "bold":
@@ -295,6 +316,9 @@ Rectangle {
         case "link":
             linkCommand();
             break;
+        case "table":
+            tableCommand();
+            break;
         case "heading1":
             headingCommand(1);
             break;
@@ -303,6 +327,9 @@ Rectangle {
             break;
         case "heading3":
             headingCommand(3);
+            break;
+        case "heading4":
+            headingCommand(4);
             break;
         case "undo":
             editor.undo();
@@ -371,9 +398,8 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            // Click to switch the page direction manually between RTL and LTR.
-            // The choice is explicit and stays in sync with the title-bar
-            // Auto / RTL / LTR control.
+            // Click to switch the editor direction manually between RTL and
+            // LTR. The preview always follows automatic document detection.
             Rectangle {
                 id: directionButton
                 Layout.alignment: Qt.AlignVCenter
@@ -418,27 +444,12 @@ Rectangle {
                     onClicked: App.editorDirectionMode = directionButton.editorRtl ? "ltr" : "rtl"
                 }
 
-                ToolTip {
-                    id: directionTip
-                    visible: directionMouse.containsMouse
-                    delay: 500
+                AppToolTip {
+                    anchorItem: directionButton
+                    hovered: directionMouse.containsMouse
                     text: directionButton.editorRtl ? "Editor direction: RTL. Click to switch to LTR."
                                                     : "Editor direction: LTR. Click to switch to RTL."
-                    font.family: Theme.proseFont
-                    font.pixelSize: 12
-                    padding: 0
-                    background: Rectangle {
-                        color: Theme.tooltipBg
-                        radius: 7
-                        implicitWidth: directionTipLabel.implicitWidth + 20
-                        implicitHeight: directionTipLabel.implicitHeight + 12
-                    }
-                    contentItem: Text {
-                        id: directionTipLabel
-                        text: directionTip.text
-                        color: Theme.tooltipText
-                        font: directionTip.font
-                    }
+                    delay: 500
                 }
             }
 
@@ -490,6 +501,7 @@ Rectangle {
 
         TextArea {
             id: editor
+            LayoutMirroring.enabled: false
             width: App.editorWrap ? scroll.width
                                   : Math.max(scroll.width, contentWidth + 64)
             height: Math.max(scroll.height, contentHeight)

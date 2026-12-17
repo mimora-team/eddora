@@ -219,27 +219,19 @@ private slots:
         QCOMPARE(QUrl(image.value("url").toString()).toLocalFile(), expected);
     }
 
-    void paneDirectionsAreIndependent()
+    void editorDirectionPersists()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
-        const QString settingsPath = dir.filePath(QStringLiteral("pane-direction.ini"));
+        const QString settingsPath = dir.filePath(QStringLiteral("editor-direction.ini"));
         qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
 
         {
             AppController app;
             QCOMPARE(app.editorDirectionMode(), QStringLiteral("auto"));
-            QCOMPARE(app.previewDirectionMode(), QStringLiteral("auto"));
-
             app.setEditorDirectionMode(QStringLiteral("ltr"));
             QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
-            QCOMPARE(app.previewDirectionMode(), QStringLiteral("auto"));
-
-            app.setPreviewDirectionMode(QStringLiteral("rtl"));
-            QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
-            QCOMPARE(app.previewDirectionMode(), QStringLiteral("rtl"));
-
             app.setEditorDirectionMode(QStringLiteral("invalid"));
             QCOMPARE(app.editorDirectionMode(), QStringLiteral("ltr"));
         }
@@ -247,7 +239,39 @@ private slots:
         {
             AppController restored;
             QCOMPARE(restored.editorDirectionMode(), QStringLiteral("ltr"));
-            QCOMPARE(restored.previewDirectionMode(), QStringLiteral("rtl"));
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
+    }
+
+    void windowStatePersists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("window-state.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        {
+            AppController app;
+            const QVariantMap initial = app.windowState();
+            QCOMPARE(initial.value("width").toInt(), 0);
+            QCOMPARE(initial.value("height").toInt(), 0);
+            QCOMPARE(initial.value("maximized").toBool(), false);
+
+            app.saveWindowState(1280, 720, true);
+            app.saveWindowState(0, -10, false);
+        }
+
+        {
+            AppController restored;
+            const QVariantMap state = restored.windowState();
+            QCOMPARE(state.value("width").toInt(), 1280);
+            QCOMPARE(state.value("height").toInt(), 720);
+            QCOMPARE(state.value("maximized").toBool(), true);
         }
 
         if (previous.isEmpty())
