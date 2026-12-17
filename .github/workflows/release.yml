@@ -294,6 +294,7 @@ jobs:
             | Linux (Flatpak bundle, x86_64) | `Eddora-${{ steps.version.outputs.version }}-linux-x86_64.flatpak` |
 
             SHA-256 checksums are in `SHA256SUMS.txt`.
+            See [CHANGELOG.md](https://github.com/mimora-team/eddora/blob/main/CHANGELOG.md) for release notes.
 
             **Notes**
             - Prefer the Flatpak bundle on Linux: `flatpak install --user ./Eddora-*-linux-x86_64.flatpak`
