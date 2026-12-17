@@ -186,6 +186,7 @@ def greet(name: str) -> str:
 
 ```text
 AGENTS.md                  Contributor and agent guide (Git workflow + brand rules)
+CHANGELOG.md               Release history and change notes
 CMakeLists.txt
 LICENSE                    Copyright (c) 2026 Mimora Team. All rights reserved.
 src/
