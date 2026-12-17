@@ -13,6 +13,7 @@ class AppController : public QObject
     Q_PROPERTY(QString viewMode READ viewMode WRITE setViewMode NOTIFY viewModeChanged)
     Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY fontSizeChanged)
     Q_PROPERTY(bool editorWrap READ editorWrap WRITE setEditorWrap NOTIFY editorWrapChanged)
+    Q_PROPERTY(bool syncScroll READ syncScroll WRITE setSyncScroll NOTIFY syncScrollChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -32,11 +33,15 @@ public:
     bool editorWrap() const { return m_editorWrap; }
     void setEditorWrap(bool wrap);
 
+    bool syncScroll() const { return m_syncScroll; }
+    void setSyncScroll(bool sync);
+
     Q_INVOKABLE void toggleTheme();
     Q_INVOKABLE void zoomIn();
     Q_INVOKABLE void zoomOut();
     Q_INVOKABLE void resetZoom();
     Q_INVOKABLE void toggleWrap();
+    Q_INVOKABLE void toggleSyncScroll();
 
     Q_INVOKABLE void copyText(const QString &text, bool announce = true);
     Q_INVOKABLE void openUrl(const QString &url);
@@ -49,6 +54,7 @@ signals:
     void viewModeChanged();
     void fontSizeChanged();
     void editorWrapChanged();
+    void syncScrollChanged();
     void notifyRequested(const QString &message);
 
 private:
@@ -57,4 +63,5 @@ private:
     QString m_viewMode = QStringLiteral("split");
     int m_fontSize = 15;
     bool m_editorWrap = true;
+    bool m_syncScroll = false;
 };

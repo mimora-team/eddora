@@ -31,9 +31,10 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
 
 - **First-class RTL support**
   - A clickable **RTL** / **LTR** pill in the editor header switches only the editor pane direction without changing the rest of the application. The preview always follows the document's automatically detected direction and is not manually overridable.
+  - Preview direction is detected per block/paragraph from its first strong directional letter, so an Arabic heading or paragraph can render right-to-left next to an English paragraph or list item in the same document. Lists, quotes, and tables follow their own detected direction while code blocks stay left-to-right.
   - RTL editor paragraphs are right-aligned and LTR editor paragraphs are left-aligned; `EditorBridge` updates the document base direction and invalidates existing layouts so text, punctuation, and cursor movement follow the chosen direction immediately.
   - Only the editor and preview panes follow the document direction; the surrounding window chrome, toolbar, menus, and dialogs stay fixed and readable.
-  - Code blocks stay left-to-right in both panes, even inside right-to-left documents.
+  - Code blocks stay left-to-right and left-aligned in both panes, including inside a right-to-left editor pane.
 - **Arabic-first RTL samples and typography**
   - Vazirmatn (Regular through ExtraBold) is bundled for the UI and RTL prose, so Arabic and Persian typography is available offline.
   - The bundled RTL sample (`--sample ar`) is written in Modern Standard Arabic and is the default welcome document.
@@ -51,6 +52,7 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Live Markdown styling in both Write and Split modes: Markdown markers stay visible while headings scale to their preview hierarchy, bold/italic/strikethrough render inline, links and inline code are styled, and fenced code blocks appear on dark Nordic code cards.
   - Formatting toolbar with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, and Redo.
   - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
+  - Toggleable scroll sync in the editor and preview headers keeps both panes at the same relative scroll position while you scroll either one; the preference is remembered between sessions.
   - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
   - Tooltips are aligned to the centre of their controls and flip above controls near the bottom edge.
 - **Desktop integration**
@@ -113,7 +115,7 @@ For a standalone Windows folder, run `windeployqt build\eddora.exe` once. Runtim
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt Test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, editor direction persistence, window-state persistence, Arabic and English sample loading, and save/load round-trips. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
+The Qt Test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, and save/load round-trips. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
@@ -269,11 +271,11 @@ python -m http.server 8000 --directory site
 ## Design notes
 
 - **Parsing:** The C++ parser produces a list of block objects. Inline Markdown is converted to a small, safe subset of rich-text HTML with colors supplied by the palette. The QML preview renders blocks with native items, which allows real rounded code cards, tables, task checkboxes, gold ornaments and mirrored list markers that a single rich-text document could not provide.
-- **RTL in the preview:** The preview direction is always derived from automatic document detection (`Doc.autoRtl`). `PreviewPane` enables `LayoutMirroring` in RTL, anchored elements (list markers, checkboxes, quote bars, table columns) mirror, while prose relies on Qt's mirrored alignment; code and table cells explicitly opt out where literal direction or alignment is required.
+- **RTL in the preview:** The parser tags every heading, paragraph, list item, quote, and table with its own `rtl` direction derived from its first strong directional letter. `PreviewPane` does not mirror the whole document; each `BlockView` (and each list row) enables `LayoutMirroring` from its own block direction, while code and table cells explicitly opt out where literal direction or alignment is required. This lets mixed RTL/LTR paragraphs coexist in one preview.
 - **Code blocks:** Code HTML gets a left-to-right mark (`U+200E`) at the start of every line, uses non-breaking spaces to preserve indentation, and disables layout mirroring on the code text and its flickable, so no RTL document can flip or right-align it.
 - **Ivory paper preview:** Preview tokens live in `Theme.paperPalette`, independent of the dark/light chrome palette, so the document sheet and its typography stay consistent while the surrounding workspace changes theme.
-- **Editor highlighting:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. Formatting commands operate on plain text ranges and keep the Markdown source portable.
-- **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and always follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction and invalidates existing block layouts so text direction and alignment update immediately; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport.
+- **Editor highlighting and code blocks:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. It also applies left-to-right block formatting to fenced code lines so they render LTR and left-aligned even inside an RTL editor paragraph. Formatting commands operate on plain text ranges and keep the Markdown source portable.
+- **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and derives each block's direction from the parser output while its empty state follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction, invalidates existing block layouts, and forces fenced code block lines to LTR/left-aligned block formats; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport. Scroll sync is a persisted `App.syncScroll` preference; scrolling either pane emits `userScrolled()` and the other pane applies the same normalized scroll ratio.
 - **Tooltips and window state:** all custom tooltips go through `AppToolTip`, which centres the popup on its control and flips it above when near the bottom of the window. `AppController` persists the last windowed size and maximized state in `QSettings` and restores them on startup.
 - **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
 

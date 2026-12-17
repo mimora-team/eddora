@@ -135,6 +135,33 @@ bool isAsciiAlnum(QChar ch)
         || (ch >= QLatin1Char('0') && ch <= QLatin1Char('9'));
 }
 
+bool isRtlLetter(QChar ch)
+{
+    const ushort u = ch.unicode();
+    return (u >= 0x0590 && u <= 0x08FF) || (u >= 0xFB1D && u <= 0xFDFF)
+           || (u >= 0xFE70 && u <= 0xFEFF);
+}
+
+bool isLatinLetter(QChar ch)
+{
+    const ushort u = ch.unicode();
+    return (u >= 0x0041 && u <= 0x005A) || (u >= 0x0061 && u <= 0x007A)
+           || (u >= 0x00C0 && u <= 0x024F);
+}
+
+// Detects the base direction of a single block from its first strong
+// directional letter, mirroring Unicode paragraph direction rules.
+bool detectTextRtl(const QString &text)
+{
+    for (const QChar ch : text) {
+        if (isRtlLetter(ch))
+            return true;
+        if (isLatinLetter(ch))
+            return false;
+    }
+    return false;
+}
+
 // ---------------------------------------------------------------------------
 // Inline rendering
 // ---------------------------------------------------------------------------
@@ -859,6 +886,7 @@ private:
         block.insert(QStringLiteral("url"), url);
         block.insert(QStringLiteral("alt"), m.captured(1));
         block.insert(QStringLiteral("title"), m.captured(4));
+        block.insert(QStringLiteral("rtl"), false);
         return block;
     }
 
@@ -937,6 +965,7 @@ private:
         block.insert(QStringLiteral("lang"), lang);
         block.insert(QStringLiteral("code"), code);
         block.insert(QStringLiteral("html"), highlightCodeHtml(code, lang));
+        block.insert(QStringLiteral("rtl"), false);
         return block;
     }
 
@@ -976,6 +1005,7 @@ private:
                     block.insert(QStringLiteral("type"), QStringLiteral("heading"));
                     block.insert(QStringLiteral("level"), level);
                     block.insert(QStringLiteral("html"), m_inline.render(content.trimmed()));
+                    block.insert(QStringLiteral("rtl"), detectTextRtl(content));
                     blocks.append(block);
                     ++i;
                     continue;
@@ -1027,6 +1057,7 @@ private:
                     QVariantMap block;
                     block.insert(QStringLiteral("type"), QStringLiteral("quote"));
                     block.insert(QStringLiteral("blocks"), parseBlocks(quoteLines, depth + 1));
+                    block.insert(QStringLiteral("rtl"), detectTextRtl(quoteLines.join(QLatin1Char('\n'))));
                     blocks.append(block);
                     continue;
                 }
@@ -1056,6 +1087,7 @@ private:
                     block.insert(QStringLiteral("lang"), QString());
                     block.insert(QStringLiteral("code"), code);
                     block.insert(QStringLiteral("html"), highlightCodeHtml(code, QString()));
+                    block.insert(QStringLiteral("rtl"), false);
                     blocks.append(block);
                     continue;
                 }
@@ -1072,6 +1104,7 @@ private:
                         QVariantMap block;
                         block.insert(QStringLiteral("type"), QStringLiteral("list"));
                         block.insert(QStringLiteral("items"), items);
+                        block.insert(QStringLiteral("rtl"), items.first().toMap().value(QStringLiteral("rtl")).toBool());
                         blocks.append(block);
                         continue;
                     }
@@ -1100,6 +1133,7 @@ private:
                 block.insert(QStringLiteral("type"), QStringLiteral("heading"));
                 block.insert(QStringLiteral("level"), level);
                 block.insert(QStringLiteral("html"), m_inline.render(line.trimmed()));
+                block.insert(QStringLiteral("rtl"), detectTextRtl(line));
                 blocks.append(block);
                 i += 2;
                 continue;
@@ -1126,6 +1160,7 @@ private:
                     QVariantMap block;
                     block.insert(QStringLiteral("type"), QStringLiteral("paragraph"));
                     block.insert(QStringLiteral("html"), m_inline.render(raw));
+                    block.insert(QStringLiteral("rtl"), detectTextRtl(raw));
                     blocks.append(block);
                 }
                 continue;
@@ -1269,7 +1304,9 @@ private:
             item.insert(QStringLiteral("marker"), marker);
             item.insert(QStringLiteral("task"), raw.task);
             item.insert(QStringLiteral("checked"), raw.checked);
-            item.insert(QStringLiteral("html"), m_inline.render(raw.lines.join(QLatin1Char('\n'))));
+            const QString itemText = raw.lines.join(QLatin1Char('\n'));
+            item.insert(QStringLiteral("html"), m_inline.render(itemText));
+            item.insert(QStringLiteral("rtl"), detectTextRtl(itemText));
             result.append(item);
         }
         return result;
@@ -1351,12 +1388,17 @@ private:
         for (int c = 0; c < cols; ++c)
             weights.append(rawWeights[c] / total);
 
+        QString tableText = headerCells.join(QLatin1Char(' '));
+        for (const QStringList &row : rawRows)
+            tableText += QLatin1Char(' ') + row.join(QLatin1Char(' '));
+
         QVariantMap block;
         block.insert(QStringLiteral("type"), QStringLiteral("table"));
         block.insert(QStringLiteral("headers"), headers);
         block.insert(QStringLiteral("rows"), rows);
         block.insert(QStringLiteral("aligns"), alignsList);
         block.insert(QStringLiteral("weights"), weights);
+        block.insert(QStringLiteral("rtl"), detectTextRtl(tableText));
         blocksOrder(i, j);
         return block;
     }

@@ -39,6 +39,7 @@ AppController::AppController(QObject *parent)
         m_viewMode = view;
     m_fontSize = qBound(kMinFontSize, settings->value(QStringLiteral("fontSize"), 15).toInt(), kMaxFontSize);
     m_editorWrap = settings->value(QStringLiteral("editorWrap"), true).toBool();
+    m_syncScroll = settings->value(QStringLiteral("syncScroll"), false).toBool();
 }
 
 void AppController::setDark(bool value)
@@ -91,6 +92,15 @@ void AppController::setEditorWrap(bool wrap)
     emit editorWrapChanged();
 }
 
+void AppController::setSyncScroll(bool sync)
+{
+    if (m_syncScroll == sync)
+        return;
+    m_syncScroll = sync;
+    makeSettings()->setValue(QStringLiteral("syncScroll"), m_syncScroll);
+    emit syncScrollChanged();
+}
+
 void AppController::toggleTheme()
 {
     setDark(!m_dark);
@@ -114,6 +124,11 @@ void AppController::resetZoom()
 void AppController::toggleWrap()
 {
     setEditorWrap(!m_editorWrap);
+}
+
+void AppController::toggleSyncScroll()
+{
+    setSyncScroll(!m_syncScroll);
 }
 
 void AppController::copyText(const QString &text, bool announce)

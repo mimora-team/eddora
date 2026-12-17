@@ -334,6 +334,26 @@ Window {
         function onNotifyRequested(message) {
             window.showToast(message, false);
         }
+        function onSyncScrollChanged() {
+            if (App.syncScroll && App.viewMode === "split")
+                previewPane.setScrollRatio(editorPane.scrollRatio());
+        }
+    }
+
+    Connections {
+        target: editorPane
+        function onUserScrolled() {
+            if (App.syncScroll)
+                previewPane.setScrollRatio(editorPane.scrollRatio());
+        }
+    }
+
+    Connections {
+        target: previewPane
+        function onUserScrolled() {
+            if (App.syncScroll)
+                editorPane.setScrollRatio(previewPane.scrollRatio());
+        }
     }
 
     // -----------------------------------------------------------------------
