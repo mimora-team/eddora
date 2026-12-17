@@ -1,6 +1,5 @@
 <RCC>
   <qresource prefix="/">
-    <file alias="icons/app.svg">resources/icons/app.svg</file>
     <file alias="icons/arrow-right-left.svg">resources/icons/arrow-right-left.svg</file>
     <file alias="icons/bold.svg">resources/icons/bold.svg</file>
     <file alias="icons/book-open.svg">resources/icons/book-open.svg</file>

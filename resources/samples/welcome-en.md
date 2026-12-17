@@ -1,8 +1,8 @@
-# Welcome to Markdower
+# Welcome to Eddora
 
-Markdower is a calm, focused Markdown editor built with **Qt and QML**. It gives right-to-left languages the same care as English: switch the direction control to **RTL** (or leave it on **Auto**) and the interface, typography, and editor alignment follow the text.
+Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by Nordic clarity and an ivory-paper preview. It gives right-to-left languages the same care as English: switch the direction control to **RTL** (or leave it on **Auto**) and the interface, typography, and editor alignment follow the text.
 
-> Good tools disappear while you write. Markdower keeps the preview close, the chrome quiet, and your words in focus.
+> Good tools disappear while you write. Eddora keeps the preview close, the chrome quiet, and your words in focus.
 
 ---
 
@@ -10,8 +10,8 @@ Markdower is a calm, focused Markdown editor built with **Qt and QML**. It gives
 
 - First-class **RTL support** with automatic direction detection
 - Live preview with *rich* typography and [safe links](https://www.markdownguide.org/)
-- Code blocks that always stay **left-to-right**, even in Persian or Arabic documents
-- Light and dark themes, with Vazirmatn for prose and JetBrains Mono for code
+- Code blocks that always stay **left-to-right**, even in Arabic documents
+- Nordic light and dark themes, with Vazirmatn for Arabic prose, Cormorant Garamond for display headings and JetBrains Mono for code
 - A draggable split view that mirrors itself when you switch to RTL
 
 ## A small checklist
@@ -35,7 +35,7 @@ console.log(greet("writer", "dark"));
 ```
 
 ```bash
-# Formatting shortcuts in Markdower
+# Formatting shortcuts in Eddora
 Ctrl+B  # bold
 Ctrl+I  # italic
 Ctrl+E  # inline code
@@ -65,4 +65,4 @@ Ctrl+E  # inline code
 | Toggle theme | `Ctrl+Shift+D` |
 | Zoom text | `Ctrl+=` / `Ctrl+-` |
 
-Use the **Auto | RTL | LTR** control in the header to tell the whole application which way your document should flow. Try writing a line of Persian in this English document and press `Ctrl+Shift+X` to see the layout mirror itself.
+Use the **Auto | RTL | LTR** control in the header to tell the whole application which way your document should flow. Try writing a line of Arabic in this English document and press `Ctrl+Shift+X` to see the layout mirror itself.

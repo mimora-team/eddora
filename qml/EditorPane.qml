@@ -65,8 +65,8 @@ Rectangle {
     // Formatting commands
     // -----------------------------------------------------------------------
 
-    function t(english, persian) {
-        return Theme.rtl ? persian : english;
+    function t(english, arabic) {
+        return Theme.rtl ? arabic : english;
     }
 
     function replaceRange(start, end, replacement, selectFrom, selectTo) {
@@ -205,7 +205,7 @@ Rectangle {
         const range = lineRange();
         const text = editor.text;
         const block = text.substring(range.start, range.end);
-        const placeholder = t("code", "کد");
+        const placeholder = t("code", "كود");
         const wasEmptyLine = !range.hasSelection && block.trim().length === 0;
 
         if (wasEmptyLine) {
@@ -231,7 +231,7 @@ Rectangle {
         const selected = editor.text.substring(start, end);
         const url = "https://";
         if (start === end) {
-            const label = t("link text", "متن پیوند");
+            const label = t("link text", "نص الرابط");
             const snippet = "[" + label + "](" + url + ")";
             replaceRange(start, end, snippet, 1, 1 + label.length);
         } else {
@@ -244,20 +244,20 @@ Rectangle {
     function applyCommand(command) {
         switch (command) {
         case "bold":
-            wrapInline("**", "**", t("bold text", "متن پررنگ"));
+            wrapInline("**", "**", t("bold text", "نص عريض"));
             break;
         case "italic":
-            wrapInline("*", "*", t("italic text", "متن کج"));
+            wrapInline("*", "*", t("italic text", "نص مائل"));
             break;
         case "strike":
-            wrapInline("~~", "~~", t("strikethrough", "متن خط‌خورده"));
+            wrapInline("~~", "~~", t("strikethrough", "نص مشطوب"));
             break;
         case "inlineCode": {
             const start = Math.min(editor.selectionStart, editor.selectionEnd);
             const end = Math.max(editor.selectionStart, editor.selectionEnd);
             const selected = editor.text.substring(start, end);
             const fence = selected.indexOf("`") >= 0 ? "``" : "`";
-            wrapInline(fence, fence, t("code", "کد"));
+            wrapInline(fence, fence, t("code", "كود"));
             break;
         }
         case "codeblock":
@@ -436,7 +436,7 @@ Rectangle {
             selectionColor: Theme.selection
             selectedTextColor: Theme.selectionText
             horizontalAlignment: Theme.rtl ? TextEdit.AlignRight : TextEdit.AlignLeft
-            placeholderText: Theme.rtl ? "شروع به نوشتن کنید…" : "Start writing Markdown…"
+            placeholderText: Theme.rtl ? "ابدأ كتابة Markdown…" : "Start writing Markdown…"
             placeholderTextColor: Theme.textMuted
             tabStopDistance: font.pixelSize * 2.4
 

@@ -195,7 +195,7 @@ Rectangle {
 
                 Text {
                     width: parent.width
-                    text: Theme.rtl ? "شروع به نوشتن کنید" : "Nothing to preview yet"
+                    text: Theme.rtl ? "ابدأ الكتابة" : "Nothing to preview yet"
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     font.family: Theme.proseFont
@@ -206,7 +206,7 @@ Rectangle {
 
                 Text {
                     width: parent.width
-                    text: Theme.rtl ? "متن مارک‌داون شما همین‌جا، هم‌زمان با نوشتن، نمایش داده می‌شود."
+                    text: Theme.rtl ? "ستظهر معاينة Markdown هنا أثناء كتابتك."
                                    : "Your Markdown will appear here as you type in the editor."
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
