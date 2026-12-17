@@ -258,6 +258,27 @@ Rectangle {
         }
     }
 
+    function tableCommand() {
+        const range = lineRange();
+        const block = editor.text.substring(range.start, range.end);
+        const firstHeader = t("Header 1", "العنوان 1");
+        const header = t("| Header 1 | Header 2 | Header 3 |",
+                         "| العنوان 1 | العنوان 2 | العنوان 3 |");
+        const separator = "| --- | --- | --- |";
+        const row = "|  |  |  |";
+        const snippet = header + "\n" + separator + "\n" + row + "\n" + row;
+        const selectFrom = 2;
+        const selectTo = selectFrom + firstHeader.length;
+        if (range.hasSelection || block.trim().length === 0) {
+            replaceRange(range.start, range.end, snippet, selectFrom, selectTo);
+        } else {
+            const at = range.end;
+            const prefix = "\n\n";
+            replaceRange(at, at, prefix + snippet,
+                         prefix.length + selectFrom, prefix.length + selectTo);
+        }
+    }
+
     function applyCommand(command) {
         switch (command) {
         case "bold":
@@ -295,6 +316,9 @@ Rectangle {
         case "link":
             linkCommand();
             break;
+        case "table":
+            tableCommand();
+            break;
         case "heading1":
             headingCommand(1);
             break;
@@ -303,6 +327,9 @@ Rectangle {
             break;
         case "heading3":
             headingCommand(3);
+            break;
+        case "heading4":
+            headingCommand(4);
             break;
         case "undo":
             editor.undo();

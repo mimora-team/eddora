@@ -596,6 +596,18 @@ Window {
                         onClicked: window.runFormat("heading2")
                     }
                     IconButton {
+                        icon: "heading-3"
+                        enabled: window.formatsEnabled
+                        tooltip: "Heading 3"
+                        onClicked: window.runFormat("heading3")
+                    }
+                    IconButton {
+                        icon: "heading-4"
+                        enabled: window.formatsEnabled
+                        tooltip: "Heading 4"
+                        onClicked: window.runFormat("heading4")
+                    }
+                    IconButton {
                         icon: "bold"
                         enabled: window.formatsEnabled
                         tooltip: "Bold  ·  Ctrl+B"
@@ -654,6 +666,12 @@ Window {
                         enabled: window.formatsEnabled
                         tooltip: "Link  ·  Ctrl+K"
                         onClicked: window.runFormat("link")
+                    }
+                    IconButton {
+                        icon: "table"
+                        enabled: window.formatsEnabled
+                        tooltip: "Insert table"
+                        onClicked: window.runFormat("table")
                     }
 
                     Rectangle {
