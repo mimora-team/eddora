@@ -455,7 +455,7 @@ private slots:
         const QString markdown = QStringLiteral(
             "# Exported Title\n\n"
             "## عنوان عربي\n\n"
-            "A **bold** [link](https://example.com) and ![dot](dot.png).\n\n"
+            "A **bold** [link](https://example.com) and ![dot](dot).\n\n"
             "![dot](dot.png)\n\n"
             "```cpp\nint answer = 42;\n```\n\n"
             "> A quote with *style*.\n\n"
@@ -509,7 +509,7 @@ private slots:
         const QString markdown = QStringLiteral(
             "# عنوان التقرير\n\n"
             "مقدمة قصيرة مع **نص عريض** و[رابط](https://example.com).\n\n"
-            "![stamp](stamp.png)\n\n"
+            "![stamp](stamp)\n\n"
             "```python\ndef greet(name):\n    return name\n```\n\n"
             "- عنصر أول\n- عنصر ثان\n\n"
             "| الاسم | القيمة |\n| --- | --- |\n| a | 1 |\n");

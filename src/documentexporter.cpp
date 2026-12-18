@@ -394,8 +394,26 @@ public:
             else if (baseUrl.isValid() && !baseUrl.isEmpty())
                 url = baseUrl.resolved(QUrl(value));
         }
-        if (url.isLocalFile())
-            return QDir::cleanPath(url.toLocalFile());
+        if (url.isLocalFile()) {
+            const QString path = QDir::cleanPath(url.toLocalFile());
+            if (QFileInfo::exists(path) && QFileInfo(path).isFile())
+                return path;
+            // Match the preview's tolerant image lookup for extensionless or
+            // ambiguous references by probing common image suffixes.
+            if (QFileInfo(path).suffix().isEmpty()) {
+                static const QStringList extensions = {
+                    QStringLiteral(".png"), QStringLiteral(".jpg"), QStringLiteral(".jpeg"),
+                    QStringLiteral(".gif"), QStringLiteral(".webp"), QStringLiteral(".bmp"),
+                    QStringLiteral(".svg"), QStringLiteral(".ico")
+                };
+                for (const QString &extension : extensions) {
+                    const QString candidate = path + extension;
+                    if (QFileInfo::exists(candidate) && QFileInfo(candidate).isFile())
+                        return candidate;
+                }
+            }
+            return path;
+        }
         if (url.scheme() == QLatin1String("qrc"))
             return QStringLiteral(":") + url.path();
         return QString();
