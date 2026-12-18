@@ -80,7 +80,7 @@ More screenshots (about dialog, unsaved-changes dialog) are in [`docs/screenshot
 
 Requirements:
 
-- Qt **6.5 or newer** with `Core`, `Gui`, `Quick`, `QuickControls2`, `Svg`, and `Test` development modules; `QtQuick.Dialogs` and `QtQuick.Effects` are loaded from the Qt installation at runtime.
+- Qt **6.5 or newer** with `Core`, `Gui`, `Quick`, `QuickControls2`, `Svg`, and `Test` development modules; `QtQuick.Dialogs` is loaded from the Qt installation at runtime.
 - CMake 3.21+
 - A C++17 compiler
 
@@ -277,6 +277,7 @@ python -m http.server 8000 --directory site
 - **Ivory paper preview:** Preview tokens live in `Theme.paperPalette`, independent of the dark/light chrome palette, so the document sheet and its typography stay consistent while the surrounding workspace changes theme.
 - **Editor highlighting and code blocks:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. It also applies left-to-right block formatting to fenced code lines so they render LTR and left-aligned even inside an RTL editor paragraph. Formatting commands operate on plain text ranges and keep the Markdown source portable.
 - **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and derives each block's direction from the parser output while its empty state follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction and explicit block-level direction/alignment to every paragraph, and overrides fenced code block lines to LTR/left-aligned block formats; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport. Scroll sync is a persisted `App.syncScroll` preference; scrolling either pane emits `userScrolled()` and the other pane applies the same normalized scroll ratio.
+- **Nordic palette and contrast:** icons are rasterized as tinted SVG data URLs (rather than shader colorization) so every toolbar, menu, theme and caption glyph uses the active foreground color in both themes; preview links use a deeper Nordic blue for stronger contrast on the ivory paper; active pane toggles use a deep blue surface with rune-gold foreground in the dark theme.
 - **Tooltips and window state:** all custom tooltips go through `AppToolTip`, which centres the popup on its control and flips it above when near the bottom of the window. `AppController` persists the last windowed size and maximized state in `QSettings` and restores them on startup.
 - **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
 

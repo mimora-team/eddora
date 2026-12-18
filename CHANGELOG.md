@@ -7,6 +7,13 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Dark-theme icon contrast for the title-bar menu, theme toggle and window
+  caption buttons by tinting SVG icons directly from the active theme color.
+- Darker preview link color for readable URLs on the ivory paper.
+- Dark-theme active styling for the scroll-sync and word-wrap toggles.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added
