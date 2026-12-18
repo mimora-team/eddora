@@ -1,8 +1,7 @@
 import QtQuick
-import QtQuick.Effects
 
-// Monochrome Lucide icon, tinted with MultiEffect so a single SVG can follow
-// the active theme and hover states.
+// Monochrome Lucide icon. The SVG is tinted into a data URL by AppController
+// and rendered as an image so it follows the active theme on every backend.
 Item {
     id: root
     property string name: ""
@@ -13,22 +12,12 @@ Item {
     implicitHeight: size
 
     Image {
-        id: sourceImage
-        width: root.size
-        height: root.size
-        source: root.name.length > 0 ? "qrc:/icons/" + root.name + ".svg" : ""
+        anchors.fill: parent
+        source: root.name.length > 0 ? App.iconSource(root.name, root.color) : ""
         sourceSize.width: Math.ceil(root.size * 2)
         sourceSize.height: Math.ceil(root.size * 2)
         fillMode: Image.PreserveAspectFit
         smooth: true
-        visible: false
-    }
-
-    MultiEffect {
-        anchors.fill: sourceImage
-        source: sourceImage
-        colorization: 1.0
-        colorizationColor: root.color
-        autoPaddingEnabled: false
+        opacity: root.color.a
     }
 }

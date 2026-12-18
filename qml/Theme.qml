@@ -43,7 +43,7 @@ QtObject {
         "previewGoldStrong": "#8F6C16",
         "previewGoldSoft": "#F3E8C8",
         "previewGoldBorder": "#E3D3A4",
-        "previewLink": "#26618B",
+        "previewLink": "#16466B",
         "previewInlineCode": "#0B2D4B",
         "previewInlineCodeBg": "#E4EBF1",
         "previewQuoteBg": "#EFECE3",
@@ -93,6 +93,9 @@ QtObject {
         "accentHover": "#123E63",
         "accentSoft": "#E5EDF3",
         "accentBorder": "#C3D3E0",
+        "toggleBg": "#E5EDF3",
+        "toggleBorder": "#C3D3E0",
+        "toggleFg": "#0B2D4B",
         "onAccent": "#F7F6F1",
         "link": "#245F89",
         "selection": "#CFE0EE",
@@ -135,6 +138,9 @@ QtObject {
         "accentHover": "#E8C969",
         "accentSoft": "#332E1C",
         "accentBorder": "#5E4F25",
+        "toggleBg": "#1E4664",
+        "toggleBorder": "#3F6D8E",
+        "toggleFg": "#E8C969",
         "onAccent": "#0A2033",
         "link": "#80B9E2",
         "selection": "#244C6A",
@@ -181,6 +187,9 @@ QtObject {
     readonly property color accentHover: p.accentHover
     readonly property color accentSoft: p.accentSoft
     readonly property color accentBorder: p.accentBorder
+    readonly property color toggleBg: p.toggleBg
+    readonly property color toggleBorder: p.toggleBorder
+    readonly property color toggleFg: p.toggleFg
     readonly property color onAccent: p.onAccent
     readonly property color link: p.link
     readonly property color selection: p.selection
