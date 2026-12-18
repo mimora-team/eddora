@@ -130,6 +130,7 @@ include(GNUInstallDirs)
 install(TARGETS eddora
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 if(UNIX AND NOT APPLE AND NOT ANDROID)
     # Flatpak packaging installs into /app; regular distro installs also pick
