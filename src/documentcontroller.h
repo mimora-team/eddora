@@ -40,6 +40,7 @@ public:
     Q_INVOKABLE bool loadFile(const QUrl &url);
     Q_INVOKABLE bool loadFilePath(const QString &path);
     Q_INVOKABLE QUrl suggestedSaveUrl() const;
+    Q_INVOKABLE QUrl suggestedExportUrl(const QString &extension) const;
     Q_INVOKABLE bool saveFile(const QUrl &url = QUrl());
     Q_INVOKABLE void updateText(const QString &text);
     Q_INVOKABLE void removeRecent(const QString &path);
