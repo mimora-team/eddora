@@ -75,13 +75,33 @@ jobs:
             deployment_type=Release
             sign_args=(-DQT_ANDROID_SIGN_APK=ON)
           fi
-          "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DANDROID_SDK_ROOT="${android_sdk}" \
-            -DANDROID_NDK_ROOT="${ANDROID_NDK_ROOT}" \
-            -DQT_ANDROID_DEPLOYMENT_TYPE="${deployment_type}" \
-            "${sign_args[@]}"
-          cmake --build build --target apk --parallel
+          run_step() {
+            local name="$1"
+            shift
+            set +e
+            "$@" > "${RUNNER_TEMP}/${name}.log" 2>&1
+            local status=$?
+            set -e
+            cat "${RUNNER_TEMP}/${name}.log"
+            if [ "$status" -ne 0 ]; then
+              python3 - "$name" "${RUNNER_TEMP}/${name}.log" <<'PY'
+          import sys
+          name, path = sys.argv[1], sys.argv[2]
+          text = open(path, encoding="utf-8", errors="replace").read()[-4000:]
+          msg = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+          print(f"::error title={name} failed::{msg}")
+          PY
+              return "$status"
+            fi
+          }
+          run_step configure \
+            "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DANDROID_SDK_ROOT="${android_sdk}" \
+              -DANDROID_NDK_ROOT="${ANDROID_NDK_ROOT}" \
+              -DQT_ANDROID_DEPLOYMENT_TYPE="${deployment_type}" \
+              "${sign_args[@]}"
+          run_step build cmake --build build --target apk --parallel
           test -f build/android-build/eddora.apk
           mkdir -p dist
           apk="dist/Eddora-${VERSION}-android-arm64-v8a.apk"
