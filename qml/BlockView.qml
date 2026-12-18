@@ -83,6 +83,11 @@ Item {
                 horizontalAlignment: root.bodyAlign
                 linkColor: Theme.previewLink
                 onLinkActivated: (link) => App.openUrl(link)
+
+                HoverHandler {
+                    cursorShape: headingText.hoveredLink.length > 0 ? Qt.PointingHandCursor
+                                                                    : Qt.ArrowCursor
+                }
             }
 
             NordicRule {
@@ -112,6 +117,11 @@ Item {
             horizontalAlignment: root.bodyAlign
             linkColor: Theme.previewLink
             onLinkActivated: (link) => App.openUrl(link)
+
+            HoverHandler {
+                cursorShape: paragraphText.hoveredLink.length > 0 ? Qt.PointingHandCursor
+                                                                  : Qt.ArrowCursor
+            }
         }
     }
 
@@ -195,6 +205,11 @@ Item {
                         horizontalAlignment: root.bodyAlign
                         linkColor: Theme.previewLink
                         onLinkActivated: (link) => App.openUrl(link)
+
+                        HoverHandler {
+                            cursorShape: itemText.hoveredLink.length > 0 ? Qt.PointingHandCursor
+                                                                         : Qt.ArrowCursor
+                        }
                     }
                 }
             }

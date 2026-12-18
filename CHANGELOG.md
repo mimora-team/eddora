@@ -25,6 +25,10 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Exported HTML and PDF files now resolve extensionless local image references
+  by probing common image suffixes, embedding them as base64 in HTML and as
+  PDF image resources.
+- Preview links now show a pointing-hand cursor on hover.
 - PDF code blocks now split between pages inside the content area instead of
   extending their dark background through the page header and footer margins.
 - Dark-theme icon contrast for the title-bar menu, theme toggle and window
