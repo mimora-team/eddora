@@ -42,6 +42,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.4.0" date="2026-12-19">
+      <description>
+        <p>Self-contained HTML and PDF export with embedded images, keyboard shortcuts reference and Heading 1-4 shortcuts, improved dark-theme icon and toggle contrast, darker preview links, pointer cursors on preview links, and clearer PDF pagination for code blocks and images.</p>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-12-18">
       <description>
         <p>Scroll-synchronized editor and preview panes, paragraph-based preview direction detection, visual Markdown styling in the editor, H3/H4 and table buttons, remembered window size and maximized state, read-only Reading mode, always-LTR editor code blocks, aligned tooltips, and Page Up/Page Down scrolling.</p>
