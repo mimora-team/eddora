@@ -7,6 +7,17 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Keyboard shortcuts reference in the title-bar menu, also opened with `F1`
+  or `Ctrl+/`, grouping document, view, heading and formatting shortcuts.
+- `Ctrl+1`, `Ctrl+2`, `Ctrl+3` and `Ctrl+4` shortcuts for Heading 1–4.
+
+### Changed
+
+- Write, Split and Read view shortcuts moved to `Ctrl+Shift+1`,
+  `Ctrl+Shift+2` and `Ctrl+Shift+3` so `Ctrl+1…4` can select headings.
+
 ### Fixed
 
 - Dark-theme icon contrast for the title-bar menu, theme toggle and window
