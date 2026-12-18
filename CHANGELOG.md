@@ -9,6 +9,11 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Export as self-contained HTML with inline styling and local images embedded as
+  base64 data URIs, plus A4 PDF export with RTL/LTR blocks, syntax-highlighted
+  code, tables and images.
+- `Ctrl+Shift+H` and `Ctrl+Shift+P` shortcuts and title-bar menu entries for
+  HTML and PDF export.
 - Keyboard shortcuts reference in the title-bar menu, also opened with `F1`
   or `Ctrl+/`, grouping document, view, heading and formatting shortcuts.
 - `Ctrl+1`, `Ctrl+2`, `Ctrl+3` and `Ctrl+4` shortcuts for Heading 1–4.

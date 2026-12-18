@@ -234,6 +234,34 @@ Window {
         saveDialog.open();
     }
 
+    function exportName(url) {
+        try {
+            return decodeURIComponent(String(url).replace(/^file:\/\//i, "").split(/[\\/]/).pop());
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function exportDocument(format, url) {
+        const ok = format === "pdf"
+                ? Exporter.exportPdf(Doc.text, Doc.folderUrl, url, Theme.htmlPalette)
+                : Exporter.exportHtml(Doc.text, Doc.folderUrl, url, Theme.htmlPalette);
+        if (ok)
+            showToast("Exported " + exportName(url));
+    }
+
+    function beginExportHtml() {
+        brandMenuOpen = false;
+        exportHtmlDialog.selectedFile = Doc.suggestedExportUrl("html");
+        exportHtmlDialog.open();
+    }
+
+    function beginExportPdf() {
+        brandMenuOpen = false;
+        exportPdfDialog.selectedFile = Doc.suggestedExportUrl("pdf");
+        exportPdfDialog.open();
+    }
+
     function handleSaveAccepted() {
         const action = pendingAfterSave;
         pendingAfterSave = null;
@@ -337,6 +365,13 @@ Window {
     }
 
     Connections {
+        target: Exporter
+        function onErrorOccurred(message) {
+            window.showToast(message, true);
+        }
+    }
+
+    Connections {
         target: App
         function onNotifyRequested(message) {
             window.showToast(message, false);
@@ -371,6 +406,8 @@ Window {
     Shortcut { sequence: StandardKey.Open; enabled: !window.modalBlocking; onActivated: window.beginOpenDialog() }
     Shortcut { sequence: StandardKey.Save; enabled: !window.modalBlocking; onActivated: window.saveDocument() }
     Shortcut { sequence: StandardKey.SaveAs; enabled: !window.modalBlocking; onActivated: window.saveAsDocument() }
+    Shortcut { sequence: "Ctrl+Shift+H"; enabled: !window.modalBlocking; onActivated: window.beginExportHtml() }
+    Shortcut { sequence: "Ctrl+Shift+P"; enabled: !window.modalBlocking; onActivated: window.beginExportPdf() }
     Shortcut { sequence: StandardKey.Quit; enabled: !window.modalBlocking; onActivated: window.close() }
 
     Shortcut { sequence: "Ctrl+B"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("bold") }
@@ -421,6 +458,26 @@ Window {
         currentFolder: Doc.folderUrl
         onAccepted: window.handleSaveAccepted()
         onRejected: window.pendingAfterSave = null
+    }
+
+    FileDialog {
+        id: exportHtmlDialog
+        title: "Export as HTML"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "html"
+        nameFilters: ["HTML files (*.html)"]
+        currentFolder: Doc.folderUrl
+        onAccepted: window.exportDocument("html", selectedFile)
+    }
+
+    FileDialog {
+        id: exportPdfDialog
+        title: "Export as PDF"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "pdf"
+        nameFilters: ["PDF files (*.pdf)"]
+        currentFolder: Doc.folderUrl
+        onAccepted: window.exportDocument("pdf", selectedFile)
     }
 
     // -----------------------------------------------------------------------
@@ -1177,6 +1234,46 @@ Window {
                         }
 
                         Item {
+                            width: parent.width
+                            height: 13
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: 6
+                                width: parent.width - 12
+                                height: 1
+                                color: Theme.border
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            leftPadding: 10
+                            rightPadding: 0
+                            topPadding: 6
+                            bottomPadding: 4
+                            text: "EXPORT"
+                            horizontalAlignment: Text.AlignLeft
+                            font.family: Theme.proseFont
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 1.3
+                            color: Theme.textMuted
+                        }
+
+                        MenuRow {
+                            icon: "file-code"
+                            title: "Export as HTML…"
+                            shortcut: "Ctrl+Shift+H"
+                            onClicked: window.beginExportHtml()
+                        }
+                        MenuRow {
+                            icon: "file-text"
+                            title: "Export as PDF…"
+                            shortcut: "Ctrl+Shift+P"
+                            onClicked: window.beginExportPdf()
+                        }
+
+                        Item {
                             visible: Doc.recentFiles.length > 0
                             width: parent.width
                             height: 13
@@ -1596,6 +1693,8 @@ Window {
                         { label: "Open file…", keys: "Ctrl+O" },
                         { label: "Save", keys: "Ctrl+S" },
                         { label: "Save as…", keys: "Ctrl+Shift+S" },
+                        { label: "Export as HTML…", keys: "Ctrl+Shift+H" },
+                        { label: "Export as PDF…", keys: "Ctrl+Shift+P" },
                         { label: "Quit", keys: "Ctrl+Q" }
                     ]
                 },
@@ -1656,7 +1755,7 @@ Window {
             Rectangle {
                 anchors.centerIn: parent
                 width: Math.min(740, shell.width - 48)
-                height: Math.min(664, shell.height - 48)
+                height: Math.min(720, shell.height - 48)
                 radius: 18
                 color: Theme.surface
                 border.width: 1

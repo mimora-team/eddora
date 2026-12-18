@@ -166,6 +166,26 @@ QUrl DocumentController::suggestedSaveUrl() const
     return QUrl::fromLocalFile(folder + m_fileName);
 }
 
+QUrl DocumentController::suggestedExportUrl(const QString &extension) const
+{
+    QString ext = extension.trimmed().toLower();
+    while (ext.startsWith(QLatin1Char('.')))
+        ext.remove(0, 1);
+    if (ext.isEmpty())
+        ext = QStringLiteral("html");
+    QString base;
+    if (!m_filePath.isEmpty()) {
+        const QFileInfo info(m_filePath);
+        base = info.absolutePath() + QLatin1Char('/') + info.completeBaseName();
+    } else {
+        QString stem = QFileInfo(m_fileName).completeBaseName();
+        if (stem.isEmpty())
+            stem = QStringLiteral("Untitled");
+        base = folderUrl().toLocalFile() + stem;
+    }
+    return QUrl::fromLocalFile(base + QLatin1Char('.') + ext);
+}
+
 bool DocumentController::saveFile(const QUrl &url)
 {
     QString path = localPathFromUrl(url);

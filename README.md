@@ -56,6 +56,9 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - A **Keyboard shortcuts** reference in the title-bar menu (also opened with `F1` or `Ctrl+/`) lists every shortcut by document, view, heading and formatting group.
   - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
   - Tooltips are aligned to the centre of their controls and flip above controls near the bottom edge.
+- **Export to HTML and PDF**
+  - Export the current document as a self-contained HTML page with inline Nordic paper styling and local images embedded as base64 data URIs.
+  - Export as an A4 PDF with per-block RTL/LTR direction, Arabic shaping, syntax-highlighted code blocks and resolved local images.
 - **Desktop integration**
   - Frameless window with custom caption buttons, edge resizing, drag-to-move, and double-click to maximize. Window size and maximized state are remembered between sessions.
   - Open, save, save as, recent files, drag-and-drop a Markdown file onto the window, and an unsaved-changes guard with Save / Don't save / Cancel. The bundled Arabic and English samples remain available from the `--sample` command-line option.
@@ -116,7 +119,7 @@ For a standalone Windows folder, run `windeployqt build\eddora.exe` once. Runtim
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt Test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, and save/load round-trips. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
+The Qt Test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
@@ -145,6 +148,7 @@ For example, this captures the opened title-bar menu with the Arabic sample:
 | New document | `Ctrl+N` |
 | Open file | `Ctrl+O` |
 | Save / Save as | `Ctrl+S` / `Ctrl+Shift+S` |
+| Export HTML / PDF | `Ctrl+Shift+H` / `Ctrl+Shift+P` |
 | Quit | `Ctrl+Q` |
 | Bold | `Ctrl+B` |
 | Italic | `Ctrl+I` |
@@ -197,6 +201,7 @@ src/
   main.cpp                 App bootstrap, font loading, window icon, CLI, QML engine
   appcontroller.*          Persisted preferences, clipboard, URL opening
   documentcontroller.*     Document state, file I/O, recents, stats, auto-RTL
+  documentexporter.*       Self-contained HTML and PDF export
   markdownparser.*         Markdown block/inline parser + code syntax highlighter
   markdownhighlighter.*    Editor QSyntaxHighlighter
   editorbridge.*           Attaches the highlighter and direction to the QML TextArea
@@ -282,6 +287,7 @@ python -m http.server 8000 --directory site
 - **Editor highlighting and code blocks:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. It also applies left-to-right block formatting to fenced code lines so they render LTR and left-aligned even inside an RTL editor paragraph. Formatting commands operate on plain text ranges and keep the Markdown source portable.
 - **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and derives each block's direction from the parser output while its empty state follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction and explicit block-level direction/alignment to every paragraph, and overrides fenced code block lines to LTR/left-aligned block formats; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport. Scroll sync is a persisted `App.syncScroll` preference; scrolling either pane emits `userScrolled()` and the other pane applies the same normalized scroll ratio.
 - **Nordic palette and contrast:** icons are rasterized as tinted SVG data URLs (rather than shader colorization) so every toolbar, menu, theme and caption glyph uses the active foreground color in both themes; preview links use a deeper Nordic blue for stronger contrast on the ivory paper; active pane toggles use a deep blue surface with rune-gold foreground in the dark theme.
+- **Export:** `DocumentExporter` reuses `MarkdownParser` so exported documents inherit the same safe inline HTML, syntax highlighting and per-block direction metadata as the live preview. HTML exports embed local images as base64 data URIs with inline paper styling; PDF exports render through `QTextDocument` and `QPdfWriter` on A4 pages with the bundled fonts.
 - **Tooltips and window state:** all custom tooltips go through `AppToolTip`, which centres the popup on its control and flips it above when near the bottom of the window. `AppController` persists the last windowed size and maximized state in `QSettings` and restores them on startup.
 - **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
 

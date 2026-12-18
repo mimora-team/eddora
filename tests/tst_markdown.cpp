@@ -1,9 +1,13 @@
 #include <QtTest>
 
 #include <QDir>
+#include <QFile>
+#include <QImage>
+#include <QTemporaryDir>
 
 #include "appcontroller.h"
 #include "documentcontroller.h"
+#include "documentexporter.h"
 #include "markdownparser.h"
 
 namespace {
@@ -426,6 +430,102 @@ private slots:
         QCOMPARE(windowsDoc.text(), QStringLiteral("# Title\n\nBody line\n"));
         QVERIFY(!windowsDoc.dirty());
         QCOMPARE(windowsDoc.lineCount(), 4);
+    }
+
+    void suggestedExportPath()
+    {
+        DocumentController doc;
+        doc.loadWelcome("ar");
+        const QUrl url = doc.suggestedExportUrl("html");
+        QVERIFY(url.isLocalFile());
+        QCOMPARE(QFileInfo(url.toLocalFile()).fileName(), QStringLiteral("welcome-ar.html"));
+        QCOMPARE(QFileInfo(doc.suggestedExportUrl(".PDF").toLocalFile()).suffix(),
+                 QStringLiteral("pdf"));
+    }
+
+    void exportHtmlIsSelfContained()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString imagePath = dir.filePath(QStringLiteral("dot.png"));
+        QImage dot(4, 4, QImage::Format_ARGB32);
+        dot.fill(QColor(QStringLiteral("#D4AF37")));
+        QVERIFY(dot.save(imagePath));
+
+        const QString markdown = QStringLiteral(
+            "# Exported Title\n\n"
+            "## عنوان عربي\n\n"
+            "A **bold** [link](https://example.com) and ![dot](dot.png).\n\n"
+            "![dot](dot.png)\n\n"
+            "```cpp\nint answer = 42;\n```\n\n"
+            "> A quote with *style*.\n\n"
+            "- one\n"
+            "  - nested\n"
+            "- [x] done\n"
+            "- [ ] open\n\n"
+            "1. first\n"
+            "2. second\n\n"
+            "| Name | Value |\n"
+            "| :--- | ---: |\n"
+            "| a | 1 |\n\n"
+            "---\n");
+
+        const QString outputPath = dir.filePath(QStringLiteral("saga.html"));
+        DocumentExporter exporter;
+        QVERIFY(exporter.exportHtml(markdown,
+                                    QUrl::fromLocalFile(dir.path() + QLatin1Char('/')),
+                                    QUrl::fromLocalFile(outputPath)));
+        QFile file(outputPath);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QString html = QString::fromUtf8(file.readAll());
+        QVERIFY(html.startsWith(QStringLiteral("<!DOCTYPE html>")));
+        QVERIFY(html.contains(QStringLiteral("<title>saga</title>")));
+        QVERIFY(html.contains(QStringLiteral("data:image/png;base64,")));
+        QVERIFY(html.count(QStringLiteral("data:image/png;base64,")) >= 2);
+        QVERIFY(!html.contains(QStringLiteral("src=\"file:")));
+        QVERIFY(!html.contains(QStringLiteral("src=\"dot.png\"")));
+        QVERIFY(html.contains(QStringLiteral("<h1 class=\"display\"")));
+        QVERIFY(html.contains(QStringLiteral("dir=\"rtl\"")));
+        QVERIFY(html.contains(QStringLiteral("nordic-rule")));
+        QVERIFY(html.contains(QStringLiteral("href=\"https://example.com\"")));
+        QVERIFY(html.contains(QStringLiteral("class=\"code-card\"")));
+        QVERIFY(html.contains(QStringLiteral("<blockquote")));
+        QVERIFY(html.contains(QStringLiteral("<ul")));
+        QVERIFY(html.contains(QStringLiteral("<ol")));
+        QVERIFY(html.contains(QStringLiteral("task-box checked")));
+        QVERIFY(html.contains(QStringLiteral("<table>")));
+        QVERIFY(html.contains(QStringLiteral("#16466B")));
+    }
+
+    void exportPdfProducesDocument()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString imagePath = dir.filePath(QStringLiteral("stamp.png"));
+        QImage stamp(24, 12, QImage::Format_ARGB32);
+        stamp.fill(QColor(QStringLiteral("#16466B")));
+        QVERIFY(stamp.save(imagePath));
+
+        const QString markdown = QStringLiteral(
+            "# عنوان التقرير\n\n"
+            "مقدمة قصيرة مع **نص عريض** و[رابط](https://example.com).\n\n"
+            "![stamp](stamp.png)\n\n"
+            "```python\ndef greet(name):\n    return name\n```\n\n"
+            "- عنصر أول\n- عنصر ثان\n\n"
+            "| الاسم | القيمة |\n| --- | --- |\n| a | 1 |\n");
+
+        const QString outputPath = dir.filePath(QStringLiteral("report.pdf"));
+        DocumentExporter exporter;
+        QVERIFY(exporter.exportPdf(markdown,
+                                   QUrl::fromLocalFile(dir.path() + QLatin1Char('/')),
+                                   QUrl::fromLocalFile(outputPath)));
+        QFile file(outputPath);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray pdf = file.readAll();
+        QVERIFY(pdf.startsWith("%PDF-"));
+        QVERIFY(pdf.contains("startxref"));
+        QVERIFY(pdf.size() > 2000);
+        QVERIFY(pdf.contains("/Subtype /Image"));
     }
 };
 

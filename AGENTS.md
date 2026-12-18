@@ -255,6 +255,7 @@ aligned with it.
 src/main.cpp              Entry point, font loading, Basic style, CLI, QML engine
 src/appcontroller.*       Persisted preferences, clipboard, safe URL opening
 src/documentcontroller.*  Document state, file I/O, recents, stats, auto-RTL
+src/documentexporter.*    Self-contained HTML and PDF export builder
 src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
 src/markdownhighlighter.* Editor QSyntaxHighlighter
 src/editorbridge.*        Attaches highlighter and text direction to the TextArea
@@ -319,6 +320,11 @@ Implementation guardrails:
   `MarkdownHighlighter` keeps Markdown markers visible while visualizing
   heading hierarchy, bold/italic/strikethrough, inline code, links and dark
   Nordic code blocks in Write and Split modes.
+- `DocumentExporter` reuses `MarkdownParser` block/inline HTML so exported HTML
+  and PDF match the preview's safe links, LTR code and per-block direction.
+  HTML export is a single file with inline paper CSS and local images embedded
+  as base64 data URIs; PDF export uses `QTextDocument`/`QPdfWriter` with A4
+  pages, bundled fonts and embedded image resources.
 - Editor formatting commands must keep the Markdown source portable and use
   Arabic placeholders when the editor direction is RTL. The toolbar includes
   H1-H4 headings and a table-layout insertion button. `EditorBridge` clears the

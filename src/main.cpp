@@ -19,6 +19,7 @@
 
 #include "appcontroller.h"
 #include "documentcontroller.h"
+#include "documentexporter.h"
 #include "editorbridge.h"
 #include "markdownparser.h"
 
@@ -115,6 +116,7 @@ int main(int argc, char *argv[])
 
     AppController appController;
     DocumentController documentController;
+    DocumentExporter documentExporter;
     MarkdownParser markdownParser;
     EditorBridge editorBridge;
 
@@ -144,6 +146,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("App"), &appController);
     engine.rootContext()->setContextProperty(QStringLiteral("Doc"), &documentController);
+    engine.rootContext()->setContextProperty(QStringLiteral("Exporter"), &documentExporter);
     engine.rootContext()->setContextProperty(QStringLiteral("Parser"), &markdownParser);
     engine.rootContext()->setContextProperty(QStringLiteral("Editor"), &editorBridge);
     engine.loadFromModule(QStringLiteral("Eddora"), QStringLiteral("Main"));
