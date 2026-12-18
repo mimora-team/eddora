@@ -107,6 +107,23 @@ if(APPLE)
     # Produces Eddora.app with an internal executable matching the case.
     set_target_properties(eddora PROPERTIES OUTPUT_NAME "Eddora")
 endif()
+if(ANDROID)
+    # Android version code is monotonic and derived from the project version:
+    # 1.3.0 -> 10300. The package source overlays Qt's Android template with
+    # Eddora's manifest, label, launcher icons and FileProvider paths.
+    math(EXPR EDDORA_ANDROID_VERSION_CODE
+        "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
+    set_target_properties(eddora PROPERTIES
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packaging/android"
+        QT_ANDROID_PACKAGE_NAME "dev.mimora.eddora"
+        QT_ANDROID_APP_NAME "Eddora"
+        QT_ANDROID_VERSION_CODE "${EDDORA_ANDROID_VERSION_CODE}"
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_MIN_SDK_VERSION 28
+        QT_ANDROID_TARGET_SDK_VERSION 35
+        QT_ANDROID_COMPILE_SDK_VERSION 35
+    )
+endif()
 eddora_set_output_dir(eddora)
 
 include(GNUInstallDirs)
@@ -114,7 +131,7 @@ install(TARGETS eddora
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
-if(UNIX AND NOT APPLE)
+if(UNIX AND NOT APPLE AND NOT ANDROID)
     # Flatpak packaging installs into /app; regular distro installs also pick
     # these up via CMAKE_INSTALL_PREFIX.
     install(FILES packaging/linux/dev.mimora.eddora.desktop
@@ -136,7 +153,9 @@ if(UNIX AND NOT APPLE)
 endif()
 
 include(CTest)
-if(BUILD_TESTING)
+# Qt Test executables are deployed as separate Android packages; the desktop
+# suite stays enabled on desktop hosts and Android builds package the app only.
+if(BUILD_TESTING AND NOT ANDROID)
     find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
     qt_add_executable(tst_markdown
         tests/tst_markdown.cpp
@@ -151,5 +170,7 @@ if(BUILD_TESTING)
     target_include_directories(tst_markdown PRIVATE src)
     target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
     eddora_set_output_dir(tst_markdown)
-    add_test(NAME markdown COMMAND tst_markdown)
+    if(NOT ANDROID)
+        add_test(NAME markdown COMMAND tst_markdown)
+    endif()
 endif()
