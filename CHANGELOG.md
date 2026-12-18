@@ -25,6 +25,8 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- PDF code blocks now split between pages inside the content area instead of
+  extending their dark background through the page header and footer margins.
 - Dark-theme icon contrast for the title-bar menu, theme toggle and window
   caption buttons by tinting SVG icons directly from the active theme color.
 - Darker preview link color for readable URLs on the ivory paper.
