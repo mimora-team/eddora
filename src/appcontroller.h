@@ -4,6 +4,8 @@
 #include <QStringList>
 #include <QVariantMap>
 
+class QWindow;
+
 // Persisted application preferences and small desktop helpers.
 class AppController : public QObject
 {
@@ -14,6 +16,10 @@ class AppController : public QObject
     Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY fontSizeChanged)
     Q_PROPERTY(bool editorWrap READ editorWrap WRITE setEditorWrap NOTIFY editorWrapChanged)
     Q_PROPERTY(bool syncScroll READ syncScroll WRITE setSyncScroll NOTIFY syncScrollChanged)
+    Q_PROPERTY(int safeAreaTop READ safeAreaTop NOTIFY safeAreaChanged)
+    Q_PROPERTY(int safeAreaBottom READ safeAreaBottom NOTIFY safeAreaChanged)
+    Q_PROPERTY(int safeAreaLeft READ safeAreaLeft NOTIFY safeAreaChanged)
+    Q_PROPERTY(int safeAreaRight READ safeAreaRight NOTIFY safeAreaChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -36,6 +42,13 @@ public:
     bool syncScroll() const { return m_syncScroll; }
     void setSyncScroll(bool sync);
 
+    int safeAreaTop() const { return m_safeTop; }
+    int safeAreaBottom() const { return m_safeBottom; }
+    int safeAreaLeft() const { return m_safeLeft; }
+    int safeAreaRight() const { return m_safeRight; }
+
+    void attachWindow(QWindow *window);
+
     Q_INVOKABLE void toggleTheme();
     Q_INVOKABLE void zoomIn();
     Q_INVOKABLE void zoomOut();
@@ -55,13 +68,20 @@ signals:
     void fontSizeChanged();
     void editorWrapChanged();
     void syncScrollChanged();
+    void safeAreaChanged();
     void notifyRequested(const QString &message);
 
 private:
+    void setSafeArea(int top, int bottom, int left, int right);
+
     bool m_dark = true;
     QString m_editorDirectionMode = QStringLiteral("auto");
     QString m_viewMode = QStringLiteral("split");
     int m_fontSize = 15;
     bool m_editorWrap = true;
     bool m_syncScroll = false;
+    int m_safeTop = 0;
+    int m_safeBottom = 0;
+    int m_safeLeft = 0;
+    int m_safeRight = 0;
 };

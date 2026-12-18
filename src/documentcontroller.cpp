@@ -34,6 +34,11 @@ QString decodeDocument(const QByteArray &data)
     return content;
 }
 
+bool isContentUri(const QString &path)
+{
+    return path.startsWith(QLatin1String("content://"), Qt::CaseInsensitive);
+}
+
 QString localPathFromUrl(const QUrl &url)
 {
     if (url.isEmpty())
@@ -43,7 +48,28 @@ QString localPathFromUrl(const QUrl &url)
     const QString raw = url.toString();
     if (raw.startsWith(QLatin1String("file:"), Qt::CaseInsensitive))
         return QDir::cleanPath(QUrl(raw).toLocalFile());
+    if (isContentUri(raw))
+        return raw;
+    // Preserve other document-provider URIs (for example on mobile platforms)
+    // instead of letting QDir::cleanPath() collapse their scheme separators.
+    if (url.scheme().size() > 1)
+        return raw;
     return QDir::cleanPath(raw);
+}
+
+QString displayNameForPath(const QString &path)
+{
+    QString name;
+    if (isContentUri(path)) {
+        // Android's Storage Access Framework returns URIs whose final segment
+        // often hides a document id such as "primary:Documents/note.md".
+        name = QFileInfo(QUrl(path).fileName()).fileName();
+    } else {
+        name = QFileInfo(path).fileName();
+    }
+    if (name.isEmpty())
+        name = QStringLiteral("Untitled.md");
+    return name;
 }
 
 bool isRtlLetter(QChar ch)
@@ -79,13 +105,15 @@ QUrl DocumentController::fileUrl() const
 {
     if (m_filePath.isEmpty())
         return QUrl();
+    if (isContentUri(m_filePath))
+        return QUrl(m_filePath);
     return QUrl::fromLocalFile(m_filePath);
 }
 
 QUrl DocumentController::folderUrl() const
 {
     QString folder;
-    if (!m_filePath.isEmpty())
+    if (!m_filePath.isEmpty() && !isContentUri(m_filePath))
         folder = QFileInfo(m_filePath).absolutePath();
     else
         folder = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
@@ -136,6 +164,18 @@ bool DocumentController::loadFile(const QUrl &url)
         emit errorOccurred(tr("No file was selected."));
         return false;
     }
+    if (isContentUri(path)) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            emit errorOccurred(tr("Could not open %1: %2")
+                                   .arg(displayNameForPath(path), file.errorString()));
+            return false;
+        }
+        const QString content = decodeDocument(file.readAll());
+        setLoadedContent(content, path, displayNameForPath(path), false);
+        addRecent(path);
+        return true;
+    }
     QFileInfo info(path);
     if (!info.exists() || !info.isFile()) {
         emit errorOccurred(tr("The file could not be found: %1").arg(QDir::toNativeSeparators(path)));
@@ -155,13 +195,18 @@ bool DocumentController::loadFile(const QUrl &url)
 
 bool DocumentController::loadFilePath(const QString &path)
 {
+    if (isContentUri(path))
+        return loadFile(QUrl(path));
     return loadFile(QUrl::fromLocalFile(path));
 }
 
 QUrl DocumentController::suggestedSaveUrl() const
 {
-    if (!m_filePath.isEmpty())
+    if (!m_filePath.isEmpty()) {
+        if (isContentUri(m_filePath))
+            return QUrl(m_filePath);
         return QUrl::fromLocalFile(m_filePath);
+    }
     const QString folder = folderUrl().toLocalFile();
     return QUrl::fromLocalFile(folder + m_fileName);
 }
@@ -175,23 +220,39 @@ bool DocumentController::saveFile(const QUrl &url)
         emit errorOccurred(tr("Choose a file name before saving."));
         return false;
     }
-    if (QFileInfo(path).suffix().isEmpty())
+    const bool contentUri = isContentUri(path);
+    if (!contentUri && QFileInfo(path).suffix().isEmpty())
         path += QLatin1String(".md");
 
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)) {
-        emit errorOccurred(tr("Could not save %1: %2").arg(QFileInfo(path).fileName(), file.errorString()));
-        return false;
-    }
     const QByteArray data = m_text.toUtf8();
-    if (file.write(data) != data.size() || !file.commit()) {
-        emit errorOccurred(tr("Could not save %1: %2").arg(QFileInfo(path).fileName(), file.errorString()));
-        return false;
+    const QString displayName = displayNameForPath(path);
+    if (contentUri) {
+        // Storage Access Framework URIs cannot use QSaveFile's local temp-file
+        // rename; QFile on Android writes through the content provider.
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            emit errorOccurred(tr("Could not save %1: %2").arg(displayName, file.errorString()));
+            return false;
+        }
+        if (file.write(data) != data.size() || !file.flush()) {
+            emit errorOccurred(tr("Could not save %1: %2").arg(displayName, file.errorString()));
+            return false;
+        }
+    } else {
+        QSaveFile file(path);
+        if (!file.open(QIODevice::WriteOnly)) {
+            emit errorOccurred(tr("Could not save %1: %2").arg(displayName, file.errorString()));
+            return false;
+        }
+        if (file.write(data) != data.size() || !file.commit()) {
+            emit errorOccurred(tr("Could not save %1: %2").arg(displayName, file.errorString()));
+            return false;
+        }
     }
 
-    const QString absolute = QFileInfo(path).absoluteFilePath();
+    const QString absolute = contentUri ? path : QFileInfo(path).absoluteFilePath();
     m_filePath = absolute;
-    m_fileName = QFileInfo(absolute).fileName();
+    m_fileName = displayNameForPath(absolute);
     const bool wasDirty = m_dirty;
     m_dirty = false;
     emit fileInfoChanged();

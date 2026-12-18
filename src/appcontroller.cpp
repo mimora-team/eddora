@@ -3,8 +3,10 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QGuiApplication>
+#include <QMargins>
 #include <QSettings>
 #include <QUrl>
+#include <QWindow>
 
 #include <memory>
 
@@ -182,4 +184,32 @@ void AppController::saveWindowState(int width, int height, bool maximized)
     settings->setValue(QStringLiteral("windowWidth"), width);
     settings->setValue(QStringLiteral("windowHeight"), height);
     settings->setValue(QStringLiteral("windowMaximized"), maximized);
+}
+
+void AppController::attachWindow(QWindow *window)
+{
+    if (!window)
+        return;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    const auto update = [this](const QMargins &margins) {
+        setSafeArea(margins.top(), margins.bottom(), margins.left(), margins.right());
+    };
+    update(window->safeAreaMargins());
+    connect(window, &QWindow::safeAreaMarginsChanged, this, [this, window, update]() {
+        update(window->safeAreaMargins());
+    });
+#else
+    Q_UNUSED(window);
+#endif
+}
+
+void AppController::setSafeArea(int top, int bottom, int left, int right)
+{
+    if (m_safeTop == top && m_safeBottom == bottom && m_safeLeft == left && m_safeRight == right)
+        return;
+    m_safeTop = top;
+    m_safeBottom = bottom;
+    m_safeLeft = left;
+    m_safeRight = right;
+    emit safeAreaChanged();
 }

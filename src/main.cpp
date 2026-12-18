@@ -151,6 +151,8 @@ int main(int argc, char *argv[])
         return -1;
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+    if (window)
+        appController.attachWindow(window);
     if (window && cli.isSet(sizeOption)) {
         static const QRegularExpression sizeRe(QStringLiteral("^(\\d{3,5})x(\\d{3,5})$"));
         const QRegularExpressionMatch m = sizeRe.match(cli.value(sizeOption).toLower());

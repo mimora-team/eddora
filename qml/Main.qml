@@ -6,19 +6,24 @@ import QtQuick.Dialogs
 Window {
     id: window
 
+    readonly property bool isAndroid: Qt.platform.os === "android"
+    // Phones (and narrow Android windows) use the touch layout; desktop
+    // windows never drop below 1024 px, so this stays false there.
+    readonly property bool compactWindow: width < 900
+
     width: 1360
     height: 860
-    minimumWidth: 1024
-    minimumHeight: 640
+    minimumWidth: isAndroid ? 320 : 1024
+    minimumHeight: isAndroid ? 480 : 640
     visible: true
     color: Theme.window
     title: (Doc.dirty ? "• " : "") + Doc.fileName + " — Eddora"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    flags: isAndroid ? Qt.Window : (Qt.Window | Qt.FramelessWindowHint)
 
     readonly property int headerHeight: 54
     readonly property int toolbarHeight: 50
     readonly property int statusHeight: 34
-    readonly property int windowControlsWidth: 132
+    readonly property int windowControlsWidth: isAndroid ? 0 : 132
     readonly property int brandMenuWidth: 316
     readonly property bool formatsEnabled: App.viewMode !== "preview"
     readonly property bool overlayOpen: confirmOpen || aboutOpen
@@ -43,6 +48,8 @@ Window {
     // -----------------------------------------------------------------------
 
     function toggleMaximize() {
+        if (window.isAndroid)
+            return;
         if (window.visibility === Window.Maximized) {
             window.showNormal();
         } else {
@@ -84,12 +91,12 @@ Window {
     }
 
     function scheduleWindowStateSave() {
-        if (windowStateReady)
+        if (windowStateReady && !window.isAndroid)
             windowStateTimer.restart();
     }
 
     function saveWindowStateNow() {
-        if (!windowStateReady)
+        if (!windowStateReady || window.isAndroid)
             return;
         const maximized = window.visibility === Window.Maximized;
         const useNormal = window.visibility !== Window.Windowed;
@@ -103,12 +110,23 @@ Window {
     }
 
     function fileNameOf(path) {
-        const parts = String(path).split(/[\\/]/);
+        const s = String(path);
+        if (s.indexOf("content://") === 0) {
+            let decoded = s;
+            try { decoded = decodeURIComponent(s); } catch (e) {}
+            const tail = decoded.substring(decoded.lastIndexOf("/") + 1);
+            const colon = tail.lastIndexOf(":");
+            const name = colon >= 0 ? tail.substring(colon + 1) : tail;
+            return name.length > 0 ? name : "document.md";
+        }
+        const parts = s.split(/[\\/]/);
         return parts[parts.length - 1];
     }
 
     function folderOf(path) {
         const s = String(path);
+        if (s.indexOf("content://") === 0)
+            return "Android document";
         const i = Math.max(s.lastIndexOf("/"), s.lastIndexOf("\\"));
         return i > 0 ? s.substring(0, i) : "";
     }
@@ -302,7 +320,8 @@ Window {
     }
 
     Component.onCompleted: {
-        restoreWindowState();
+        if (!window.isAndroid)
+            restoreWindowState();
         windowStateReady = true;
         editorPane.loadText(Doc.text);
         Qt.callLater(function() {
@@ -416,6 +435,10 @@ Window {
     Rectangle {
         id: shell
         anchors.fill: parent
+        anchors.topMargin: App.safeAreaTop
+        anchors.bottomMargin: App.safeAreaBottom
+        anchors.leftMargin: App.safeAreaLeft
+        anchors.rightMargin: App.safeAreaRight
         color: Theme.window
 
         // Quiet fjord-blue ambient light behind the header.
@@ -437,32 +460,34 @@ Window {
             id: headerRow
             x: 0
             y: 0
-            width: shell.width - window.windowControlsWidth
+            width: shell.width - (window.compactWindow ? 0 : window.windowControlsWidth)
             height: window.headerHeight
 
             MouseArea {
                 anchors.fill: parent
+                enabled: !window.isAndroid && !window.compactWindow
                 onPressed: window.startSystemMove()
                 onDoubleClicked: window.toggleMaximize()
             }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 12
-                spacing: 10
+                anchors.leftMargin: window.compactWindow ? 12 : 16
+                anchors.rightMargin: window.compactWindow ? 8 : 12
+                spacing: window.compactWindow ? 6 : 10
                 z: 1
 
                 // Start cluster: brand + current file
                 Item {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 120
+                    Layout.minimumWidth: window.compactWindow ? 67 : 0
+                    Layout.preferredWidth: window.compactWindow ? 90 : 120
                     Layout.fillHeight: true
 
                     Row {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 9
+                        spacing: window.compactWindow ? 4 : 9
 
                         Rectangle {
                             id: brandButton
@@ -490,6 +515,7 @@ Window {
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    visible: !window.compactWindow
                                     text: "Eddora"
                                     font.family: Theme.displayFont
                                     font.pixelSize: 27
@@ -501,7 +527,7 @@ Window {
                                 Icon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: "chevron-down"
-                                    size: 13
+                                    size: window.compactWindow ? 12 : 13
                                     color: Theme.textMuted
                                 }
                             }
@@ -521,6 +547,7 @@ Window {
                         }
 
                         Rectangle {
+                            visible: !window.compactWindow
                             anchors.verticalCenter: parent.verticalCenter
                             width: 1
                             height: 22
@@ -528,6 +555,7 @@ Window {
                         }
 
                         Row {
+                            visible: !window.compactWindow
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 6
 
@@ -565,6 +593,8 @@ Window {
                 // Center: view mode
                 Segmented {
                     Layout.alignment: Qt.AlignVCenter
+                    compact: window.compactWindow
+                    itemHeight: window.compactWindow ? 32 : 30
                     options: [
                         { value: "edit", icon: "square-pen", label: "Write", tooltip: "Editor only  ·  Ctrl+1" },
                         { value: "split", icon: "columns-2", label: "Split", tooltip: "Editor and preview  ·  Ctrl+2" },
@@ -577,7 +607,8 @@ Window {
                 // End cluster: theme
                 Item {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 120
+                    Layout.minimumWidth: window.compactWindow ? 40 : 0
+                    Layout.preferredWidth: window.compactWindow ? 40 : 120
                     Layout.fillHeight: true
 
                     Row {
@@ -602,6 +633,7 @@ Window {
         // Window caption buttons stay on the physical top-right, as on Windows.
         Row {
             id: windowControls
+            visible: !window.isAndroid && !window.compactWindow
             anchors.top: parent.top
             anchors.topMargin: 4
             anchors.right: parent.right
@@ -634,157 +666,173 @@ Window {
 
             MouseArea {
                 anchors.fill: parent
+                enabled: !window.isAndroid && !window.compactWindow
                 onPressed: window.startSystemMove()
                 onDoubleClicked: window.toggleMaximize()
             }
 
             Rectangle {
+                id: toolbarCard
                 anchors.centerIn: parent
-                width: toolRow.implicitWidth + 14
+                width: window.compactWindow ? Math.min(shell.width - 20, toolRow.implicitWidth + 14)
+                                            : toolRow.implicitWidth + 14
                 height: 40
                 radius: 12
                 color: Theme.toolbarBg
                 border.width: 1
                 border.color: Theme.border
+                clip: true
 
-                Row {
-                    id: toolRow
-                    anchors.centerIn: parent
-                    spacing: 2
+                Flickable {
+                    id: toolbarFlick
+                    anchors.fill: parent
+                    contentWidth: toolRow.implicitWidth + 14
+                    contentHeight: height
+                    flickableDirection: Flickable.HorizontalFlick
+                    interactive: window.compactWindow && contentWidth > width
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
 
-                    IconButton {
-                        icon: "file-plus"
-                        tooltip: "New document  ·  Ctrl+N"
-                        onClicked: window.beginNew()
-                    }
-                    IconButton {
-                        icon: "folder-open"
-                        tooltip: "Open file…  ·  Ctrl+O"
-                        onClicked: window.beginOpenDialog()
-                    }
-                    IconButton {
-                        icon: "save"
-                        iconColor: Doc.dirty ? Theme.accent : Theme.textSecondary
-                        tooltip: "Save  ·  Ctrl+S"
-                        onClicked: window.saveDocument()
-                    }
-
-                    Rectangle {
+                    Row {
+                        id: toolRow
+                        x: 7
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 1
-                        height: 20
-                        color: Theme.border
-                    }
+                        spacing: 2
 
-                    IconButton {
-                        icon: "heading-1"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 1"
-                        onClicked: window.runFormat("heading1")
-                    }
-                    IconButton {
-                        icon: "heading-2"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 2"
-                        onClicked: window.runFormat("heading2")
-                    }
-                    IconButton {
-                        icon: "heading-3"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 3"
-                        onClicked: window.runFormat("heading3")
-                    }
-                    IconButton {
-                        icon: "heading-4"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 4"
-                        onClicked: window.runFormat("heading4")
-                    }
-                    IconButton {
-                        icon: "bold"
-                        enabled: window.formatsEnabled
-                        tooltip: "Bold  ·  Ctrl+B"
-                        onClicked: window.runFormat("bold")
-                    }
-                    IconButton {
-                        icon: "italic"
-                        enabled: window.formatsEnabled
-                        tooltip: "Italic  ·  Ctrl+I"
-                        onClicked: window.runFormat("italic")
-                    }
-                    IconButton {
-                        icon: "strikethrough"
-                        enabled: window.formatsEnabled
-                        tooltip: "Strikethrough"
-                        onClicked: window.runFormat("strike")
-                    }
-                    IconButton {
-                        icon: "code"
-                        enabled: window.formatsEnabled
-                        tooltip: "Inline code  ·  Ctrl+E"
-                        onClicked: window.runFormat("inlineCode")
-                    }
-                    IconButton {
-                        icon: "square-code"
-                        enabled: window.formatsEnabled
-                        tooltip: "Code block  ·  Ctrl+Shift+E"
-                        onClicked: window.runFormat("codeblock")
-                    }
-                    IconButton {
-                        icon: "text-quote"
-                        enabled: window.formatsEnabled
-                        tooltip: "Quote"
-                        onClicked: window.runFormat("quote")
-                    }
-                    IconButton {
-                        icon: "list"
-                        enabled: window.formatsEnabled
-                        tooltip: "Bulleted list"
-                        onClicked: window.runFormat("bullet")
-                    }
-                    IconButton {
-                        icon: "list-ordered"
-                        enabled: window.formatsEnabled
-                        tooltip: "Numbered list"
-                        onClicked: window.runFormat("ordered")
-                    }
-                    IconButton {
-                        icon: "list-todo"
-                        enabled: window.formatsEnabled
-                        tooltip: "Task list"
-                        onClicked: window.runFormat("task")
-                    }
-                    IconButton {
-                        icon: "link"
-                        enabled: window.formatsEnabled
-                        tooltip: "Link  ·  Ctrl+K"
-                        onClicked: window.runFormat("link")
-                    }
-                    IconButton {
-                        icon: "table"
-                        enabled: window.formatsEnabled
-                        tooltip: "Insert table"
-                        onClicked: window.runFormat("table")
-                    }
+                        IconButton {
+                            icon: "file-plus"
+                            tooltip: "New document  ·  Ctrl+N"
+                            onClicked: window.beginNew()
+                        }
+                        IconButton {
+                            icon: "folder-open"
+                            tooltip: "Open file…  ·  Ctrl+O"
+                            onClicked: window.beginOpenDialog()
+                        }
+                        IconButton {
+                            icon: "save"
+                            iconColor: Doc.dirty ? Theme.accent : Theme.textSecondary
+                            tooltip: "Save  ·  Ctrl+S"
+                            onClicked: window.saveDocument()
+                        }
 
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 1
-                        height: 20
-                        color: Theme.border
-                    }
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 1
+                            height: 20
+                            color: Theme.border
+                        }
 
-                    IconButton {
-                        icon: "undo-2"
-                        enabled: window.formatsEnabled && editorPane.canUndo
-                        tooltip: "Undo  ·  Ctrl+Z"
-                        onClicked: window.runFormat("undo")
+                        IconButton {
+                            icon: "heading-1"
+                            enabled: window.formatsEnabled
+                            tooltip: "Heading 1"
+                            onClicked: window.runFormat("heading1")
+                        }
+                        IconButton {
+                            icon: "heading-2"
+                            enabled: window.formatsEnabled
+                            tooltip: "Heading 2"
+                            onClicked: window.runFormat("heading2")
+                        }
+                        IconButton {
+                            icon: "heading-3"
+                            enabled: window.formatsEnabled
+                            tooltip: "Heading 3"
+                            onClicked: window.runFormat("heading3")
+                        }
+                        IconButton {
+                            icon: "heading-4"
+                            enabled: window.formatsEnabled
+                            tooltip: "Heading 4"
+                            onClicked: window.runFormat("heading4")
+                        }
+                        IconButton {
+                            icon: "bold"
+                            enabled: window.formatsEnabled
+                            tooltip: "Bold  ·  Ctrl+B"
+                            onClicked: window.runFormat("bold")
+                        }
+                        IconButton {
+                            icon: "italic"
+                            enabled: window.formatsEnabled
+                            tooltip: "Italic  ·  Ctrl+I"
+                            onClicked: window.runFormat("italic")
+                        }
+                        IconButton {
+                            icon: "strikethrough"
+                            enabled: window.formatsEnabled
+                            tooltip: "Strikethrough"
+                            onClicked: window.runFormat("strike")
+                        }
+                        IconButton {
+                            icon: "code"
+                            enabled: window.formatsEnabled
+                            tooltip: "Inline code  ·  Ctrl+E"
+                            onClicked: window.runFormat("inlineCode")
+                        }
+                        IconButton {
+                            icon: "square-code"
+                            enabled: window.formatsEnabled
+                            tooltip: "Code block  ·  Ctrl+Shift+E"
+                            onClicked: window.runFormat("codeblock")
+                        }
+                        IconButton {
+                            icon: "text-quote"
+                            enabled: window.formatsEnabled
+                            tooltip: "Quote"
+                            onClicked: window.runFormat("quote")
+                        }
+                        IconButton {
+                            icon: "list"
+                            enabled: window.formatsEnabled
+                            tooltip: "Bulleted list"
+                            onClicked: window.runFormat("bullet")
+                        }
+                        IconButton {
+                            icon: "list-ordered"
+                            enabled: window.formatsEnabled
+                            tooltip: "Numbered list"
+                            onClicked: window.runFormat("ordered")
+                        }
+                        IconButton {
+                            icon: "list-todo"
+                            enabled: window.formatsEnabled
+                            tooltip: "Task list"
+                            onClicked: window.runFormat("task")
+                        }
+                        IconButton {
+                            icon: "link"
+                            enabled: window.formatsEnabled
+                            tooltip: "Link  ·  Ctrl+K"
+                            onClicked: window.runFormat("link")
+                        }
+                        IconButton {
+                            icon: "table"
+                            enabled: window.formatsEnabled
+                            tooltip: "Insert table"
+                            onClicked: window.runFormat("table")
+                        }
+
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 1
+                            height: 20
+                            color: Theme.border
+                        }
+
+                        IconButton {
+                            icon: "undo-2"
+                            enabled: window.formatsEnabled && editorPane.canUndo
+                            tooltip: "Undo  ·  Ctrl+Z"
+                            onClicked: window.runFormat("undo")
+                        }
+                        IconButton {
+                            icon: "redo-2"
+                            enabled: window.formatsEnabled && editorPane.canRedo
+                            tooltip: "Redo  ·  Ctrl+Y"
+                            onClicked: window.runFormat("redo")
                     }
-                    IconButton {
-                        icon: "redo-2"
-                        enabled: window.formatsEnabled && editorPane.canRedo
-                        tooltip: "Redo  ·  Ctrl+Y"
-                        onClicked: window.runFormat("redo")
                     }
                 }
             }
@@ -803,34 +851,40 @@ Window {
             Item {
                 id: stage
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
-                anchors.topMargin: 4
-                anchors.bottomMargin: 6
+                anchors.leftMargin: window.compactWindow ? 10 : 16
+                anchors.rightMargin: window.compactWindow ? 10 : 16
+                anchors.topMargin: window.compactWindow ? 2 : 4
+                anchors.bottomMargin: window.compactWindow ? 4 : 6
 
                 property real splitRatio: 0.46
-                readonly property real handleWidth: 16
+                readonly property real handleThickness: 16
                 readonly property bool split: App.viewMode === "split"
-                readonly property real usableWidth: Math.max(1, width - handleWidth)
+                // Narrow touch screens stack the split panes vertically with a
+                // horizontal drag handle; desktop and tablets stay side-by-side.
+                readonly property bool stacked: split && window.compactWindow
+                readonly property real usableWidth: Math.max(1, width - handleThickness)
+                readonly property real usableHeight: Math.max(1, height - handleThickness)
                 readonly property real editorWidth: split ? Math.round(usableWidth * splitRatio) : width
                 readonly property real previewWidth: split ? usableWidth - editorWidth : width
+                readonly property real editorHeight: stacked ? Math.round(usableHeight * splitRatio) : height
+                readonly property real previewHeight: stacked ? usableHeight - editorHeight : height
 
                 EditorPane {
                     id: editorPane
                     visible: App.viewMode !== "preview"
                     x: 0
                     y: 0
-                    width: stage.editorWidth
-                    height: stage.height
+                    width: stage.stacked ? stage.width : stage.editorWidth
+                    height: stage.stacked ? stage.editorHeight : stage.height
                 }
 
                 PreviewPane {
                     id: previewPane
                     visible: App.viewMode !== "edit"
-                    x: stage.split ? stage.editorWidth + stage.handleWidth : 0
-                    y: 0
-                    width: stage.previewWidth
-                    height: stage.height
+                    x: stage.stacked ? 0 : (stage.split ? stage.editorWidth + stage.handleThickness : 0)
+                    y: stage.stacked ? stage.editorHeight + stage.handleThickness : 0
+                    width: stage.stacked ? stage.width : stage.previewWidth
+                    height: stage.stacked ? stage.previewHeight : stage.height
                     sourceText: editorPane.editorText
                     baseUrl: Doc.folderUrl
                 }
@@ -838,15 +892,15 @@ Window {
                 Item {
                     id: splitHandle
                     visible: stage.split
-                    x: stage.editorWidth
-                    y: 0
-                    width: stage.handleWidth
-                    height: stage.height
+                    x: stage.stacked ? 0 : stage.editorWidth
+                    y: stage.stacked ? stage.editorHeight : 0
+                    width: stage.stacked ? stage.width : stage.handleThickness
+                    height: stage.stacked ? stage.handleThickness : stage.height
 
                     Rectangle {
                         anchors.centerIn: parent
-                        width: 4
-                        height: 36
+                        width: stage.stacked ? 36 : 4
+                        height: stage.stacked ? 4 : 36
                         radius: 2
                         color: handleMouse.pressed ? Theme.accent
                                                     : (handleMouse.containsMouse ? Theme.accentHover : Theme.borderStrong)
@@ -858,14 +912,19 @@ Window {
                         id: handleMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        cursorShape: Qt.SplitHCursor
+                        cursorShape: stage.stacked ? Qt.SplitVCursor : Qt.SplitHCursor
                         preventStealing: true
                         onPositionChanged: function(mouse) {
                             if (!pressed)
                                 return;
-                            const localX = mapToItem(stage, mouse.x, mouse.y).x;
-                            const ratio = (localX - stage.handleWidth / 2) / stage.usableWidth;
-                            stage.splitRatio = Math.max(0.26, Math.min(0.74, ratio));
+                            const local = mapToItem(stage, mouse.x, mouse.y);
+                            if (stage.stacked) {
+                                const ratio = (local.y - stage.handleThickness / 2) / stage.usableHeight;
+                                stage.splitRatio = Math.max(0.22, Math.min(0.78, ratio));
+                            } else {
+                                const ratio = (local.x - stage.handleThickness / 2) / stage.usableWidth;
+                                stage.splitRatio = Math.max(0.26, Math.min(0.74, ratio));
+                            }
                         }
                     }
                 }
@@ -885,9 +944,9 @@ Window {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 22
-                anchors.rightMargin: 18
-                spacing: 8
+                anchors.leftMargin: window.compactWindow ? 12 : 22
+                anchors.rightMargin: window.compactWindow ? 10 : 18
+                spacing: window.compactWindow ? 6 : 8
 
                 Rectangle {
                     Layout.alignment: Qt.AlignVCenter
@@ -899,8 +958,11 @@ Window {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter
-                    text: Doc.dirty ? "Unsaved changes"
-                                   : (Doc.filePath.length > 0 ? "All changes saved" : "Draft · not saved yet")
+                    Layout.maximumWidth: window.compactWindow ? shell.width * 0.45 : 100000
+                    text: window.compactWindow ? Doc.fileName
+                                               : (Doc.dirty ? "Unsaved changes"
+                                                            : (Doc.filePath.length > 0 ? "All changes saved" : "Draft · not saved yet"))
+                    elide: Text.ElideMiddle
                     font.family: Theme.proseFont
                     font.pixelSize: 12
                     font.weight: Font.Medium
@@ -911,7 +973,7 @@ Window {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter
-                    visible: App.viewMode !== "preview"
+                    visible: !window.compactWindow && App.viewMode !== "preview"
                     text: "Ln " + editorPane.cursorLine + ", Col " + editorPane.cursorColumn
                     font.family: Theme.proseFont
                     font.pixelSize: 12
@@ -920,7 +982,7 @@ Window {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter
-                    visible: App.viewMode !== "preview"
+                    visible: !window.compactWindow && App.viewMode !== "preview"
                     text: "·"
                     font.family: Theme.proseFont
                     font.pixelSize: 12
@@ -937,6 +999,7 @@ Window {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter
+                    visible: !window.compactWindow
                     text: "·"
                     font.family: Theme.proseFont
                     font.pixelSize: 12
@@ -945,6 +1008,7 @@ Window {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter
+                    visible: !window.compactWindow
                     text: window.formatNumber(Doc.charCount) + (Doc.charCount === 1 ? " character" : " characters")
                     font.family: Theme.proseFont
                     font.pixelSize: 12
@@ -953,6 +1017,7 @@ Window {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter
+                    visible: !window.compactWindow
                     text: "·"
                     font.family: Theme.proseFont
                     font.pixelSize: 12
@@ -1711,7 +1776,7 @@ Window {
             anchors.right: parent.right
             height: 5
             z: 2500
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeVerCursor
             onPressed: window.startSystemResize(Qt.TopEdge)
         }
@@ -1721,7 +1786,7 @@ Window {
             anchors.right: parent.right
             height: 5
             z: 2500
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeVerCursor
             onPressed: window.startSystemResize(Qt.BottomEdge)
         }
@@ -1731,7 +1796,7 @@ Window {
             anchors.bottom: parent.bottom
             width: 5
             z: 2500
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeHorCursor
             onPressed: window.startSystemResize(Qt.LeftEdge)
         }
@@ -1741,7 +1806,7 @@ Window {
             anchors.bottom: parent.bottom
             width: 5
             z: 2500
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeHorCursor
             onPressed: window.startSystemResize(Qt.RightEdge)
         }
@@ -1751,7 +1816,7 @@ Window {
             width: 10
             height: 10
             z: 2600
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeFDiagCursor
             onPressed: window.startSystemResize(Qt.LeftEdge | Qt.TopEdge)
         }
@@ -1761,7 +1826,7 @@ Window {
             width: 10
             height: 10
             z: 2600
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeBDiagCursor
             onPressed: window.startSystemResize(Qt.RightEdge | Qt.TopEdge)
         }
@@ -1771,7 +1836,7 @@ Window {
             width: 10
             height: 10
             z: 2600
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeBDiagCursor
             onPressed: window.startSystemResize(Qt.LeftEdge | Qt.BottomEdge)
         }
@@ -1781,7 +1846,7 @@ Window {
             width: 10
             height: 10
             z: 2600
-            enabled: window.visibility !== Window.Maximized
+            enabled: !window.isAndroid && !window.compactWindow && window.visibility !== Window.Maximized
             cursorShape: Qt.SizeFDiagCursor
             onPressed: window.startSystemResize(Qt.RightEdge | Qt.BottomEdge)
         }
