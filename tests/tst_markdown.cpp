@@ -253,6 +253,19 @@ private slots:
         QCOMPARE(tableBlocks.at(0).toMap().value("rtl").toBool(), true);
     }
 
+    void iconSourceTintsSvg()
+    {
+        AppController app;
+        const QString source = app.iconSource(QStringLiteral("sun"), QColor(QStringLiteral("#B2C4D3")));
+        QVERIFY(source.startsWith(QStringLiteral("data:image/svg+xml;base64,")));
+        const QByteArray svg = QByteArray::fromBase64(
+            source.mid(QStringLiteral("data:image/svg+xml;base64,").size()).toLatin1());
+        QVERIFY(svg.contains("#b2c4d3"));
+        QVERIFY(!svg.contains("currentColor"));
+        QVERIFY(app.iconSource(QStringLiteral("../bad"), Qt::red).isEmpty());
+        QVERIFY(app.iconSource(QStringLiteral("does-not-exist"), Qt::red).isEmpty());
+    }
+
     void editorDirectionPersists()
     {
         QTemporaryDir dir;
