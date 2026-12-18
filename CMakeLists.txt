@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Eddora VERSION 1.3.0 LANGUAGES CXX)
+project(Eddora VERSION 1.4.0 LANGUAGES CXX)
 
 if(WIN32)
     enable_language(RC)
@@ -61,6 +61,8 @@ qt_add_executable(eddora WIN32
     src/appcontroller.cpp
     src/documentcontroller.h
     src/documentcontroller.cpp
+    src/documentexporter.h
+    src/documentexporter.cpp
     src/markdownparser.h
     src/markdownparser.cpp
     src/markdownhighlighter.h
@@ -144,12 +146,14 @@ if(BUILD_TESTING)
         src/appcontroller.cpp
         src/documentcontroller.h
         src/documentcontroller.cpp
+        src/documentexporter.h
+        src/documentexporter.cpp
         src/markdownparser.h
         src/markdownparser.cpp
         resources.qrc
     )
     target_include_directories(tst_markdown PRIVATE src)
-    target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Test Qt6::Svg)
     eddora_set_output_dir(tst_markdown)
     add_test(NAME markdown COMMAND tst_markdown)
 endif()

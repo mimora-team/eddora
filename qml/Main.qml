@@ -21,7 +21,7 @@ Window {
     readonly property int windowControlsWidth: 132
     readonly property int brandMenuWidth: 316
     readonly property bool formatsEnabled: App.viewMode !== "preview"
-    readonly property bool overlayOpen: confirmOpen || aboutOpen
+    readonly property bool overlayOpen: confirmOpen || aboutOpen || shortcutsOpen
     readonly property bool modalBlocking: overlayOpen || brandMenuOpen
 
     property bool forceClose: false
@@ -32,6 +32,7 @@ Window {
     property var pendingAction: null
     property var pendingAfterSave: null
     property bool aboutOpen: false
+    property bool shortcutsOpen: false
     property string toastMessage: ""
     property bool toastIsError: false
     property bool windowStateReady: false
@@ -154,6 +155,11 @@ Window {
         brandMenuOpen = true;
     }
 
+    function openShortcuts() {
+        brandMenuOpen = false;
+        shortcutsOpen = true;
+    }
+
     function closeOverlays() {
         if (confirmOpen) {
             confirmOpen = false;
@@ -161,6 +167,7 @@ Window {
             pendingAfterSave = null;
         }
         aboutOpen = false;
+        shortcutsOpen = false;
         brandMenuOpen = false;
         if (App.viewMode !== "preview")
             Qt.callLater(function() { editorPane.focusEditor(); });
@@ -225,6 +232,34 @@ Window {
         pendingAfterSave = null;
         prepareSaveDialog();
         saveDialog.open();
+    }
+
+    function exportName(url) {
+        try {
+            return decodeURIComponent(String(url).replace(/^file:\/\//i, "").split(/[\\/]/).pop());
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function exportDocument(format, url) {
+        const ok = format === "pdf"
+                ? Exporter.exportPdf(Doc.text, Doc.folderUrl, url, Theme.htmlPalette)
+                : Exporter.exportHtml(Doc.text, Doc.folderUrl, url, Theme.htmlPalette);
+        if (ok)
+            showToast("Exported " + exportName(url));
+    }
+
+    function beginExportHtml() {
+        brandMenuOpen = false;
+        exportHtmlDialog.selectedFile = Doc.suggestedExportUrl("html");
+        exportHtmlDialog.open();
+    }
+
+    function beginExportPdf() {
+        brandMenuOpen = false;
+        exportPdfDialog.selectedFile = Doc.suggestedExportUrl("pdf");
+        exportPdfDialog.open();
     }
 
     function handleSaveAccepted() {
@@ -330,6 +365,13 @@ Window {
     }
 
     Connections {
+        target: Exporter
+        function onErrorOccurred(message) {
+            window.showToast(message, true);
+        }
+    }
+
+    Connections {
         target: App
         function onNotifyRequested(message) {
             window.showToast(message, false);
@@ -364,6 +406,8 @@ Window {
     Shortcut { sequence: StandardKey.Open; enabled: !window.modalBlocking; onActivated: window.beginOpenDialog() }
     Shortcut { sequence: StandardKey.Save; enabled: !window.modalBlocking; onActivated: window.saveDocument() }
     Shortcut { sequence: StandardKey.SaveAs; enabled: !window.modalBlocking; onActivated: window.saveAsDocument() }
+    Shortcut { sequence: "Ctrl+Shift+H"; enabled: !window.modalBlocking; onActivated: window.beginExportHtml() }
+    Shortcut { sequence: "Ctrl+Shift+P"; enabled: !window.modalBlocking; onActivated: window.beginExportPdf() }
     Shortcut { sequence: StandardKey.Quit; enabled: !window.modalBlocking; onActivated: window.close() }
 
     Shortcut { sequence: "Ctrl+B"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("bold") }
@@ -374,12 +418,18 @@ Window {
 
     Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cycleEditorDirection() }
     Shortcut { sequence: "Ctrl+Shift+D"; enabled: !window.modalBlocking; onActivated: App.toggleTheme() }
-    Shortcut { sequence: "Ctrl+1"; enabled: !window.modalBlocking; onActivated: window.setViewMode("edit") }
-    Shortcut { sequence: "Ctrl+2"; enabled: !window.modalBlocking; onActivated: window.setViewMode("split") }
-    Shortcut { sequence: "Ctrl+3"; enabled: !window.modalBlocking; onActivated: window.setViewMode("preview") }
+    Shortcut { sequence: "Ctrl+1"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading1") }
+    Shortcut { sequence: "Ctrl+2"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading2") }
+    Shortcut { sequence: "Ctrl+3"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading3") }
+    Shortcut { sequence: "Ctrl+4"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading4") }
+    Shortcut { sequence: "Ctrl+Shift+1"; enabled: !window.modalBlocking; onActivated: window.setViewMode("edit") }
+    Shortcut { sequence: "Ctrl+Shift+2"; enabled: !window.modalBlocking; onActivated: window.setViewMode("split") }
+    Shortcut { sequence: "Ctrl+Shift+3"; enabled: !window.modalBlocking; onActivated: window.setViewMode("preview") }
     Shortcut { sequence: "Ctrl+="; enabled: !window.modalBlocking; onActivated: App.zoomIn() }
     Shortcut { sequence: "Ctrl+-"; enabled: !window.modalBlocking; onActivated: App.zoomOut() }
     Shortcut { sequence: "Ctrl+0"; enabled: !window.modalBlocking; onActivated: App.resetZoom() }
+    Shortcut { sequence: "F1"; enabled: !window.modalBlocking; onActivated: window.openShortcuts() }
+    Shortcut { sequence: "Ctrl+/"; enabled: !window.modalBlocking; onActivated: window.openShortcuts() }
     Shortcut { sequence: "Escape"; enabled: window.brandMenuOpen || window.overlayOpen; onActivated: window.closeOverlays() }
 
     // -----------------------------------------------------------------------
@@ -408,6 +458,26 @@ Window {
         currentFolder: Doc.folderUrl
         onAccepted: window.handleSaveAccepted()
         onRejected: window.pendingAfterSave = null
+    }
+
+    FileDialog {
+        id: exportHtmlDialog
+        title: "Export as HTML"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "html"
+        nameFilters: ["HTML files (*.html)"]
+        currentFolder: Doc.folderUrl
+        onAccepted: window.exportDocument("html", selectedFile)
+    }
+
+    FileDialog {
+        id: exportPdfDialog
+        title: "Export as PDF"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "pdf"
+        nameFilters: ["PDF files (*.pdf)"]
+        currentFolder: Doc.folderUrl
+        onAccepted: window.exportDocument("pdf", selectedFile)
     }
 
     // -----------------------------------------------------------------------
@@ -566,9 +636,9 @@ Window {
                 Segmented {
                     Layout.alignment: Qt.AlignVCenter
                     options: [
-                        { value: "edit", icon: "square-pen", label: "Write", tooltip: "Editor only  ·  Ctrl+1" },
-                        { value: "split", icon: "columns-2", label: "Split", tooltip: "Editor and preview  ·  Ctrl+2" },
-                        { value: "preview", icon: "eye", label: "Read", tooltip: "Preview only  ·  Ctrl+3" }
+                        { value: "edit", icon: "square-pen", label: "Write", tooltip: "Editor only  ·  Ctrl+Shift+1" },
+                        { value: "split", icon: "columns-2", label: "Split", tooltip: "Editor and preview  ·  Ctrl+Shift+2" },
+                        { value: "preview", icon: "eye", label: "Read", tooltip: "Preview only  ·  Ctrl+Shift+3" }
                     ]
                     currentValue: App.viewMode
                     onSelected: function(value) { window.setViewMode(value); }
@@ -679,25 +749,25 @@ Window {
                     IconButton {
                         icon: "heading-1"
                         enabled: window.formatsEnabled
-                        tooltip: "Heading 1"
+                        tooltip: "Heading 1  ·  Ctrl+1"
                         onClicked: window.runFormat("heading1")
                     }
                     IconButton {
                         icon: "heading-2"
                         enabled: window.formatsEnabled
-                        tooltip: "Heading 2"
+                        tooltip: "Heading 2  ·  Ctrl+2"
                         onClicked: window.runFormat("heading2")
                     }
                     IconButton {
                         icon: "heading-3"
                         enabled: window.formatsEnabled
-                        tooltip: "Heading 3"
+                        tooltip: "Heading 3  ·  Ctrl+3"
                         onClicked: window.runFormat("heading3")
                     }
                     IconButton {
                         icon: "heading-4"
                         enabled: window.formatsEnabled
-                        tooltip: "Heading 4"
+                        tooltip: "Heading 4  ·  Ctrl+4"
                         onClicked: window.runFormat("heading4")
                     }
                     IconButton {
@@ -1164,6 +1234,46 @@ Window {
                         }
 
                         Item {
+                            width: parent.width
+                            height: 13
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: 6
+                                width: parent.width - 12
+                                height: 1
+                                color: Theme.border
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            leftPadding: 10
+                            rightPadding: 0
+                            topPadding: 6
+                            bottomPadding: 4
+                            text: "EXPORT"
+                            horizontalAlignment: Text.AlignLeft
+                            font.family: Theme.proseFont
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 1.3
+                            color: Theme.textMuted
+                        }
+
+                        MenuRow {
+                            icon: "file-code"
+                            title: "Export as HTML…"
+                            shortcut: "Ctrl+Shift+H"
+                            onClicked: window.beginExportHtml()
+                        }
+                        MenuRow {
+                            icon: "file-text"
+                            title: "Export as PDF…"
+                            shortcut: "Ctrl+Shift+P"
+                            onClicked: window.beginExportPdf()
+                        }
+
+                        Item {
                             visible: Doc.recentFiles.length > 0
                             width: parent.width
                             height: 13
@@ -1289,6 +1399,13 @@ Window {
                                 height: 1
                                 color: Theme.border
                             }
+                        }
+
+                        MenuRow {
+                            icon: "keyboard"
+                            title: "Keyboard shortcuts"
+                            shortcut: "F1"
+                            onClicked: window.openShortcuts()
                         }
 
                         MenuRow {
@@ -1548,6 +1665,349 @@ Window {
                         spacing: 8
 
                         Item { Layout.fillWidth: true }
+
+                        AppButton {
+                            label: "Close"
+                            variant: "primary"
+                            onClicked: window.closeOverlays()
+                        }
+                    }
+                }
+            }
+        }
+
+        // ===================================================================
+        // Keyboard shortcuts dialog
+        // ===================================================================
+        Item {
+            id: shortcutsLayer
+            anchors.fill: parent
+            visible: window.shortcutsOpen
+            z: 1050
+
+            readonly property var leftGroups: [
+                {
+                    title: "DOCUMENT",
+                    items: [
+                        { label: "New document", keys: "Ctrl+N" },
+                        { label: "Open file…", keys: "Ctrl+O" },
+                        { label: "Save", keys: "Ctrl+S" },
+                        { label: "Save as…", keys: "Ctrl+Shift+S" },
+                        { label: "Export as HTML…", keys: "Ctrl+Shift+H" },
+                        { label: "Export as PDF…", keys: "Ctrl+Shift+P" },
+                        { label: "Quit", keys: "Ctrl+Q" }
+                    ]
+                },
+                {
+                    title: "VIEW",
+                    items: [
+                        { label: "Write view", keys: "Ctrl+Shift+1" },
+                        { label: "Split view", keys: "Ctrl+Shift+2" },
+                        { label: "Read view", keys: "Ctrl+Shift+3" },
+                        { label: "Toggle theme", keys: "Ctrl+Shift+D" },
+                        { label: "Cycle editor direction", keys: "Ctrl+Shift+X" },
+                        { label: "Larger / smaller text", keys: "Ctrl+= / Ctrl+-" },
+                        { label: "Reset text size", keys: "Ctrl+0" }
+                    ]
+                },
+                {
+                    title: "HELP",
+                    items: [
+                        { label: "Keyboard shortcuts", keys: "F1 / Ctrl+/" },
+                        { label: "Close menu or dialog", keys: "Esc" }
+                    ]
+                }
+            ]
+            readonly property var rightGroups: [
+                {
+                    title: "HEADINGS",
+                    items: [
+                        { label: "Heading 1", keys: "Ctrl+1" },
+                        { label: "Heading 2", keys: "Ctrl+2" },
+                        { label: "Heading 3", keys: "Ctrl+3" },
+                        { label: "Heading 4", keys: "Ctrl+4" }
+                    ]
+                },
+                {
+                    title: "FORMATTING",
+                    items: [
+                        { label: "Bold", keys: "Ctrl+B" },
+                        { label: "Italic", keys: "Ctrl+I" },
+                        { label: "Link", keys: "Ctrl+K" },
+                        { label: "Inline code", keys: "Ctrl+E" },
+                        { label: "Code block", keys: "Ctrl+Shift+E" },
+                        { label: "Undo", keys: "Ctrl+Z" },
+                        { label: "Redo", keys: "Ctrl+Y" }
+                    ]
+                }
+            ]
+
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.overlay
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: window.closeOverlays()
+                }
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: Math.min(740, shell.width - 48)
+                height: Math.min(720, shell.height - 48)
+                radius: 18
+                color: Theme.surface
+                border.width: 1
+                border.color: Theme.border
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 24
+                    spacing: 12
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Rectangle {
+                            Layout.alignment: Qt.AlignVCenter
+                            Layout.preferredWidth: 42
+                            Layout.preferredHeight: 42
+                            radius: 12
+                            color: Theme.accentSoft
+                            border.width: 1
+                            border.color: Theme.accentBorder
+
+                            Icon {
+                                anchors.centerIn: parent
+                                name: "keyboard"
+                                size: 20
+                                color: Theme.accent
+                            }
+                        }
+
+                        Column {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            spacing: 1
+
+                            Text {
+                                width: parent.width
+                                text: "Keyboard shortcuts"
+                                horizontalAlignment: Text.AlignLeft
+                                LayoutMirroring.enabled: false
+                                font.family: Theme.proseFont
+                                font.pixelSize: 18
+                                font.weight: Font.DemiBold
+                                color: Theme.text
+                            }
+
+                            Text {
+                                width: parent.width
+                                text: "Keep your hands on the keyboard while you write."
+                                elide: Text.ElideRight
+                                horizontalAlignment: Text.AlignLeft
+                                LayoutMirroring.enabled: false
+                                font.family: Theme.proseFont
+                                font.pixelSize: 12
+                                color: Theme.textMuted
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 1
+                        color: Theme.border
+                    }
+
+                    Flickable {
+                        id: shortcutsFlick
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        contentWidth: width
+                        contentHeight: shortcutsContent.height + 4
+                        boundsBehavior: Flickable.StopAtBounds
+                        flickableDirection: Flickable.VerticalFlick
+                        interactive: contentHeight > height
+
+                        ScrollBar.vertical: AppScrollBar {
+                            policy: ScrollBar.AsNeeded
+                        }
+
+                        Item {
+                            id: shortcutsContent
+                            width: shortcutsFlick.width
+                            height: shortcutsColumns.height
+
+                            Row {
+                                id: shortcutsColumns
+                                width: parent.width
+                                height: Math.max(shortcutLeftColumn.childrenRect.height, shortcutRightColumn.childrenRect.height)
+                                spacing: 24
+
+                                Column {
+                                    id: shortcutLeftColumn
+                                    width: (shortcutsColumns.width - shortcutsColumns.spacing) / 2
+                                    spacing: 12
+
+                                    Repeater {
+                                        model: shortcutsLayer.leftGroups
+                                        delegate: Column {
+                                            id: leftGroup
+                                            required property var modelData
+                                            width: parent ? parent.width : 0
+                                            spacing: 5
+
+                                            Text {
+                                                width: parent.width
+                                                text: leftGroup.modelData.title
+                                                horizontalAlignment: Text.AlignLeft
+                                                LayoutMirroring.enabled: false
+                                                font.family: Theme.proseFont
+                                                font.pixelSize: 10
+                                                font.weight: Font.DemiBold
+                                                font.letterSpacing: 1.3
+                                                color: Theme.textMuted
+                                            }
+
+                                            Repeater {
+                                                model: leftGroup.modelData.items
+                                                delegate: RowLayout {
+                                                    id: leftShortcutRow
+                                                    required property var modelData
+                                                    width: parent ? parent.width : 0
+                                                    height: 24
+                                                    spacing: 8
+
+                                                    Text {
+                                                        Layout.fillWidth: true
+                                                        Layout.alignment: Qt.AlignVCenter
+                                                        text: leftShortcutRow.modelData.label
+                                                        elide: Text.ElideRight
+                                                        horizontalAlignment: Text.AlignLeft
+                                                        LayoutMirroring.enabled: false
+                                                        font.family: Theme.proseFont
+                                                        font.pixelSize: 12
+                                                        color: Theme.textSecondary
+                                                    }
+
+                                                    Rectangle {
+                                                        Layout.alignment: Qt.AlignVCenter
+                                                        Layout.preferredWidth: leftKeys.implicitWidth + 14
+                                                        Layout.preferredHeight: 21
+                                                        radius: 5
+                                                        color: Theme.surfaceAlt
+                                                        border.width: 1
+                                                        border.color: Theme.border
+
+                                                        Text {
+                                                            id: leftKeys
+                                                            anchors.centerIn: parent
+                                                            text: leftShortcutRow.modelData.keys
+                                                            font.family: Theme.monoFont
+                                                            font.pixelSize: 10
+                                                            font.weight: Font.Medium
+                                                            color: Theme.textSecondary
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Column {
+                                    id: shortcutRightColumn
+                                    width: (shortcutsColumns.width - shortcutsColumns.spacing) / 2
+                                    spacing: 12
+
+                                    Repeater {
+                                        model: shortcutsLayer.rightGroups
+                                        delegate: Column {
+                                            id: rightGroup
+                                            required property var modelData
+                                            width: parent ? parent.width : 0
+                                            spacing: 5
+
+                                            Text {
+                                                width: parent.width
+                                                text: rightGroup.modelData.title
+                                                horizontalAlignment: Text.AlignLeft
+                                                LayoutMirroring.enabled: false
+                                                font.family: Theme.proseFont
+                                                font.pixelSize: 10
+                                                font.weight: Font.DemiBold
+                                                font.letterSpacing: 1.3
+                                                color: Theme.textMuted
+                                            }
+
+                                            Repeater {
+                                                model: rightGroup.modelData.items
+                                                delegate: RowLayout {
+                                                    id: rightShortcutRow
+                                                    required property var modelData
+                                                    width: parent ? parent.width : 0
+                                                    height: 24
+                                                    spacing: 8
+
+                                                    Text {
+                                                        Layout.fillWidth: true
+                                                        Layout.alignment: Qt.AlignVCenter
+                                                        text: rightShortcutRow.modelData.label
+                                                        elide: Text.ElideRight
+                                                        horizontalAlignment: Text.AlignLeft
+                                                        LayoutMirroring.enabled: false
+                                                        font.family: Theme.proseFont
+                                                        font.pixelSize: 12
+                                                        color: Theme.textSecondary
+                                                    }
+
+                                                    Rectangle {
+                                                        Layout.alignment: Qt.AlignVCenter
+                                                        Layout.preferredWidth: rightKeys.implicitWidth + 14
+                                                        Layout.preferredHeight: 21
+                                                        radius: 5
+                                                        color: Theme.surfaceAlt
+                                                        border.width: 1
+                                                        border.color: Theme.border
+
+                                                        Text {
+                                                            id: rightKeys
+                                                            anchors.centerIn: parent
+                                                            text: rightShortcutRow.modelData.keys
+                                                            font.family: Theme.monoFont
+                                                            font.pixelSize: 10
+                                                            font.weight: Font.Medium
+                                                            color: Theme.textSecondary
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            text: "Ctrl+1…4 apply heading levels in Write and Split views."
+                            elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignLeft
+                            LayoutMirroring.enabled: false
+                            font.family: Theme.proseFont
+                            font.pixelSize: 11
+                            color: Theme.textMuted
+                        }
 
                         AppButton {
                             label: "Close"

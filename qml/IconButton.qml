@@ -10,9 +10,9 @@ Item {
     property bool active: false
     property bool showActive: true
     property color iconColor: Theme.textSecondary
-    property color activeColor: Theme.accent
+    property color activeColor: Theme.toggleFg
     property color hoverColor: Theme.hover
-    property color activeBg: Theme.accentSoft
+    property color activeBg: Theme.toggleBg
     property real buttonSize: 34
     property real iconSize: 18
     property real radius: 9
@@ -29,7 +29,7 @@ Item {
         color: root.active && root.showActive ? root.activeBg
                                                  : (mouse.containsMouse ? root.hoverColor : "transparent")
         border.width: root.active && root.showActive ? 1 : 0
-        border.color: Theme.accentBorder
+        border.color: Theme.toggleBorder
         Behavior on color { ColorAnimation { duration: 110 } }
     }
 

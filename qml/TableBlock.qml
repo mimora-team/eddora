@@ -92,6 +92,11 @@ Rectangle {
                             LayoutMirroring.enabled: false
                             linkColor: Theme.previewLink
                             onLinkActivated: (link) => App.openUrl(link)
+
+                            HoverHandler {
+                                cursorShape: headerText.hoveredLink.length > 0 ? Qt.PointingHandCursor
+                                                                               : Qt.ArrowCursor
+                            }
                         }
                     }
                 }
@@ -155,6 +160,11 @@ Rectangle {
                                 LayoutMirroring.enabled: false
                                 linkColor: Theme.previewLink
                                 onLinkActivated: (link) => App.openUrl(link)
+
+                                HoverHandler {
+                                    cursorShape: dataText.hoveredLink.length > 0 ? Qt.PointingHandCursor
+                                                                                 : Qt.ArrowCursor
+                                }
                             }
                         }
                     }

@@ -1,8 +1,10 @@
 #pragma once
 
+#include <QColor>
 #include <QObject>
 #include <QStringList>
 #include <QVariantMap>
+#include <QHash>
 
 // Persisted application preferences and small desktop helpers.
 class AppController : public QObject
@@ -43,6 +45,7 @@ public:
     Q_INVOKABLE void toggleWrap();
     Q_INVOKABLE void toggleSyncScroll();
 
+    Q_INVOKABLE QString iconSource(const QString &name, const QColor &color) const;
     Q_INVOKABLE void copyText(const QString &text, bool announce = true);
     Q_INVOKABLE void openUrl(const QString &url);
     Q_INVOKABLE QVariantMap windowState() const;
@@ -64,4 +67,5 @@ private:
     int m_fontSize = 15;
     bool m_editorWrap = true;
     bool m_syncScroll = false;
+    mutable QHash<QString, QString> m_iconCache;
 };

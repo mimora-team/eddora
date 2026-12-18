@@ -2,7 +2,9 @@
 
 #include <QClipboard>
 #include <QDesktopServices>
+#include <QFile>
 #include <QGuiApplication>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QUrl>
 
@@ -129,6 +131,27 @@ void AppController::toggleWrap()
 void AppController::toggleSyncScroll()
 {
     setSyncScroll(!m_syncScroll);
+}
+
+QString AppController::iconSource(const QString &name, const QColor &color) const
+{
+    static const QRegularExpression validName(QStringLiteral("^[a-z0-9-]+$"));
+    if (!validName.match(name).hasMatch())
+        return QString();
+    const QString hex = color.name(QColor::HexRgb);
+    const QString key = name + QLatin1Char('|') + hex;
+    const auto cached = m_iconCache.constFind(key);
+    if (cached != m_iconCache.constEnd())
+        return cached.value();
+    QFile file(QStringLiteral(":/icons/%1.svg").arg(name));
+    if (!file.open(QIODevice::ReadOnly))
+        return QString();
+    QByteArray svg = file.readAll();
+    svg.replace("currentColor", hex.toLatin1());
+    const QString url = QStringLiteral("data:image/svg+xml;base64,")
+                        + QString::fromLatin1(svg.toBase64());
+    m_iconCache.insert(key, url);
+    return url;
 }
 
 void AppController::copyText(const QString &text, bool announce)

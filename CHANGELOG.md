@@ -7,6 +7,39 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-19
+
+### Added
+
+- Export as self-contained HTML with inline styling and local images embedded as
+  base64 data URIs, plus A4 PDF export with RTL/LTR blocks, syntax-highlighted
+  code, tables and images.
+- `Ctrl+Shift+H` and `Ctrl+Shift+P` shortcuts and title-bar menu entries for
+  HTML and PDF export.
+- Keyboard shortcuts reference in the title-bar menu, also opened with `F1`
+  or `Ctrl+/`, grouping document, view, heading and formatting shortcuts.
+- `Ctrl+1`, `Ctrl+2`, `Ctrl+3` and `Ctrl+4` shortcuts for Heading 1–4.
+
+### Changed
+
+- Write, Split and Read view shortcuts moved to `Ctrl+Shift+1`,
+  `Ctrl+Shift+2` and `Ctrl+Shift+3` so `Ctrl+1…4` can select headings.
+
+### Fixed
+
+- PDF images are scaled and centred to fit the actual page content width
+  instead of relying on a fixed maximum width.
+- Exported HTML and PDF files now resolve extensionless local image references
+  by probing common image suffixes, embedding them as base64 in HTML and as
+  PDF image resources.
+- Preview links now show a pointing-hand cursor on hover.
+- PDF code blocks now split between pages inside the content area instead of
+  extending their dark background through the page header and footer margins.
+- Dark-theme icon contrast for the title-bar menu, theme toggle and window
+  caption buttons by tinting SVG icons directly from the active theme color.
+- Darker preview link color for readable URLs on the ivory paper.
+- Dark-theme active styling for the scroll-sync and word-wrap toggles.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added
