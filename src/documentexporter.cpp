@@ -23,6 +23,7 @@
 #include <QVector>
 
 #include <algorithm>
+#include <cmath>
 
 namespace {
 
@@ -381,6 +382,11 @@ public:
     {
     }
 
+    void setPdfImageMaxWidth(int maxWidth)
+    {
+        m_pdfImageMaxWidth = qMax(96, maxWidth);
+    }
+
     // ----- Shared image helpers -------------------------------------------
     QString imagePath(const QString &rawUrl) const
     {
@@ -505,9 +511,9 @@ public:
         int height = image.height();
         if (width <= 0 || height <= 0)
             return QString();
-        if (width > kPdfImageMaxWidth) {
-            height = std::max(1, qRound(double(height) * kPdfImageMaxWidth / double(width)));
-            width = kPdfImageMaxWidth;
+        if (width > m_pdfImageMaxWidth) {
+            height = std::max(1, qRound(double(height) * m_pdfImageMaxWidth / double(width)));
+            width = m_pdfImageMaxWidth;
         }
         PdfImage resource;
         resource.url = QStringLiteral("eddora-image://%1").arg(ctx.images.size());
@@ -920,10 +926,10 @@ public:
             const QString resource = registerPdfImage(raw, ctx, &width, &height);
             const QString alt = escapeHtml(block.value(QStringLiteral("alt")).toString());
             if (resource.isEmpty()) {
-                return QStringLiteral("<p align=\"center\" style=\"color:%1;\">%2</p>")
+                return QStringLiteral("<p dir=\"ltr\" align=\"center\" style=\"color:%1;\">%2</p>")
                     .arg(p.secondary, alt);
             }
-            return QStringLiteral("<p align=\"center\"><img src=\"%1\" width=\"%2\" height=\"%3\" /></p>")
+            return QStringLiteral("<p dir=\"ltr\" align=\"center\"><img src=\"%1\" width=\"%2\" height=\"%3\" /></p>")
                 .arg(resource)
                 .arg(width)
                 .arg(height);
@@ -934,6 +940,7 @@ public:
 private:
     Palette p;
     QUrl baseUrl;
+    int m_pdfImageMaxWidth = kPdfImageMaxWidth;
 };
 
 } // namespace
@@ -1029,9 +1036,6 @@ QByteArray DocumentExporter::pdfBytes(const QString &markdown,
     if (baseUrl.isValid() && !baseUrl.isEmpty())
         options.insert(QStringLiteral("baseUrl"), baseUrl);
     const QVariantList blocks = parser.parse(markdown, parserPalette(p), options);
-    const Renderer renderer(p, baseUrl);
-    PdfContext context;
-    const QString html = renderer.renderPdfDocument(blocks, context);
 
     QByteArray output;
     {
@@ -1043,6 +1047,19 @@ QByteArray DocumentExporter::pdfBytes(const QString &markdown,
         writer.setResolution(300);
         writer.setTitle(title.isEmpty() ? QStringLiteral("Eddora document") : title);
         writer.setCreator(QStringLiteral("Eddora"));
+
+        // QTextDocument::print() applies its own 2 cm inset inside the
+        // printer's paint rect, so bound PDF images to that actual content
+        // width (in document pixels at 96 dpi) rather than the page width.
+        const QRectF paintRectPt = writer.pageLayout().paintRect(QPageLayout::Point);
+        constexpr qreal kPrintInsetPt = 2.0 / 2.54 * 72.0;
+        const qreal contentWidthPt = std::max<qreal>(72.0, paintRectPt.width() - 2.0 * kPrintInsetPt);
+        const int maxImageWidthPx = std::max(96, int(std::floor(contentWidthPt * 96.0 / 72.0)) - 4);
+
+        Renderer renderer(p, baseUrl);
+        renderer.setPdfImageMaxWidth(maxImageWidthPx);
+        PdfContext context;
+        const QString html = renderer.renderPdfDocument(blocks, context);
 
         QTextDocument document;
         QFont font(QStringLiteral("Vazirmatn"));

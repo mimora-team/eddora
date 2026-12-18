@@ -25,6 +25,8 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- PDF images are scaled and centred to fit the actual page content width
+  instead of relying on a fixed maximum width.
 - Exported HTML and PDF files now resolve extensionless local image references
   by probing common image suffixes, embedding them as base64 in HTML and as
   PDF image resources.
