@@ -835,15 +835,33 @@ public:
         if (type == QLatin1String("code")) {
             const QString language = block.value(QStringLiteral("lang")).toString();
             const QString label = language.isEmpty() ? QStringLiteral("CODE") : language.toUpper();
-            return QStringLiteral(
-                "<table width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"page-break-inside:avoid;\"><tr>"
-                "<td bgcolor=\"#071C2F\" style=\"padding:10px;\">"
-                "<p dir=\"ltr\" align=\"left\" style=\"margin-top:0px; margin-bottom:4px; "
-                "color:#8FA7BA; font-family:'JetBrains Mono'; font-size:8pt; font-weight:bold;\">%1</p>"
+            // Use one table row per code line rather than one giant cell. Qt's
+            // PDF printer lets a split cell's background bleed through the page
+            // margins; small rows break cleanly between lines within the content
+            // bounds while keeping the dark card seamless.
+            const QStringList lines = block.value(QStringLiteral("html")).toString()
+                                          .split(QStringLiteral("<br/>"));
+            QString out = QStringLiteral(
+                "<table width=\"100%\" cellspacing=\"0\" cellpadding=\"0\">"
+                "<tr><td bgcolor=\"#051625\">"
                 "<p dir=\"ltr\" align=\"left\" style=\"margin-top:0px; margin-bottom:0px; "
-                "color:#F3F0E7; font-family:'JetBrains Mono'; font-size:9pt;\">%2</p>"
-                "</td></tr></table><p style=\"margin-top:0px; margin-bottom:6px;\"></p>")
-                .arg(escapeHtml(label), block.value(QStringLiteral("html")).toString());
+                "color:#8FA7BA; font-family:'JetBrains Mono'; font-size:8pt; font-weight:bold;\">"
+                "&nbsp;&nbsp;%1</p></td></tr>").arg(escapeHtml(label));
+            for (const QString &line : lines) {
+                out += QStringLiteral(
+                    "<tr><td bgcolor=\"#071C2F\">"
+                    "<p dir=\"ltr\" align=\"left\" style=\"margin-top:0px; margin-bottom:0px; "
+                    "color:#F3F0E7; font-family:'JetBrains Mono'; font-size:9pt;\">"
+                    "&nbsp;&nbsp;%1</p></td></tr>").arg(line);
+            }
+            out += QStringLiteral(
+                "<tr><td bgcolor=\"#071C2F\">"
+                "<p dir=\"ltr\" align=\"left\" style=\"margin-top:0px; margin-bottom:0px; "
+                "color:#071C2F; font-family:'JetBrains Mono'; font-size:3pt;\">&nbsp;</p>"
+                "</td></tr></table>"
+                "<p dir=\"ltr\" align=\"left\" style=\"margin-top:0px; margin-bottom:0px; "
+                "font-size:4pt;\">&nbsp;</p>");
+            return out;
         }
         if (type == QLatin1String("table")) {
             const QVariantList headers = block.value(QStringLiteral("headers")).toList();
