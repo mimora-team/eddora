@@ -1,0 +1,115 @@
+name: Android APK Build
+
+on:
+  push:
+    branches:
+      - feature/android-package
+    paths:
+      - ".github/workflows/android-apk.yml"
+      - "CMakeLists.txt"
+      - "src/**"
+      - "qml/**"
+      - "resources.qrc"
+      - "resources/**"
+      - "packaging/android/**"
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.9.3"
+  ANDROID_NDK_VERSION: "27.2.12479018"
+
+jobs:
+  android-apk:
+    name: Android APK (arm64-v8a)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          echo "version=$(sed -n 's/^project(Eddora VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.1 platform-tools ndk;27.2.12479018'
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: android
+          arch: android_arm64_v8a
+          cache: true
+
+      - name: Configure, build and package APK
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_STORE_PASS }}
+          ANDROID_KEYSTORE_KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          android_sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
+          export ANDROID_SDK_ROOT="${android_sdk}"
+          export ANDROID_HOME="${android_sdk}"
+          export ANDROID_NDK_ROOT="${android_sdk}/ndk/${ANDROID_NDK_VERSION}"
+          signing=debug
+          deployment_type=Debug
+          sign_args=()
+          if [ -n "${ANDROID_KEYSTORE_BASE64}" ] && [ -n "${ANDROID_KEYSTORE_ALIAS}" ]; then
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/eddora-release.keystore"
+            export QT_ANDROID_KEYSTORE_PATH="${RUNNER_TEMP}/eddora-release.keystore"
+            export QT_ANDROID_KEYSTORE_ALIAS="${ANDROID_KEYSTORE_ALIAS}"
+            export QT_ANDROID_KEYSTORE_STORE_PASS="${ANDROID_KEYSTORE_STORE_PASS}"
+            export QT_ANDROID_KEYSTORE_KEY_PASS="${ANDROID_KEYSTORE_KEY_PASS}"
+            signing=release
+            deployment_type=Release
+            sign_args=(-DQT_ANDROID_SIGN_APK=ON)
+          fi
+          "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DANDROID_SDK_ROOT="${android_sdk}" \
+            -DANDROID_NDK_ROOT="${ANDROID_NDK_ROOT}" \
+            -DQT_ANDROID_DEPLOYMENT_TYPE="${deployment_type}" \
+            "${sign_args[@]}"
+          cmake --build build --target apk --parallel
+          test -f build/android-build/eddora.apk
+          mkdir -p dist
+          apk="dist/Eddora-${VERSION}-android-arm64-v8a.apk"
+          cp build/android-build/eddora.apk "${apk}"
+          (cd dist && sha256sum "$(basename "${apk}")" > SHA256SUMS.txt)
+          echo "APK=${apk}" >> "$GITHUB_ENV"
+          echo "SIGNING=${signing}" >> "$GITHUB_ENV"
+
+      - name: Publish build summary
+        run: |
+          set -euo pipefail
+          size=$(stat -c '%s' "${APK}")
+          checksum=$(cut -d' ' -f1 dist/SHA256SUMS.txt)
+          {
+            echo "## Android APK build"
+            echo ""
+            echo "- Version: \`${{ steps.version.outputs.version }}\`"
+            echo "- ABI: \`arm64-v8a\`"
+            echo "- Signing: \`${SIGNING}\`"
+            echo "- APK: \`${APK}\`"
+            echo "- Size: \`${size}\` bytes"
+            echo "- SHA-256: \`${checksum}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: |
+            dist/Eddora-*-android-arm64-v8a.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
