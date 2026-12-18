@@ -53,6 +53,7 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Formatting toolbar with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, and Redo.
   - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
   - Toggleable scroll sync in the editor and preview headers keeps both panes at the same relative scroll position while you scroll either one; the preference is remembered between sessions.
+  - A **Keyboard shortcuts** reference in the title-bar menu (also opened with `F1` or `Ctrl+/`) lists every shortcut by document, view, heading and formatting group.
   - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
   - Tooltips are aligned to the centre of their controls and flip above controls near the bottom edge.
 - **Desktop integration**
@@ -150,10 +151,13 @@ For example, this captures the opened title-bar menu with the Arabic sample:
 | Link | `Ctrl+K` |
 | Inline code | `Ctrl+E` |
 | Code block | `Ctrl+Shift+E` |
-| Write / Split / Read view | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` |
+| Heading 1 / 2 / 3 / 4 | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` |
+| Write / Split / Read view | `Ctrl+Shift+1` / `Ctrl+Shift+2` / `Ctrl+Shift+3` |
 | Cycle active pane direction | `Ctrl+Shift+X` |
 | Toggle theme | `Ctrl+Shift+D` |
 | Larger / smaller / reset text | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
+| Keyboard shortcuts | `F1` / `Ctrl+/` |
+| Close menu or dialog | `Esc` |
 | Undo / Redo (in the editor) | `Ctrl+Z` / `Ctrl+Y` |
 
 ## Written in Markdown
