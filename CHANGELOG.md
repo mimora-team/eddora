@@ -7,6 +7,24 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Android APK packaging for arm64-v8a (`packaging/android/` manifest,
+  launcher mipmaps and FileProvider paths; `dev.mimora.eddora` application id;
+  CMake Android target properties and version code derived from the project
+  version).
+- Android release job that builds `Eddora-<version>-android-arm64-v8a.apk`
+  with Qt 6.9.3 for Android, JDK 17, Android SDK 35 and NDK 27.2.12479018,
+  using optional `ANDROID_KEYSTORE_*` secrets for release signing and a
+  debug-signed fallback otherwise.
+- Compact touch layout for narrow Android windows: brand-only header,
+  horizontally scrollable formatting toolbar, stacked Split view with a
+  horizontal drag handle, safe-area insets and native platform window chrome.
+- Android Storage Access Framework `content://` document reading, writing and
+  save suggestions, plus preserved `content://` recent entries.
+- Android download card and platform summary on the landing page, with README
+  and contributor guide updates.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added

@@ -2,7 +2,7 @@
 
 **WRITE • ORGANIZE • EXPLORE**
 
-Eddora is a calm desktop Markdown editor built with **Qt 6 and QML**, shaped by Nordic clarity: deep Nordic-blue surfaces, an ivory-paper preview and restrained rune-gold details. It is designed from the start for right-to-left writing, using **Arabic** as the reference RTL language.
+Eddora is a calm Markdown editor for desktop and Android built with **Qt 6 and QML**, shaped by Nordic clarity: deep Nordic-blue surfaces, an ivory-paper preview and restrained rune-gold details. It is designed from the start for right-to-left writing, using **Arabic** as the reference RTL language.
 
 Eddora pairs a focused source editor with a live rendered preview, bundles **Vazirmatn** for Arabic/Persian prose, **Cormorant Garamond** for the wordmark and LTR display headings, and **JetBrains Mono** for code. The editor pane supports manual RTL/LTR direction, the preview follows the document automatically, and code blocks always stay left-to-right.
 
@@ -59,6 +59,10 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Frameless window with custom caption buttons, edge resizing, drag-to-move, and double-click to maximize. Window size and maximized state are remembered between sessions.
   - Open, save, save as, recent files, drag-and-drop a Markdown file onto the window, and an unsaved-changes guard with Save / Don't save / Cancel. The bundled Arabic and English samples remain available from the `--sample` command-line option.
   - Everything works offline; fonts, icons, logos, and samples are compiled into the executable.
+- **Android package**
+  - The same Qt Quick app packages as an arm64-v8a APK with a native launcher icon, `dev.mimora.eddora` application id, and Android manifest/FileProvider resources under `packaging/android/`.
+  - On phones the header and toolbar adapt to touch widths, the formatting toolbar scrolls horizontally, and Split view stacks the editor above the preview with a horizontal drag handle. Safe-area insets keep content clear of system bars on modern Android.
+  - The file picker reads and writes Storage Access Framework `content://` documents as well as local files, and the editor/preview, RTL, themes, and always-LTR code blocks behave the same as on desktop.
 
 ## Screenshots
 
@@ -108,6 +112,23 @@ cmake --build build
 ```
 
 For a standalone Windows folder, run `windeployqt build\eddora.exe` once. Runtime outputs are pinned to the build root for both single- and multi-config generators, so `build\eddora.exe` and `build\tst_markdown.exe` stay in stable paths.
+
+### Android package
+
+Requirements: Qt 6.9 for Android (`android_arm64_v8a`), JDK 17, Android SDK platform 35, build-tools 35.0.1, and NDK 27.2.12479018 (NDK 26.1 is also supported by Qt 6.9). The CMake target uses `packaging/android` as its package source overlay, sets the application id `dev.mimora.eddora`, and derives the Android version code from the project version.
+
+```bash
+export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+export ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+"$QT_ROOT_DIR/bin/qt-cmake" -S . -B build-android -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
+  -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT"
+cmake --build build-android --target apk
+# Output: build-android/android-build/eddora.apk
+```
+
+By default the CMake `release` deployment type produces an APK ready for release signing. To sign it, pass `-DQT_ANDROID_SIGN_APK=ON` and provide `QT_ANDROID_KEYSTORE_PATH`, `QT_ANDROID_KEYSTORE_ALIAS`, `QT_ANDROID_KEYSTORE_STORE_PASS`, and `QT_ANDROID_KEYSTORE_KEY_PASS`. Without a keystore, configure with `-DQT_ANDROID_DEPLOYMENT_TYPE=Debug` to produce an installable debug-signed APK. The release workflow does this automatically and switches to release signing when the `ANDROID_KEYSTORE_*` repository secrets are present.
 
 ### Tests
 
@@ -214,13 +235,14 @@ resources/
   icons/                   Eddora logo/ico/icns/png + Windows RC + Lucide + Mimora
   samples/                 welcome-ar.md and welcome-en.md
 packaging/
+  android/                 AndroidManifest, resources and launcher mipmaps
   windows/eddora.iss       Inno Setup installer definition
   linux/                   Desktop entry and launcher icon
   flatpak/                 AppStream metainfo
 dev.mimora.eddora.yml      Flatpak manifest (org.kde.Sdk//6.9)
 site/                      Static landing page for https://eddora.mimora.dev
 .github/workflows/
-  release.yml              Tag-triggered Windows/macOS/Linux release pipeline
+  release.yml              Tag-triggered Windows/macOS/Linux/Android release pipeline
   release-retry.yml        Retries failed release jobs when hosted runners are busy
   pages.yml                GitHub Pages deployment for site/
   pages-retry.yml          Retries failed landing-page deployments
@@ -242,13 +264,15 @@ Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/
 | macOS (Intel) | `Eddora-<version>-macos-x64.dmg` |
 | Linux (x86_64) | `Eddora-<version>-linux-x86_64.AppImage` |
 | Linux (x86_64) | `Eddora-<version>-linux-x86_64.flatpak` |
+| Android (arm64-v8a) | `Eddora-<version>-android-arm64-v8a.apk` |
 | Checksums | `SHA256SUMS.txt` |
 
 - **Windows:** `windeployqt --compiler-runtime` stages the Qt runtime, then `packaging/windows/eddora.iss` creates a per-user-capable installer with Start Menu/optional desktop shortcuts, license page and Eddora setup icon. `eddora.exe` embeds the multi-size `resources/icons/eddora.ico` and Mimora Team VERSIONINFO from `resources/icons/eddora.rc`.
 - **macOS:** the app bundle is built as `Eddora.app` with `eddora.icns`, deployed with `macdeployqt -qmldir=qml`, ad-hoc signed, and packed into a drag-to-Applications DMG. Both Intel (`x86_64`) and Apple-silicon (`arm64`) slices are cross-built on Intel runners from Qt's universal macOS package, which avoids waiting for constrained GitHub-hosted arm64 runners; tests run on the Intel slice. The app is not notarized unless Apple signing secrets are added. [`.github/workflows/release-retry.yml`](.github/workflows/release-retry.yml) automatically reruns failed release jobs up to three attempts for transient runner issues.
 - **Linux AppImage:** built on Ubuntu 22.04 with `linuxdeploy` and `linuxdeploy-plugin-qt`, using `packaging/linux/dev.mimora.eddora.desktop` and its 256px launcher icon.
 - **Linux Flatpak:** built from `dev.mimora.eddora.yml` on `org.kde.Sdk//6.9`; the CMake install rules ship the desktop entry, AppStream metainfo, hicolor icons and `LICENSE`.
-- Installer, DMG and AppImage artifacts are not commercially code-signed; Windows SmartScreen or Gatekeeper may ask for confirmation.
+- **Android:** built on Ubuntu 24.04 with Qt 6.9.3 for Android, JDK 17, Android SDK 35, build-tools 35.0.1 and NDK 27.2.12479018 via `qt-cmake` and the CMake `apk` target. The package overlays Qt's template with `packaging/android/AndroidManifest.xml`, launcher mipmaps and FileProvider paths. The APK is debug-signed unless the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, `ANDROID_KEYSTORE_STORE_PASS`, and `ANDROID_KEYSTORE_KEY_PASS` repository secrets are provided, in which case it is release-signed with `QT_ANDROID_SIGN_APK=ON`.
+- Installer, DMG and AppImage artifacts are not commercially code-signed; Windows SmartScreen or Gatekeeper may ask for confirmation. Android APKs are installable with "Unknown sources" enabled on the device.
 
 ## Landing page (GitHub Pages)
 
@@ -278,7 +302,8 @@ python -m http.server 8000 --directory site
 - **Editor highlighting and code blocks:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. It also applies left-to-right block formatting to fenced code lines so they render LTR and left-aligned even inside an RTL editor paragraph. Formatting commands operate on plain text ranges and keep the Markdown source portable.
 - **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and derives each block's direction from the parser output while its empty state follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction and explicit block-level direction/alignment to every paragraph, and overrides fenced code block lines to LTR/left-aligned block formats; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport. Scroll sync is a persisted `App.syncScroll` preference; scrolling either pane emits `userScrolled()` and the other pane applies the same normalized scroll ratio.
 - **Tooltips and window state:** all custom tooltips go through `AppToolTip`, which centres the popup on its control and flips it above when near the bottom of the window. `AppController` persists the last windowed size and maximized state in `QSettings` and restores them on startup.
-- **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
+- **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions. On Android the window uses native platform chrome instead of the frameless caption buttons.
+- **Android layout and files:** `Main.qml` detects Android via `Qt.platform.os` and switches to a compact touch layout below 900 px: brand-only header, horizontally flickable formatting toolbar, and vertically stacked Split panes. `AppController` exposes `QWindow::safeAreaMargins()` (Qt 6.9+) as `App.safeArea*` so the shell clears system bars. `DocumentController` preserves `content://` document URIs from Android's Storage Access Framework for reading, saving, suggestions, and recent files instead of reducing them to local paths.
 
 ## Copyright and licenses
 

@@ -1,7 +1,7 @@
 {
   "name": "Eddora — A Thoughtful Markdown Editor",
   "short_name": "Eddora",
-  "description": "Write your own saga with Eddora, a focused desktop Markdown editor featuring live preview, RTL and LTR support, syntax highlighting, and offline writing.",
+  "description": "Write your own saga with Eddora, a focused Markdown editor for desktop and Android featuring live preview, RTL and LTR support, syntax highlighting, and offline writing.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#071B2D",

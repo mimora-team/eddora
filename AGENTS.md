@@ -29,9 +29,9 @@ Record any future adaptation of a strong default under
 
 ## Project
 
-**Eddora** is a desktop Markdown editor built with **Qt 6 and QML**, with
-first-class right-to-left (RTL) writing support. Its brand promise is
-`WRITE • ORGANIZE • EXPLORE`: a calm Nordic interface with an ivory-paper
+**Eddora** is a Markdown editor for desktop and Android built with **Qt 6 and
+QML**, with first-class right-to-left (RTL) writing support. Its brand promise
+is `WRITE • ORGANIZE • EXPLORE`: a calm Nordic interface with an ivory-paper
 preview, deep Nordic blue surfaces and restrained rune-gold details.
 
 Core capabilities:
@@ -52,6 +52,10 @@ Core capabilities:
   drag and drop, formatting toolbar (including H3/H4 and table insertion),
   shortcuts, zoom, wrap toggle, aligned tooltips, scroll-synchronized editor
   and preview panes, and a draggable editor/preview splitter.
+- Android package: an arm64-v8a APK built from the same QML app with a compact
+  touch layout, stacked split view, safe-area margins, Android Storage Access
+  Framework `content://` file support, native launcher icons and a native
+  window on Android instead of the frameless desktop caption buttons.
 
 ## Git workflow (mandatory)
 
@@ -272,6 +276,7 @@ tests/tst_markdown.cpp    Qt Test coverage for parser, preferences and document 
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
 resources/icons/          Eddora SVG/PNG/ICO/ICNS logos + Windows RC + Lucide + Mimora
 resources/samples/        welcome-ar.md and welcome-en.md
+packaging/android/        AndroidManifest.xml, strings, FileProvider paths and mipmap launcher icons
 packaging/windows/        eddora.iss Inno Setup installer definition
 packaging/linux/          dev.mimora.eddora.desktop + launcher PNG for AppImage
 packaging/flatpak/        dev.mimora.eddora.metainfo.xml for AppStream
@@ -327,6 +332,21 @@ Implementation guardrails:
 - QSettings uses organization/application name `Eddora`; test runs must set
   `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
   preferences.
+- Android packaging lives in `packaging/android/` and is wired in
+  `CMakeLists.txt` under `if(ANDROID)` via `QT_ANDROID_PACKAGE_SOURCE_DIR` and
+  `QT_ANDROID_PACKAGE_NAME` (`dev.mimora.eddora`). Keep the app icon mipmaps
+  regenerated from `resources/icons/eddora-icon-dark.svg`, keep the manifest's
+  version placeholders, and keep the main desktop-only Linux install rules and
+  Qt Test target excluded from Android builds.
+- Android UI: `Main.qml` uses `Qt.platform.os === "android"` for native window
+  chrome and `width < 900` for the compact touch layout (brand-only header,
+  flickable formatting toolbar, vertically stacked Split view). Keep
+  `App.safeArea*` margins applied to the root shell. On Android do not use
+  frameless caption buttons or `startSystemMove`/`startSystemResize`.
+- Android file I/O: `DocumentController` must preserve non-file URIs such as
+  Storage Access Framework `content://` paths (no `QDir::cleanPath` on them),
+  read/write them through `QFile`, and use the URI for save suggestions and
+  recent files rather than converting to a local path.
 - When renaming the target or module, update `CMakeLists.txt`, `src/main.cpp`,
   `README.md`, `AGENTS.md`, tests, resources and the deploy/test commands in
   one feature branch. `build/` is disposable and may be regenerated.
@@ -342,9 +362,13 @@ Implementation guardrails:
 
 - `.github/workflows/release.yml` runs on `v*` tags (and manual dispatch) and
   publishes the Windows installer (`Eddora-<version>-windows-x64-setup.exe`),
-  macOS arm64/x64 DMGs, Linux AppImage and Flatpak bundle plus
-  `SHA256SUMS.txt`. Keep the workflow YAML valid and its artifact names in sync
-  with `site/` download suffixes and README.
+  macOS arm64/x64 DMGs, Linux AppImage and Flatpak bundle, Android arm64-v8a
+  APK (`Eddora-<version>-android-arm64-v8a.apk`) plus `SHA256SUMS.txt`. Keep
+  the workflow YAML valid and its artifact names in sync with `site/` download
+  suffixes and README. The Android job uses Qt 6.9.3 `android_arm64_v8a`, JDK
+  17, Android SDK 35/build-tools 35.0.1 and NDK 27.2.12479018; it builds a
+  debug-signed APK unless the `ANDROID_KEYSTORE_*` secrets are configured, in
+  which case it sets `QT_ANDROID_SIGN_APK=ON` and builds release-signed.
 - `.github/workflows/release-retry.yml` reruns failed jobs of a failed `Release`
   run while its attempt count is below three, covering transient GitHub-hosted
   runner failures. Keep macOS builds on `macos-15-intel` and cross-build the

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eddora — A Thoughtful Markdown Editor</title>
-  <meta name="description" content="Write your own saga with Eddora, a focused desktop Markdown editor featuring live preview, RTL and LTR support, syntax highlighting, and offline writing on Windows, macOS, and Linux.">
+  <meta name="description" content="Write your own saga with Eddora, a focused Markdown editor featuring live preview, RTL and LTR support, syntax highlighting, and offline writing on Windows, macOS, Linux, and Android.">
   <meta name="author" content="Mimora Team">
   <meta name="theme-color" content="#071B2D">
   <link rel="canonical" href="https://eddora.mimora.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Eddora">
   <meta property="og:title" content="Eddora — Write your own saga.">
-  <meta property="og:description" content="A thoughtful desktop Markdown editor with live preview, RTL and LTR support, syntax highlighting, and offline writing on Windows, macOS, and Linux.">
+  <meta property="og:description" content="A thoughtful Markdown editor with live preview, RTL and LTR support, syntax highlighting, and offline writing on Windows, macOS, Linux, and Android.">
   <meta property="og:url" content="https://eddora.mimora.dev/">
   <meta property="og:image" content="https://eddora.mimora.dev/assets/og-image.png?v=20261218">
   <meta property="og:image:width" content="1200">
@@ -134,7 +134,7 @@
             </a>
           </div>
           <ul class="hero-facts" aria-label="Eddora at a glance">
-            <li>Windows, macOS, and Linux</li>
+            <li>Windows, macOS, Linux, and Android</li>
             <li>Works completely offline</li>
             <li>Light and dark themes</li>
             <li>First-class RTL and LTR support</li>
@@ -396,12 +396,13 @@
         <div class="section-heading section-heading--split">
           <div>
             <p class="section-kicker"><span class="section-num">06</span> Cross-platform</p>
-            <h2 id="platforms-title">One writing experience. Every desktop.</h2>
+            <h2 id="platforms-title">One writing experience. Every screen.</h2>
           </div>
           <div class="section-aside">
             <p>
-              Eddora is built for the desktop you already use. Choose the release format that fits
-              your system and keep the same focused writing space wherever you work.
+              Eddora is built for the desktop and Android device you already use. Choose the
+              release format that fits your system and keep the same focused writing space
+              wherever you work.
             </p>
           </div>
         </div>
@@ -421,6 +422,11 @@
             <span class="platform-index">03</span>
             <h3>Linux</h3>
             <p>Flatpak &amp; AppImage · x86_64</p>
+          </article>
+          <article class="platform-item">
+            <span class="platform-index">04</span>
+            <h3>Android</h3>
+            <p>APK · arm64-v8a</p>
           </article>
         </div>
       </div>
@@ -534,7 +540,8 @@
           </div>
           <div class="download-aside">
             <p>
-              Download Eddora for your desktop and create a writing space that feels like your own.
+              Download Eddora for your desktop or Android device and create a writing space that
+              feels like your own.
             </p>
             <p class="release-line">Latest release on GitHub: <strong id="release-version">v1.3.0</strong></p>
             <p>
@@ -586,7 +593,7 @@
             <p class="fine-print">Drag Eddora into Applications. Ad-hoc signed; not notarized by Apple.</p>
           </article>
 
-          <article class="download-card download-card--wide">
+          <article class="download-card">
             <div class="download-card-head">
               <span class="platform-mark" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.7 0 4.3 2 4.3 5v2H19a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h2.7V7c0-3 1.6-5 4.3-5z" /><path d="M8 9h8M9.5 3.5 7 7M14.5 3.5 17 7" /><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" /><path d="M12 13.2v4" /></svg>
@@ -599,7 +606,7 @@
             <p class="fine-print">Install with <code>flatpak install --user ./Eddora-*.flatpak</code>.</p>
           </article>
 
-          <article class="download-card download-card--wide">
+          <article class="download-card">
             <div class="download-card-head">
               <span class="platform-mark" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.7 0 4.3 2 4.3 5v2H19a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h2.7V7c0-3 1.6-5 4.3-5z" /><path d="M8 9h8M9.5 3.5 7 7M14.5 3.5 17 7" /><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" /><path d="M12 13.2v4" /></svg>
@@ -609,6 +616,19 @@
             <p class="platform-meta">x86_64 · Portable AppImage</p>
             <a class="btn btn-secondary btn-block" href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-linux-x86_64.AppImage" rel="noopener">Download AppImage</a>
             <p class="fine-print">Make it executable and run it directly from your file manager or a terminal.</p>
+          </article>
+
+          <article class="download-card">
+            <div class="download-card-head">
+              <span class="platform-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></svg>
+              </span>
+              <span class="download-label">Android</span>
+            </div>
+            <h3>Android</h3>
+            <p class="platform-meta">arm64-v8a · APK</p>
+            <a class="btn btn-primary btn-block" href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-android-arm64-v8a.apk" rel="noopener">Download APK</a>
+            <p class="fine-print">Install on an arm64 Android device with file-install permission enabled. Built for Android 9 or newer.</p>
           </article>
         </div>
 
@@ -631,7 +651,7 @@
           <span class="brand-name">Eddora</span>
         </a>
         <p class="footer-tagline">Write your own saga.</p>
-        <p class="footer-description">A thoughtful desktop Markdown editor for writing, editing, and exploring ideas.</p>
+        <p class="footer-description">A thoughtful Markdown editor for desktop and Android: writing, editing, and exploring ideas.</p>
       </div>
 
       <nav class="footer-links" aria-label="Explore">
@@ -650,6 +670,7 @@
         <a href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-macos-x64.dmg" rel="noopener">macOS Intel</a>
         <a href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-linux-x86_64.flatpak" rel="noopener">Linux Flatpak</a>
         <a href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-linux-x86_64.AppImage" rel="noopener">Linux AppImage</a>
+        <a href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-android-arm64-v8a.apk" rel="noopener">Android APK</a>
       </nav>
 
       <div class="footer-mimora">
@@ -663,7 +684,7 @@
     </div>
     <div class="wrap footer-bottom">
       <span>© 2026 <a href="https://mimora.dev" rel="noopener">Mimora Team</a>. All rights reserved.</span>
-      <span>Eddora — a thoughtful Markdown editor for every desktop.</span>
+      <span>Eddora — a thoughtful Markdown editor for desktop and Android.</span>
     </div>
   </footer>
 
