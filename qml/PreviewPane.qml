@@ -91,6 +91,47 @@ Rectangle {
         return -1;
     }
 
+    function blockLine(index) {
+        const block = blocks[index];
+        return block && block.line !== undefined ? block.line : 0;
+    }
+
+    function blockLineSpan(index) {
+        const start = blockLine(index);
+        const next = index + 1 < blocks.length ? blockLine(index + 1) : start + 1;
+        return Math.max(1, next - start);
+    }
+
+    function blockIndexForLine(line) {
+        let low = 0;
+        let high = blocks.length - 1;
+        while (low < high) {
+            const mid = Math.ceil((low + high) / 2);
+            if (blockLine(mid) <= line)
+                low = mid;
+            else
+                high = mid - 1;
+        }
+        return low;
+    }
+
+    function topSourceLine() {
+        if (!scroll || blocks.length === 0)
+            return 0;
+        if (scroll.contentY <= -scroll.topMargin + 0.5)
+            return blockLine(0);
+        const index = firstVisibleIndex();
+        if (index < 0)
+            return blockLine(0);
+        let fraction = 0;
+        const item = scroll.itemAtIndex(index);
+        if (item && item.height > 0) {
+            fraction = (scroll.contentY - item.y) / item.height;
+            fraction = Math.max(0, Math.min(1, fraction));
+        }
+        return blockLine(index) + fraction * blockLineSpan(index);
+    }
+
     function applyScrollRatio(ratio) {
         if (!scroll || blocks.length === 0)
             return;
@@ -103,11 +144,13 @@ Rectangle {
             scroll.positionViewAtEnd();
             return;
         }
-        const position = clamped * blocks.length;
-        let index = Math.floor(position);
-        if (index >= blocks.length)
-            index = blocks.length - 1;
-        const fraction = position - index;
+        const totalLines = Math.max(2, Doc.lineCount);
+        const targetLine = clamped * (totalLines - 1);
+        const index = blockIndexForLine(targetLine);
+        if (index < 0 || index >= blocks.length)
+            return;
+        const fraction = Math.max(0, Math.min(1,
+            (targetLine - blockLine(index)) / blockLineSpan(index)));
         scroll.positionViewAtIndex(index, ListView.Beginning);
         const item = scroll.itemAtIndex(index);
         if (item && item.height > 0 && fraction > 0)
@@ -129,9 +172,9 @@ Rectangle {
         finishScrollToken(token);
     }
 
-    // The ListView estimates contentHeight for uncreated delegates, so a pixel
-    // ratio drifts on large documents. Derive the relative position from the
-    // visible block index instead, which stays stable while delegates load.
+    // The ListView estimates contentHeight for uncreated delegates, so syncing
+    // uses the source line at the viewport's top. Editor and preview then map
+    // to the same document position even when block heights differ.
     function scrollRatio() {
         if (!scroll || blocks.length <= 1)
             return 0;
@@ -139,16 +182,8 @@ Rectangle {
             return 0;
         if (scroll.atYEnd)
             return 1;
-        const index = firstVisibleIndex();
-        if (index < 0)
-            return 0;
-        const item = scroll.itemAtIndex(index);
-        let fraction = 0;
-        if (item && item.height > 0) {
-            fraction = (scroll.contentY - item.y) / item.height;
-            fraction = Math.max(0, Math.min(1, fraction));
-        }
-        return Math.max(0, Math.min(1, (index + fraction) / blocks.length));
+        const totalLines = Math.max(2, Doc.lineCount);
+        return Math.max(0, Math.min(1, topSourceLine() / (totalLines - 1)));
     }
 
     function setScrollRatio(ratio) {
