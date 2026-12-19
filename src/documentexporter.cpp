@@ -356,6 +356,40 @@ tbody tr:nth-child(even) { background: #F3F1E8; }
 hr { border: 0; border-top: 1px solid #DDD8CB; margin: 24px 0; }
 figure.image-block { margin: 20px 0; text-align: center; }
 figure.image-block img { max-width: 100%; height: auto; border-radius: 10px; }
+.mermaid-card {
+  margin: 18px 0;
+  overflow: hidden;
+  direction: ltr;
+  background: #FFFDF9;
+  border: 1px solid #DDD8CB;
+  border-radius: 11px;
+}
+.mermaid-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  background: #ECE8DD;
+  border-bottom: 1px solid #DDD8CB;
+  color: #536273;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.mermaid-dots { display: inline-flex; gap: 5px; }
+.mermaid-body {
+  padding: 20px 16px;
+  text-align: center;
+  background: #FFFDF9;
+}
+.mermaid-body svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.mermaid-error {
+  margin: 0 0 10px;
+  color: #B4443F;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.86em;
+}
 )CSS");
     css.replace(QLatin1String("@@TEXT@@"), p.text);
     css.replace(QLatin1String("@@SECONDARY@@"), p.secondary);
@@ -526,6 +560,45 @@ public:
         return resource.url;
     }
 
+    QString registerPdfSvg(const QString &svg, qreal naturalWidth, qreal naturalHeight,
+                           PdfContext &ctx, int *outWidth, int *outHeight) const
+    {
+        if (svg.trimmed().isEmpty())
+            return QString();
+        QSvgRenderer renderer(svg.toUtf8());
+        if (!renderer.isValid())
+            return QString();
+        QSizeF defaultSize = renderer.defaultSize();
+        if (!defaultSize.isValid() || defaultSize.width() <= 0 || defaultSize.height() <= 0)
+            defaultSize = QSizeF(naturalWidth, naturalHeight);
+        const qreal natWidth = naturalWidth > 0 ? naturalWidth : std::max<qreal>(1.0, defaultSize.width());
+        const qreal natHeight = naturalHeight > 0 ? naturalHeight : std::max<qreal>(1.0, defaultSize.height());
+        const qreal logicalWidth = std::min<qreal>(natWidth, m_pdfImageMaxWidth);
+        const int width = qMax(1, qRound(logicalWidth));
+        const int height = qMax(1, qRound(logicalWidth * natHeight / natWidth));
+        const int renderWidth = qMin(2400, width * 2);
+        const qreal scale = qreal(renderWidth) / qreal(width);
+        const int renderHeight = qMax(1, qRound(height * scale));
+
+        QImage image(renderWidth, renderHeight, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        painter.setRenderHint(QPainter::TextAntialiasing, true);
+        renderer.render(&painter, QRectF(0, 0, renderWidth, renderHeight));
+        painter.end();
+
+        PdfImage resource;
+        resource.url = QStringLiteral("eddora-svg://%1").arg(ctx.images.size());
+        resource.image = image;
+        ctx.images.append(resource);
+        if (outWidth)
+            *outWidth = width;
+        if (outHeight)
+            *outHeight = height;
+        return resource.url;
+    }
+
     QString preparePdfInline(const QString &html, PdfContext &ctx) const
     {
         static const QRegularExpression imgRe(QStringLiteral("<img\\b[^>]*>"),
@@ -627,6 +700,29 @@ public:
             const int level = items.first().toMap().value(QStringLiteral("level")).toInt();
             return QStringLiteral("<div class=\"list-block\"%1>%2</div>")
                 .arg(dirAttr(rtl), renderHtmlList(items, index, level));
+        }
+        if (type == QLatin1String("mermaid")) {
+            const QString svg = block.value(QStringLiteral("svg")).toString();
+            if (!svg.isEmpty()) {
+                return QStringLiteral(
+                    "<figure class=\"mermaid-card\"><div class=\"mermaid-header\" dir=\"ltr\">"
+                    "<span class=\"mermaid-dots\" aria-hidden=\"true\">"
+                    "<span class=\"code-dot gold\"></span>"
+                    "<span class=\"code-dot\"></span>"
+                    "<span class=\"code-dot\"></span>"
+                    "</span><span>MERMAID</span></div>"
+                    "<div class=\"mermaid-body\">%1</div></figure>").arg(svg);
+            }
+            QVariantMap fallback = block;
+            fallback.insert(QStringLiteral("type"), QStringLiteral("code"));
+            fallback.insert(QStringLiteral("lang"), QStringLiteral("mermaid"));
+            QString html = renderHtmlBlock(fallback, depth);
+            const QString error = block.value(QStringLiteral("error")).toString();
+            if (!error.isEmpty()) {
+                html.prepend(QStringLiteral("<p class=\"mermaid-error\" dir=\"ltr\">%1</p>")
+                                 .arg(escapeHtml(error)));
+            }
+            return html;
         }
         if (type == QLatin1String("code")) {
             const QString language = block.value(QStringLiteral("lang")).toString();
@@ -855,6 +951,35 @@ public:
                                 preparePdfInline(item.value(QStringLiteral("html")).toString(), ctx));
             }
             return out;
+        }
+        if (type == QLatin1String("mermaid")) {
+            const QString svg = block.value(QStringLiteral("svg")).toString();
+            if (!svg.isEmpty()) {
+                int width = 0;
+                int height = 0;
+                const QString resource = registerPdfSvg(svg,
+                                                        block.value(QStringLiteral("svgWidth")).toReal(),
+                                                        block.value(QStringLiteral("svgHeight")).toReal(),
+                                                        ctx, &width, &height);
+                if (!resource.isEmpty()) {
+                    return QStringLiteral("<p dir=\"ltr\" align=\"center\">"
+                                          "<img src=\"%1\" width=\"%2\" height=\"%3\" /></p>")
+                        .arg(resource)
+                        .arg(width)
+                        .arg(height);
+                }
+            }
+            const QString error = block.value(QStringLiteral("error")).toString();
+            QVariantMap fallback = block;
+            fallback.insert(QStringLiteral("type"), QStringLiteral("code"));
+            fallback.insert(QStringLiteral("lang"), QStringLiteral("mermaid"));
+            QString html = renderPdfBlock(fallback, ctx, depth);
+            if (!error.isEmpty()) {
+                html.prepend(QStringLiteral("<p dir=\"ltr\" align=\"left\" style=\"margin-top:0px; "
+                                            "margin-bottom:6px; color:#B4443F; font-size:9pt;\">%1</p>")
+                                 .arg(escapeHtml(error)));
+            }
+            return html;
         }
         if (type == QLatin1String("code")) {
             const QString language = block.value(QStringLiteral("lang")).toString();

@@ -1,5 +1,7 @@
 #include "markdownparser.h"
 
+#include "mermaidrenderer.h"
+
 #include <QHash>
 #include <QRegularExpression>
 #include <QSet>
@@ -32,6 +34,14 @@ struct Palette
     QString hlFunction;
     QString hlTag;
     QString hlProperty;
+    QString mermaidBg = QStringLiteral("#FFFDF9");
+    QString mermaidFg = QStringLiteral("#0B2239");
+    QString mermaidLine = QStringLiteral("#7C8B98");
+    QString mermaidAccent = QStringLiteral("#B18A24");
+    QString mermaidMuted = QStringLiteral("#536273");
+    QString mermaidSurface = QStringLiteral("#F4F1E8");
+    QString mermaidBorder = QStringLiteral("#C6BEAD");
+    QString mermaidFont = QStringLiteral("Vazirmatn");
 };
 
 Palette paletteFromMap(const QVariantMap &m)
@@ -53,6 +63,14 @@ Palette paletteFromMap(const QVariantMap &m)
     p.hlFunction = m.value(QStringLiteral("hlFunction"), QStringLiteral("#88B8F0")).toString();
     p.hlTag = m.value(QStringLiteral("hlTag"), QStringLiteral("#E58AA8")).toString();
     p.hlProperty = m.value(QStringLiteral("hlProperty"), QStringLiteral("#F0C27A")).toString();
+    p.mermaidBg = m.value(QStringLiteral("mermaidBg"), p.mermaidBg).toString();
+    p.mermaidFg = m.value(QStringLiteral("mermaidFg"), p.mermaidFg).toString();
+    p.mermaidLine = m.value(QStringLiteral("mermaidLine"), p.mermaidLine).toString();
+    p.mermaidAccent = m.value(QStringLiteral("mermaidAccent"), p.mermaidAccent).toString();
+    p.mermaidMuted = m.value(QStringLiteral("mermaidMuted"), p.mermaidMuted).toString();
+    p.mermaidSurface = m.value(QStringLiteral("mermaidSurface"), p.mermaidSurface).toString();
+    p.mermaidBorder = m.value(QStringLiteral("mermaidBorder"), p.mermaidBorder).toString();
+    p.mermaidFont = m.value(QStringLiteral("mermaidFont"), p.mermaidFont).toString();
     return p;
 }
 
@@ -977,6 +995,35 @@ private:
         QString code = codeLines.join(QLatin1Char('\n'));
         if (code.endsWith(QLatin1Char('\n')))
             code.chop(1);
+
+        if (lang == QLatin1String("mermaid")) {
+            QVariantMap theme;
+            theme.insert(QStringLiteral("mermaidBg"), p.mermaidBg);
+            theme.insert(QStringLiteral("mermaidFg"), p.mermaidFg);
+            theme.insert(QStringLiteral("mermaidLine"), p.mermaidLine);
+            theme.insert(QStringLiteral("mermaidAccent"), p.mermaidAccent);
+            theme.insert(QStringLiteral("mermaidMuted"), p.mermaidMuted);
+            theme.insert(QStringLiteral("mermaidSurface"), p.mermaidSurface);
+            theme.insert(QStringLiteral("mermaidBorder"), p.mermaidBorder);
+            theme.insert(QStringLiteral("mermaidFont"), p.mermaidFont);
+            const MermaidRenderResult rendered = MermaidRenderer::render(code, theme);
+            QVariantMap block;
+            block.insert(QStringLiteral("type"), QStringLiteral("mermaid"));
+            block.insert(QStringLiteral("lang"), lang);
+            block.insert(QStringLiteral("code"), code);
+            block.insert(QStringLiteral("html"), highlightCodeHtml(code, lang));
+            block.insert(QStringLiteral("rtl"), false);
+            block.insert(QStringLiteral("svg"), rendered.svg);
+            block.insert(QStringLiteral("error"), rendered.error);
+            block.insert(QStringLiteral("svgWidth"), rendered.width);
+            block.insert(QStringLiteral("svgHeight"), rendered.height);
+            if (!rendered.svg.isEmpty()) {
+                block.insert(QStringLiteral("svgUrl"),
+                             QStringLiteral("data:image/svg+xml;base64,%1")
+                                 .arg(QString::fromLatin1(rendered.svg.toUtf8().toBase64())));
+            }
+            return block;
+        }
 
         QVariantMap block;
         block.insert(QStringLiteral("type"), QStringLiteral("code"));
