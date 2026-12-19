@@ -68,11 +68,11 @@ Rectangle {
             return;
         }
         const length = sourceText.length;
-        // Keep the editor responsive on large documents while still refreshing
-        // the preview promptly after typing pauses.
-        rebuildTimer.interval = length > 500000 ? 520
-                              : (length > 200000 ? 360
-                              : (length > 80000 ? 180 : 65));
+        // Keep the editor responsive and avoid rebuilding the preview between
+        // individual keystrokes, which makes the visible blocks flicker.
+        rebuildTimer.interval = length > 500000 ? 650
+                              : (length > 200000 ? 520
+                              : (length > 80000 ? 420 : 320));
         rebuildTimer.restart();
     }
 
