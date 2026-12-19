@@ -40,6 +40,9 @@ Core capabilities:
   nested lists, task lists, GFM tables, images, rules and code blocks.
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
   an RTL document.
+- Mermaid diagrams: fenced ```` ```mermaid ```` blocks render offline to inline
+  SVG on Qt's QJSEngine, with themed diagram cards, copy-source action, source
+  fallback on errors, and inline SVG in HTML/PDF exports.
 - RTL support: manual `Auto`, `RTL` and `LTR` direction for the editor pane;
   the preview detects direction per paragraph/block automatically and cannot be
   switched manually; the surrounding chrome, menus and dialogs stay fixed LTR;
@@ -258,6 +261,7 @@ src/appcontroller.*       Persisted preferences, clipboard, safe URL opening
 src/documentcontroller.*  Multi-tab document state, file I/O, recents, stats, auto-RTL
 src/documentexporter.*    Self-contained HTML and PDF export builder
 src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
+src/mermaidrenderer.*     Offline Mermaid-to-SVG renderer on QJSEngine
 src/markdownhighlighter.* Editor QSyntaxHighlighter
 src/editorbridge.*        Attaches highlighter and text direction to the TextArea
 qml/Main.qml              Frameless window, header, toolbar, tabs, workspace, dialogs
@@ -268,6 +272,7 @@ qml/PreviewPane.qml       Live preview, scroll sync and debounced parser schedul
 qml/BlockView.qml         Recursive per-block direction rendering (headings, lists, quotes)
 qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
 qml/CodeBlock.qml         Forced-LTR code block card with copy action
+qml/MermaidBlock.qml      Mermaid diagram card, copy action and error fallback
 qml/TableBlock.qml        GFM table renderer
 qml/AppToolTip.qml        Centred themed tooltip with bottom-edge flipping
 qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
@@ -275,6 +280,7 @@ tests/tst_markdown.cpp    Qt Test coverage for parser, preferences and document 
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
 resources/icons/          Eddora SVG/PNG/ICO/ICNS logos + Windows RC + Lucide + Mimora
 resources/samples/        welcome-ar.md and welcome-en.md
+resources/vendor/         Bundled Mermaid JS renderer + third-party licenses
 packaging/windows/        eddora.iss Inno Setup installer definition
 packaging/linux/          dev.mimora.eddora.desktop + launcher PNG for AppImage
 packaging/flatpak/        dev.mimora.eddora.metainfo.xml for AppStream
@@ -308,6 +314,12 @@ Implementation guardrails:
   (`Text.AlignLeft` becomes visually right-aligned in RTL); code and table
   cells explicitly disable mirroring where literal LTR or left/right semantics
   are required.
+- Fenced `mermaid` blocks render offline through the bundled
+  `resources/vendor/mermaid-renderer.js` on QJSEngine; `MermaidRenderer` strips
+  web-font imports and CSS variables, inlines Nordic paper colors and emits
+  self-contained SVG. The diagram card stays LTR and falls back to the source
+  with an error message when rendering fails. Keep vendor licenses and
+  `resources/vendor/README.md` current; never load a CDN or external renderer.
 - Scroll sync is stored as `App.syncScroll`. Both pane headers expose the same
   toggle; scrolling either pane emits `userScrolled()` and the other pane
   applies the same normalized `scrollRatio()` via `setScrollRatio()`, with an
@@ -323,10 +335,11 @@ Implementation guardrails:
   heading hierarchy, bold/italic/strikethrough, inline code, links and dark
   Nordic code blocks in Write and Split modes.
 - `DocumentExporter` reuses `MarkdownParser` block/inline HTML so exported HTML
-  and PDF match the preview's safe links, LTR code and per-block direction.
-  HTML export is a single file with inline paper CSS and local images embedded
-  as base64 data URIs; PDF export uses `QTextDocument`/`QPdfWriter` with A4
-  pages, bundled fonts and embedded image resources.
+  and PDF match the preview's safe links, LTR code, Mermaid diagrams and
+  per-block direction. HTML export is a single file with inline paper CSS,
+  inline Mermaid SVG and local images embedded as base64 data URIs; PDF export
+  uses `QTextDocument`/`QPdfWriter` with A4 pages, bundled fonts, rendered SVG
+  diagram images and embedded image resources.
 - Editor formatting commands must keep the Markdown source portable and use
   Arabic placeholders when the editor direction is RTL. The toolbar includes
   H1-H4 headings and a table-layout insertion button. `EditorBridge` clears the

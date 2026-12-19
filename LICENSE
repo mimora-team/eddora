@@ -17,7 +17,14 @@ are used under their own licenses:
 - Vazirmatn (Saber Rastikerdar) — SIL Open Font License 1.1.
 - Cormorant Garamond (Christian Thalmann) — SIL Open Font License 1.1.
 - JetBrains Mono (JetBrains) — SIL Open Font License 1.1.
-- Lucide icons — ISC License.
+- Lucide icons - ISC License.
+- beautiful-mermaid (Craft Docs, https://github.com/lukilabs/beautiful-mermaid) - MIT License.
+- elkjs (Kieler project, https://github.com/kieler/elkjs) - Eclipse Public License 2.0.
+- entities (Felix Böhm, https://github.com/fb55/entities) - BSD 2-Clause License.
+
+The bundled Mermaid renderer JavaScript and its license texts live under
+resources/vendor/; see resources/vendor/README.md for versions and the source
+patches used for QJSEngine compatibility.
 
 The Mimora name, wordmark and emblem are the property of Mimora Team and are
 used from the official Mimora brand package:
