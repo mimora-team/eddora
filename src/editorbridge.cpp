@@ -2,6 +2,8 @@
 
 #include "markdownhighlighter.h"
 
+#include <QEvent>
+#include <QMouseEvent>
 #include <QQuickTextDocument>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -10,8 +12,6 @@
 #include <QVector>
 
 namespace {
-
-constexpr int kCodeBlockDirectionProperty = QTextFormat::UserProperty + 1;
 
 int leadingSpaces(const QString &text)
 {
@@ -52,26 +52,105 @@ bool isClosingFence(const QString &text, QChar fenceChar, int run)
     return text.mid(sp + length).trimmed().isEmpty();
 }
 
+QChar fenceCharForKind(quint8 kind)
+{
+    return kind == 1 ? QLatin1Char('`') : QLatin1Char('~');
+}
+
+bool isRtlLetter(QChar ch)
+{
+    const ushort u = ch.unicode();
+    return (u >= 0x0590 && u <= 0x08FF) || (u >= 0xFB1D && u <= 0xFDFF)
+           || (u >= 0xFE70 && u <= 0xFEFF);
+}
+
+bool isLatinLetter(QChar ch)
+{
+    const ushort u = ch.unicode();
+    return (u >= 0x0041 && u <= 0x005A) || (u >= 0x0061 && u <= 0x007A)
+           || (u >= 0x00C0 && u <= 0x024F);
+}
+
+bool hasRtlFirstStrong(const QString &text)
+{
+    for (const QChar ch : text) {
+        if (isRtlLetter(ch))
+            return true;
+        if (isLatinLetter(ch))
+            return false;
+    }
+    return false;
+}
+
 } // namespace
 
 EditorBridge::EditorBridge(QObject *parent)
     : QObject(parent)
 {
     m_directionTimer.setSingleShot(true);
-    connect(&m_directionTimer, &QTimer::timeout, this, &EditorBridge::applyBlockDirections);
+    connect(&m_directionTimer, &QTimer::timeout, this, [this]() {
+        m_directionTimer.stop();
+        const bool full = m_fullDirectionRefresh;
+        int from = 0;
+        int to = 0;
+        bool haveRange = false;
+        if (!full && m_hasPendingChange) {
+            from = m_pendingFrom;
+            to = m_pendingTo;
+            haveRange = true;
+        }
+        m_fullDirectionRefresh = false;
+        m_hasPendingChange = false;
+        if (full || !haveRange)
+            applyBlockDirections(true, 0, 0);
+        else
+            applyBlockDirections(false, from, to);
+    });
 }
 
 void EditorBridge::attach(QQuickTextDocument *quickDocument, const QVariantMap &palette,
                           const QString &monoFamily)
 {
+    if (m_editorObject) {
+        restoreMouseSelectionMode();
+        m_editorObject->removeEventFilter(this);
+        m_editorObject = nullptr;
+    }
     if (m_document)
         disconnect(m_document, nullptr, this, nullptr);
     if (m_highlighter)
         delete m_highlighter.data();
+    m_directionTimer.stop();
     m_document = quickDocument ? quickDocument->textDocument() : nullptr;
+    m_hasPendingChange = false;
+    m_fullDirectionRefresh = false;
+    m_fenceStates.clear();
+
     if (!m_document)
         return;
 
+    QObject *editorObject = quickDocument->parent();
+    if (editorObject
+            && editorObject->metaObject()->indexOfProperty("mouseSelectionMode") >= 0) {
+        m_editorObject = editorObject;
+        m_editorObject->installEventFilter(this);
+    }
+
+    connect(m_document, &QTextDocument::contentsChange, this,
+            [this](int position, int charsRemoved, int charsAdded) {
+                Q_UNUSED(charsRemoved);
+                if (m_applyingBlockFormats)
+                    return;
+                const int end = position + charsAdded;
+                if (!m_hasPendingChange) {
+                    m_pendingFrom = position;
+                    m_pendingTo = end;
+                    m_hasPendingChange = true;
+                } else {
+                    m_pendingFrom = qMin(m_pendingFrom, position);
+                    m_pendingTo = qMax(m_pendingTo, end);
+                }
+            });
     connect(m_document, &QTextDocument::contentsChanged, this, [this]() {
         if (!m_applyingBlockFormats)
             scheduleBlockDirections();
@@ -81,7 +160,7 @@ void EditorBridge::attach(QQuickTextDocument *quickDocument, const QVariantMap &
     m_highlighter->setMonoFamily(monoFamily);
     m_highlighter->setPalette(palette);
     applyDirection();
-    scheduleBlockDirections();
+    queueDirectionUpdate(true);
 }
 
 void EditorBridge::setPalette(const QVariantMap &palette)
@@ -96,7 +175,10 @@ void EditorBridge::setRtl(bool rtl)
         return;
     m_rtl = rtl;
     applyDirection();
-    applyBlockDirections();
+    m_directionTimer.stop();
+    m_hasPendingChange = false;
+    m_fullDirectionRefresh = false;
+    applyBlockDirections(true, 0, 0);
 }
 
 void EditorBridge::setBasePixelSize(int pixelSize)
@@ -108,7 +190,10 @@ void EditorBridge::setBasePixelSize(int pixelSize)
 void EditorBridge::refreshLayout()
 {
     applyDirection();
-    applyBlockDirections();
+    m_directionTimer.stop();
+    m_hasPendingChange = false;
+    m_fullDirectionRefresh = false;
+    applyBlockDirections(true, 0, 0);
 }
 
 void EditorBridge::clearUndoHistory()
@@ -117,16 +202,64 @@ void EditorBridge::clearUndoHistory()
         m_document->clearUndoRedoStacks();
 }
 
+QPoint EditorBridge::cursorLineColumn(int position) const
+{
+    if (!m_document)
+        return QPoint(1, 1);
+    const int maxPosition = qMax(0, m_document->characterCount() - 1);
+    const int clamped = qBound(0, position, maxPosition);
+    const QTextBlock block = m_document->findBlock(clamped);
+    if (!block.isValid())
+        return QPoint(1, 1);
+    return QPoint(block.blockNumber() + 1, clamped - block.position() + 1);
+}
+
+bool EditorBridge::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == m_editorObject) {
+        if (event->type() == QEvent::MouseButtonDblClick) {
+            const auto *mouseEvent = static_cast<QMouseEvent *>(event);
+            if (mouseEvent->button() == Qt::LeftButton) {
+                // Qt Quick's word-wise drag extension rejects RTL lines because
+                // it compares the visual word bounds in the wrong order. Using
+                // SelectWords for the duration of the double-click drag keeps
+                // word selection working in both RTL and LTR paragraphs while
+                // ordinary single-click drags remain character-based.
+                if (!m_wordSelectionOverride) {
+                    m_wordSelectionOverride = true;
+                    watched->setProperty("mouseSelectionMode", 1);
+                }
+            }
+        } else if (event->type() == QEvent::MouseButtonRelease) {
+            const auto *mouseEvent = static_cast<QMouseEvent *>(event);
+            if (mouseEvent->button() == Qt::LeftButton)
+                restoreMouseSelectionMode();
+        } else if (event->type() == QEvent::FocusOut) {
+            restoreMouseSelectionMode();
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+void EditorBridge::restoreMouseSelectionMode()
+{
+    if (!m_wordSelectionOverride)
+        return;
+    m_wordSelectionOverride = false;
+    if (m_editorObject)
+        m_editorObject->setProperty("mouseSelectionMode", 0);
+}
+
 void EditorBridge::applyDirection()
 {
     if (!m_document)
         return;
     QTextOption option = m_document->defaultTextOption();
     const Qt::LayoutDirection direction = m_rtl ? Qt::RightToLeft : Qt::LeftToRight;
-    if (option.textDirection() != direction) {
-        option.setTextDirection(direction);
-        m_document->setDefaultTextOption(option);
-    }
+    if (option.textDirection() == direction)
+        return;
+    option.setTextDirection(direction);
+    m_document->setDefaultTextOption(option);
     // Existing block layouts keep the direction they were created with, so
     // invalidate them to make Qt Quick re-lay out every paragraph.
     m_document->markContentsDirty(0, m_document->characterCount());
@@ -134,57 +267,170 @@ void EditorBridge::applyDirection()
 
 void EditorBridge::scheduleBlockDirections()
 {
-    m_directionTimer.start();
+    queueDirectionUpdate(false);
 }
 
-void EditorBridge::applyBlockDirections()
+void EditorBridge::queueDirectionUpdate(bool full)
+{
+    if (full)
+        m_fullDirectionRefresh = true;
+    if (!m_directionTimer.isActive())
+        m_directionTimer.start();
+}
+
+void EditorBridge::applyBlockDirections(bool fullRequested, int fromPosition, int toPosition)
 {
     if (!m_document || m_applyingBlockFormats)
         return;
 
+    const int blockCount = m_document->blockCount();
+    if (blockCount <= 0) {
+        m_fenceStates.clear();
+        return;
+    }
+
+    const int documentLength = m_document->characterCount();
+    const int maxPosition = qMax(0, documentLength - 1);
+    int firstBlockNumber = 0;
+    int lastChangedBlockNumber = blockCount - 1;
+    bool full = fullRequested || m_fenceStates.isEmpty();
+
+    if (!full) {
+        const int startPos = qBound(0, fromPosition, maxPosition);
+        const int endPos = qBound(0, toPosition, maxPosition);
+        firstBlockNumber = m_document->findBlock(startPos).blockNumber();
+        lastChangedBlockNumber = m_document->findBlock(endPos).blockNumber();
+        if (firstBlockNumber > lastChangedBlockNumber)
+            lastChangedBlockNumber = firstBlockNumber;
+        if (firstBlockNumber >= blockCount)
+            firstBlockNumber = blockCount - 1;
+        if (lastChangedBlockNumber >= blockCount)
+            lastChangedBlockNumber = blockCount - 1;
+        if (firstBlockNumber > 0 && firstBlockNumber > m_fenceStates.size())
+            full = true;
+    }
+
+    if (full) {
+        firstBlockNumber = 0;
+        lastChangedBlockNumber = blockCount - 1;
+    }
+
     struct Change {
         int blockNumber = 0;
-        bool code = false;
         bool rtl = false;
     };
     QVector<Change> changes;
-    bool inFence = false;
-    QChar fenceChar;
-    int fenceRun = 0;
+    QVector<FenceState> updatedStates;
+    updatedStates.reserve(blockCount - firstBlockNumber);
 
-    for (QTextBlock block = m_document->begin(); block.isValid(); block = block.next()) {
+    FenceState state;
+    if (firstBlockNumber > 0 && firstBlockNumber <= m_fenceStates.size())
+        state = m_fenceStates.at(firstBlockNumber - 1);
+
+    const int oldBlockCount = m_fenceStates.size();
+    const int blockDelta = blockCount - oldBlockCount;
+    int stopBlockNumber = blockCount - 1;
+    bool stoppedEarly = false;
+
+    for (int blockNumber = firstBlockNumber; blockNumber < blockCount; ++blockNumber) {
+        const QTextBlock block = m_document->findBlockByNumber(blockNumber);
+        if (!block.isValid())
+            break;
         const QString text = block.text();
+
         bool isCodeLine = false;
-        if (inFence) {
+        FenceState nextState;
+        if (state.kind != 0) {
             isCodeLine = true;
-            if (isClosingFence(text, fenceChar, fenceRun))
-                inFence = false;
+            if (isClosingFence(text, fenceCharForKind(state.kind), state.run))
+                nextState = FenceState();
+            else
+                nextState = state;
         } else {
-            QChar openChar;
-            int openRun = 0;
-            if (matchFenceOpen(text, openChar, openRun)) {
+            QChar fenceChar;
+            int fenceRun = 0;
+            if (matchFenceOpen(text, fenceChar, fenceRun)) {
                 isCodeLine = true;
-                inFence = true;
-                fenceChar = openChar;
-                fenceRun = openRun;
+                nextState.kind = fenceChar == QLatin1Char('`') ? 1 : 2;
+                nextState.run = fenceRun;
             }
         }
 
-        const QTextBlockFormat format = block.blockFormat();
-        const bool hasMarker = format.property(kCodeBlockDirectionProperty).toBool();
-        const bool desiredCode = isCodeLine;
         const bool desiredRtl = !isCodeLine && m_rtl;
-        const Qt::LayoutDirection desiredDirection = desiredRtl ? Qt::RightToLeft : Qt::LeftToRight;
-        // AlignAbsolute keeps the physical edge fixed regardless of paragraph
-        // direction, so RTL paragraphs stay right-aligned and code stays left.
+        const Qt::LayoutDirection desiredDirection = desiredRtl ? Qt::RightToLeft
+                                                               : Qt::LeftToRight;
         const Qt::Alignment desiredAlignment = desiredRtl
                                                    ? (Qt::AlignRight | Qt::AlignAbsolute)
                                                    : Qt::AlignLeft;
-        if (hasMarker != desiredCode
-                || format.layoutDirection() != desiredDirection
-                || format.alignment() != desiredAlignment) {
-            changes.append({ block.blockNumber(), desiredCode, desiredRtl });
+        const QTextBlockFormat format = block.blockFormat();
+        const Qt::Alignment currentAlignment = format.alignment();
+        const Qt::LayoutDirection currentDirection = format.layoutDirection();
+        // A default block format inherits the document direction, but an auto
+        // block direction also follows the paragraph's first strong character.
+        // Leave it untouched only when it already resolves to the desired LTR
+        // direction; RTL or Arabic-first blocks need an explicit direction.
+        const bool directionMatches = currentDirection == desiredDirection
+                                      || (!m_rtl && desiredDirection == Qt::LeftToRight
+                                          && currentDirection == Qt::LayoutDirectionAuto
+                                          && !hasRtlFirstStrong(text));
+        const bool alignmentMatches = desiredRtl
+                                          ? currentAlignment == desiredAlignment
+                                          : (currentAlignment == Qt::Alignment()
+                                             || currentAlignment == desiredAlignment);
+        if (!directionMatches || !alignmentMatches)
+            changes.append({ blockNumber, desiredRtl });
+
+        updatedStates.append(nextState);
+        state = nextState;
+
+        if (!full && blockNumber >= lastChangedBlockNumber) {
+            const int oldIndex = blockNumber - blockDelta;
+            if (oldIndex >= 0 && oldIndex < oldBlockCount
+                    && m_fenceStates.at(oldIndex) == nextState) {
+                stopBlockNumber = blockNumber;
+                stoppedEarly = true;
+                break;
+            }
         }
+    }
+
+    if (full) {
+        m_fenceStates = updatedStates;
+        if (m_fenceStates.size() < blockCount)
+            m_fenceStates.resize(blockCount);
+    } else if (stoppedEarly) {
+        const int tailOldStart = qMax(0, (stopBlockNumber + 1) - blockDelta);
+        QVector<FenceState> rebuilt;
+        rebuilt.reserve(blockCount);
+        const int prefixCount = qMin(firstBlockNumber, oldBlockCount);
+        if (prefixCount > 0)
+            rebuilt.append(m_fenceStates.constBegin(), m_fenceStates.constBegin() + prefixCount);
+        rebuilt.append(updatedStates);
+        if (tailOldStart < oldBlockCount)
+            rebuilt.append(m_fenceStates.constBegin() + tailOldStart, m_fenceStates.constEnd());
+        if (rebuilt.size() < blockCount) {
+            const FenceState last = rebuilt.isEmpty() ? FenceState() : rebuilt.constLast();
+            while (rebuilt.size() < blockCount)
+                rebuilt.append(last);
+        } else if (rebuilt.size() > blockCount) {
+            rebuilt.resize(blockCount);
+        }
+        m_fenceStates = rebuilt;
+    } else {
+        QVector<FenceState> rebuilt;
+        rebuilt.reserve(blockCount);
+        const int prefixCount = qMin(firstBlockNumber, oldBlockCount);
+        if (prefixCount > 0)
+            rebuilt.append(m_fenceStates.constBegin(), m_fenceStates.constBegin() + prefixCount);
+        rebuilt.append(updatedStates);
+        if (rebuilt.size() < blockCount) {
+            const FenceState last = rebuilt.isEmpty() ? FenceState() : rebuilt.constLast();
+            while (rebuilt.size() < blockCount)
+                rebuilt.append(last);
+        } else if (rebuilt.size() > blockCount) {
+            rebuilt.resize(blockCount);
+        }
+        m_fenceStates = rebuilt;
     }
 
     if (changes.isEmpty())
@@ -198,14 +444,12 @@ void EditorBridge::applyBlockDirections()
         if (!block.isValid())
             continue;
         QTextBlockFormat format = block.blockFormat();
-        if (change.code) {
-            format.setProperty(kCodeBlockDirectionProperty, true);
+        if (change.rtl) {
+            format.setLayoutDirection(Qt::RightToLeft);
+            format.setAlignment(Qt::AlignRight | Qt::AlignAbsolute);
+        } else {
             format.setLayoutDirection(Qt::LeftToRight);
             format.setAlignment(Qt::AlignLeft);
-        } else {
-            format.clearProperty(kCodeBlockDirectionProperty);
-            format.setLayoutDirection(change.rtl ? Qt::RightToLeft : Qt::LeftToRight);
-            format.setAlignment(change.rtl ? (Qt::AlignRight | Qt::AlignAbsolute) : Qt::AlignLeft);
         }
         cursor.setPosition(block.position());
         cursor.setBlockFormat(format);

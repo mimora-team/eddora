@@ -339,6 +339,9 @@ Window {
     Component.onCompleted: {
         restoreWindowState();
         windowStateReady = true;
+        // Attach the highlighter and direction bridge before loading the
+        // document so the initial text is styled in a single pass.
+        editorPane.prepare();
         editorPane.loadText(Doc.text);
         Qt.callLater(function() {
             previewPane.scrollToTop();

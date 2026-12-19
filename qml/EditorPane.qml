@@ -12,6 +12,7 @@ Rectangle {
     readonly property bool paneRtl: Theme.editorRtl
     readonly property bool readingMode: App.viewMode === "preview"
     property bool applyingScroll: false
+    property bool prepared: false
     property int cursorLine: 1
     property int cursorColumn: 1
 
@@ -121,11 +122,9 @@ Rectangle {
     }
 
     function updateCursorInfo() {
-        const pos = editor.cursorPosition;
-        const before = editor.text.substring(0, pos);
-        const lines = before.split("\n");
-        cursorLine = lines.length;
-        cursorColumn = lines[lines.length - 1].length + 1;
+        const info = Editor.cursorLineColumn(editor.cursorPosition);
+        cursorLine = info.x;
+        cursorColumn = info.y;
     }
 
     // -----------------------------------------------------------------------
@@ -392,12 +391,20 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: {
+    function prepare() {
+        if (prepared)
+            return;
+        prepared = true;
+        const wasLoading = loading;
+        loading = true;
         Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
         Editor.setBasePixelSize(fontPx);
         Editor.setRtl(paneRtl);
+        loading = wasLoading;
         updateCursorInfo();
     }
+
+    Component.onCompleted: prepare()
 
     // -----------------------------------------------------------------------
     // Pane header
