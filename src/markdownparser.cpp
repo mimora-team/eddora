@@ -997,6 +997,12 @@ private:
 
         while (i < n) {
             const QString &line = lines.at(i);
+            const int startLine = i;
+            auto appendBlock = [&](QVariantMap block) {
+                if (depth == 0)
+                    block.insert(QStringLiteral("line"), startLine);
+                blocks.append(block);
+            };
 
             if (isBlankLine(line)) {
                 ++i;
@@ -1009,7 +1015,7 @@ private:
                 QChar fenceChar;
                 QString info;
                 if (matchFenceOpen(line, indent, fenceChar, run, info)) {
-                    blocks.append(parseCodeBlock(lines, i, depth));
+                    appendBlock(parseCodeBlock(lines, i, depth));
                     continue;
                 }
             }
@@ -1024,7 +1030,7 @@ private:
                     block.insert(QStringLiteral("level"), level);
                     block.insert(QStringLiteral("html"), m_inline.render(content.trimmed()));
                     block.insert(QStringLiteral("rtl"), detectTextRtl(content));
-                    blocks.append(block);
+                    appendBlock(block);
                     ++i;
                     continue;
                 }
@@ -1034,7 +1040,7 @@ private:
             if (isThematicBreak(line)) {
                 QVariantMap block;
                 block.insert(QStringLiteral("type"), QStringLiteral("hr"));
-                blocks.append(block);
+                appendBlock(block);
                 ++i;
                 continue;
             }
@@ -1076,7 +1082,7 @@ private:
                     block.insert(QStringLiteral("type"), QStringLiteral("quote"));
                     block.insert(QStringLiteral("blocks"), parseBlocks(quoteLines, depth + 1));
                     block.insert(QStringLiteral("rtl"), detectTextRtl(quoteLines.join(QLatin1Char('\n'))));
-                    blocks.append(block);
+                    appendBlock(block);
                     continue;
                 }
             }
@@ -1106,7 +1112,7 @@ private:
                     block.insert(QStringLiteral("code"), code);
                     block.insert(QStringLiteral("html"), highlightCodeHtml(code, QString()));
                     block.insert(QStringLiteral("rtl"), false);
-                    blocks.append(block);
+                    appendBlock(block);
                     continue;
                 }
             }
@@ -1123,7 +1129,7 @@ private:
                         block.insert(QStringLiteral("type"), QStringLiteral("list"));
                         block.insert(QStringLiteral("items"), items);
                         block.insert(QStringLiteral("rtl"), items.first().toMap().value(QStringLiteral("rtl")).toBool());
-                        blocks.append(block);
+                        appendBlock(block);
                         continue;
                     }
                 }
@@ -1137,7 +1143,7 @@ private:
                     const QStringList headerCells = splitTableRow(line);
                     if (headerCells.size() == aligns.size() && !headerCells.isEmpty()) {
                         QVariantMap block = parseTable(lines, i, headerCells, aligns, depth);
-                        blocks.append(block);
+                        appendBlock(block);
                         continue;
                     }
                 }
@@ -1152,7 +1158,7 @@ private:
                 block.insert(QStringLiteral("level"), level);
                 block.insert(QStringLiteral("html"), m_inline.render(line.trimmed()));
                 block.insert(QStringLiteral("rtl"), detectTextRtl(line));
-                blocks.append(block);
+                appendBlock(block);
                 i += 2;
                 continue;
             }
@@ -1173,13 +1179,13 @@ private:
                 const QString raw = paraLines.join(QLatin1Char('\n'));
                 const QVariantMap image = imageBlockOrEmpty(raw);
                 if (!image.isEmpty()) {
-                    blocks.append(image);
+                    appendBlock(image);
                 } else {
                     QVariantMap block;
                     block.insert(QStringLiteral("type"), QStringLiteral("paragraph"));
                     block.insert(QStringLiteral("html"), m_inline.render(raw));
                     block.insert(QStringLiteral("rtl"), detectTextRtl(raw));
-                    blocks.append(block);
+                    appendBlock(block);
                 }
                 continue;
             }
