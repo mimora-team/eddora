@@ -78,6 +78,10 @@
     <file alias="licenses/JetBrainsMono-OFL.txt">resources/fonts/JetBrainsMono-OFL.txt</file>
     <file alias="samples/welcome-en.md">resources/samples/welcome-en.md</file>
     <file alias="samples/welcome-ar.md">resources/samples/welcome-ar.md</file>
+    <file alias="vendor/mermaid-renderer.js">resources/vendor/mermaid-renderer.js</file>
+    <file alias="licenses/beautiful-mermaid-MIT.txt">resources/vendor/beautiful-mermaid.LICENSE.txt</file>
+    <file alias="licenses/elkjs-EPL-2.0.md">resources/vendor/elkjs.LICENSE.md</file>
+    <file alias="licenses/entities-BSD-2-Clause.txt">resources/vendor/entities.LICENSE.txt</file>
   </qresource>
 </RCC>
 
