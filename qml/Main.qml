@@ -17,6 +17,7 @@ Window {
 
     readonly property int headerHeight: 54
     readonly property int toolbarHeight: 50
+    readonly property int tabBarHeight: 42
     readonly property int statusHeight: 34
     readonly property int windowControlsWidth: 132
     readonly property int brandMenuWidth: 316
@@ -29,6 +30,7 @@ Window {
     property real brandMenuX: 20
     property real brandMenuY: 64
     property bool confirmOpen: false
+    property bool closingWindow: false
     property var pendingAction: null
     property var pendingAfterSave: null
     property bool aboutOpen: false
@@ -163,6 +165,7 @@ Window {
     function closeOverlays() {
         if (confirmOpen) {
             confirmOpen = false;
+            closingWindow = false;
             pendingAction = null;
             pendingAfterSave = null;
         }
@@ -188,6 +191,7 @@ Window {
 
     function cancelConfirm() {
         confirmOpen = false;
+        closingWindow = false;
         pendingAction = null;
         pendingAfterSave = null;
         if (App.viewMode !== "preview")
@@ -199,6 +203,8 @@ Window {
         const action = pendingAction;
         pendingAction = null;
         pendingAfterSave = null;
+        if (window.closingWindow && Doc.dirty)
+            Doc.discardChanges();
         if (action)
             action();
     }
@@ -274,19 +280,58 @@ Window {
 
     function beginNew() {
         brandMenuOpen = false;
-        guardUnsaved(function() {
-            Doc.newDocument();
-            Qt.callLater(function() {
-                previewPane.scrollToTop();
-                if (App.viewMode !== "preview")
-                    editorPane.focusEditor();
+        Doc.newTab();
+        afterDocumentLoaded();
+    }
+
+    function selectTab(index) {
+        brandMenuOpen = false;
+        if (index === Doc.currentTab)
+            return;
+        Doc.selectTab(index);
+        afterDocumentLoaded();
+    }
+
+    function requestCloseTab(index) {
+        const tabs = Doc.tabs;
+        if (index < 0 || index >= tabs.length)
+            return;
+        const closingActive = index === Doc.currentTab;
+        if (tabs[index].dirty) {
+            if (!closingActive) {
+                Doc.selectTab(index);
+                afterDocumentLoaded();
+            }
+            guardUnsaved(function() {
+                Doc.closeTab(index);
+                window.afterDocumentLoaded();
             });
-        });
+            return;
+        }
+        Doc.closeTab(index);
+        if (closingActive)
+            afterDocumentLoaded();
+    }
+
+    function beginWindowClose() {
+        closingWindow = true;
+        const tabs = Doc.tabs;
+        for (let i = 0; i < tabs.length; ++i) {
+            if (tabs[i].dirty) {
+                if (Doc.currentTab !== i)
+                    Doc.selectTab(i);
+                guardUnsaved(function() { window.beginWindowClose(); });
+                return;
+            }
+        }
+        closingWindow = false;
+        forceClose = true;
+        window.close();
     }
 
     function beginOpenDialog() {
         brandMenuOpen = false;
-        guardUnsaved(function() { openDialog.open(); });
+        openDialog.open();
     }
 
     function afterDocumentLoaded() {
@@ -299,10 +344,8 @@ Window {
 
     function loadRecent(path) {
         brandMenuOpen = false;
-        guardUnsaved(function() {
-            if (Doc.loadFilePath(path))
-                afterDocumentLoaded();
-        });
+        if (Doc.openFilePath(path))
+            afterDocumentLoaded();
     }
 
     onWidthChanged: {
@@ -327,12 +370,9 @@ Window {
 
     onClosing: function(close) {
         saveWindowStateNow();
-        if (!forceClose && Doc.dirty) {
+        if (!forceClose && Doc.dirtyTabCount > 0) {
             close.accepted = false;
-            guardUnsaved(function() {
-                forceClose = true;
-                window.close();
-            });
+            beginWindowClose();
         }
     }
 
@@ -407,6 +447,9 @@ Window {
 
     Shortcut { sequence: StandardKey.New; enabled: !window.modalBlocking; onActivated: window.beginNew() }
     Shortcut { sequence: StandardKey.Open; enabled: !window.modalBlocking; onActivated: window.beginOpenDialog() }
+    Shortcut { sequence: "Ctrl+W"; enabled: !window.modalBlocking; onActivated: window.requestCloseTab(Doc.currentTab) }
+    Shortcut { sequence: "Ctrl+Tab"; enabled: !window.modalBlocking; onActivated: window.selectTab((Doc.currentTab + 1) % Math.max(1, Doc.tabCount)) }
+    Shortcut { sequence: "Ctrl+Shift+Tab"; enabled: !window.modalBlocking; onActivated: window.selectTab((Doc.currentTab + Math.max(1, Doc.tabCount) - 1) % Math.max(1, Doc.tabCount)) }
     Shortcut { sequence: StandardKey.Save; enabled: !window.modalBlocking; onActivated: window.saveDocument() }
     Shortcut { sequence: StandardKey.SaveAs; enabled: !window.modalBlocking; onActivated: window.saveAsDocument() }
     Shortcut { sequence: "Ctrl+Shift+H"; enabled: !window.modalBlocking; onActivated: window.beginExportHtml() }
@@ -447,7 +490,7 @@ Window {
         currentFolder: Doc.folderUrl
         onAccepted: {
             window.brandMenuOpen = false;
-            if (Doc.loadFile(selectedFile))
+            if (Doc.openFile(selectedFile))
                 window.afterDocumentLoaded();
         }
     }
@@ -460,7 +503,10 @@ Window {
         nameFilters: ["Markdown files (*.md)", "All files (*)"]
         currentFolder: Doc.folderUrl
         onAccepted: window.handleSaveAccepted()
-        onRejected: window.pendingAfterSave = null
+        onRejected: {
+            window.pendingAfterSave = null;
+            window.closingWindow = false;
+        }
     }
 
     FileDialog {
@@ -727,7 +773,7 @@ Window {
 
                     IconButton {
                         icon: "file-plus"
-                        tooltip: "New document  ·  Ctrl+N"
+                        tooltip: "New tab  ·  Ctrl+N"
                         onClicked: window.beginNew()
                     }
                     IconButton {
@@ -864,14 +910,25 @@ Window {
         }
 
         // ===================================================================
-        // Workspace: editor / preview with a draggable splitter
+        // Workspace: document tabs, editor / preview with a draggable splitter
         // ===================================================================
+        DocumentTabs {
+            id: documentTabs
+            x: 12
+            y: window.headerHeight + window.toolbarHeight
+            width: shell.width - 24
+            height: window.tabBarHeight
+            onTabSelected: function(index) { window.selectTab(index) }
+            onTabCloseRequested: function(index) { window.requestCloseTab(index) }
+            onNewTabRequested: window.beginNew()
+        }
+
         Item {
             id: workspaceArea
             x: 0
-            y: window.headerHeight + window.toolbarHeight
+            y: window.headerHeight + window.toolbarHeight + window.tabBarHeight
             width: shell.width
-            height: shell.height - window.headerHeight - window.toolbarHeight - window.statusHeight
+            height: shell.height - window.headerHeight - window.toolbarHeight - window.tabBarHeight - window.statusHeight
 
             Item {
                 id: stage
@@ -1207,7 +1264,7 @@ Window {
 
                         MenuRow {
                             icon: "file-plus"
-                            title: "New document"
+                            title: "New tab"
                             shortcut: "Ctrl+N"
                             onClicked: window.beginNew()
                         }
@@ -1233,6 +1290,15 @@ Window {
                             onClicked: {
                                 window.brandMenuOpen = false;
                                 window.saveAsDocument();
+                            }
+                        }
+                        MenuRow {
+                            icon: "x"
+                            title: "Close tab"
+                            shortcut: "Ctrl+W"
+                            onClicked: {
+                                window.brandMenuOpen = false;
+                                window.requestCloseTab(Doc.currentTab);
                             }
                         }
 
@@ -1692,10 +1758,12 @@ Window {
                 {
                     title: "DOCUMENT",
                     items: [
-                        { label: "New document", keys: "Ctrl+N" },
+                        { label: "New tab", keys: "Ctrl+N" },
                         { label: "Open file…", keys: "Ctrl+O" },
                         { label: "Save", keys: "Ctrl+S" },
                         { label: "Save as…", keys: "Ctrl+Shift+S" },
+                        { label: "Close tab", keys: "Ctrl+W" },
+                        { label: "Next / previous tab", keys: "Ctrl+Tab / Ctrl+Shift+Tab" },
                         { label: "Export as HTML…", keys: "Ctrl+Shift+H" },
                         { label: "Export as PDF…", keys: "Ctrl+Shift+P" },
                         { label: "Quit", keys: "Ctrl+Q" }
@@ -2157,10 +2225,8 @@ Window {
                 if (drop.hasUrls && drop.urls.length > 0) {
                     drop.accept(Qt.CopyAction);
                     const url = drop.urls[0];
-                    window.guardUnsaved(function() {
-                        if (Doc.loadFile(url))
-                            window.afterDocumentLoaded();
-                    });
+                    if (Doc.openFile(url))
+                        window.afterDocumentLoaded();
                 }
             }
         }

@@ -513,6 +513,80 @@ private slots:
         QCOMPARE(windowsDoc.lineCount(), 4);
     }
 
+    void multiTabDocumentsKeepIndependentState()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+
+        DocumentController doc;
+        doc.loadWelcome("en");
+        QCOMPARE(doc.tabCount(), 1);
+        doc.updateText(QStringLiteral("First tab"));
+
+        doc.newTab();
+        QCOMPARE(doc.tabCount(), 2);
+        QCOMPARE(doc.currentTab(), 1);
+        QVERIFY(doc.text().isEmpty());
+        QVERIFY(!doc.dirty());
+        doc.updateText(QStringLiteral("Second tab"));
+        QCOMPARE(doc.dirtyTabCount(), 2);
+        QCOMPARE(doc.tabs().size(), 2);
+        const QVariantMap secondTab = doc.tabs().at(1).toMap();
+        QCOMPARE(secondTab.value("fileName").toString(), QStringLiteral("Untitled.md"));
+        QVERIFY(secondTab.value("dirty").toBool());
+        QVERIFY(secondTab.value("active").toBool());
+        QVERIFY(!doc.tabs().at(0).toMap().value("active").toBool());
+
+        doc.selectTab(0);
+        QCOMPARE(doc.currentTab(), 0);
+        QCOMPARE(doc.text(), QStringLiteral("First tab"));
+        QVERIFY(doc.tabs().at(0).toMap().value("active").toBool());
+
+        const QString firstPath = dir.filePath(QStringLiteral("first"));
+        QVERIFY(doc.saveFile(QUrl::fromLocalFile(firstPath)));
+        QCOMPARE(doc.tabs().at(0).toMap().value("fileName").toString(), QStringLiteral("first.md"));
+        QVERIFY(!doc.tabs().at(0).toMap().value("dirty").toBool());
+        QCOMPARE(doc.dirtyTabCount(), 1);
+
+        // Discarding marks only the active tab clean without erasing its text.
+        doc.selectTab(1);
+        QVERIFY(doc.dirty());
+        doc.discardChanges();
+        QVERIFY(!doc.dirty());
+        QCOMPARE(doc.text(), QStringLiteral("Second tab"));
+        QCOMPARE(doc.dirtyTabCount(), 0);
+        doc.selectTab(0);
+
+        // Opening an already-open file focuses its existing tab.
+        QVERIFY(doc.openFilePath(QDir(dir.path()).absoluteFilePath(QStringLiteral("first.md"))));
+        QCOMPARE(doc.currentTab(), 0);
+        QCOMPARE(doc.tabCount(), 2);
+
+        // Opening a new file adds a tab and keeps the others intact.
+        const QString secondPath = dir.filePath(QStringLiteral("second.md"));
+        QFile secondFile(secondPath);
+        QVERIFY(secondFile.open(QIODevice::WriteOnly));
+        secondFile.write("\xD8\xB3\xD9\x84\xD8\xA7\xD9\x85 \xD8\xAF\xD9\x86\xDB\x8C\xD8\xA7");
+        secondFile.close();
+        QVERIFY(doc.openFile(QUrl::fromLocalFile(secondPath)));
+        QCOMPARE(doc.tabCount(), 3);
+        QCOMPARE(doc.fileName(), QStringLiteral("second.md"));
+        QVERIFY(doc.autoRtl());
+        QCOMPARE(doc.tabs().at(1).toMap().value("fileName").toString(), QStringLiteral("Untitled.md"));
+
+        // Closing the active tab activates a neighbour; closing every tab
+        // leaves a fresh untitled document rather than an empty window.
+        const int active = doc.currentTab();
+        QVERIFY(doc.closeTab(active));
+        QCOMPARE(doc.tabCount(), 2);
+        QVERIFY(doc.closeTab(0));
+        QVERIFY(doc.closeTab(0));
+        QCOMPARE(doc.tabCount(), 1);
+        QVERIFY(doc.text().isEmpty());
+        QVERIFY(!doc.dirty());
+        QCOMPARE(doc.currentTab(), 0);
+    }
+
     void suggestedExportPath()
     {
         DocumentController doc;

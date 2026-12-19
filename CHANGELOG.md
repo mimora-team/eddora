@@ -7,6 +7,21 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Multi-tab editing: each tab keeps its own document text, file path, dirty
+  state and detected direction, with a Nordic tab strip for switching,
+  closing, dirty markers and opening new tabs.
+- `Ctrl+W` closes the active tab, `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle tabs,
+  opening an already-open file focuses its existing tab, and the
+  unsaved-changes guard walks through every dirty tab before closing the
+  window.
+
+### Changed
+
+- `Ctrl+N` opens a new tab; opening files, recents and dropped files reuse a
+  pristine tab or open a new tab instead of replacing the active document.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added

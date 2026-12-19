@@ -61,7 +61,8 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Export as an A4 PDF with per-block RTL/LTR direction, Arabic shaping, syntax-highlighted code blocks and resolved local images.
 - **Desktop integration**
   - Frameless window with custom caption buttons, edge resizing, drag-to-move, and double-click to maximize. Window size and maximized state are remembered between sessions.
-  - Open, save, save as, recent files, drag-and-drop a Markdown file onto the window, and an unsaved-changes guard with Save / Don't save / Cancel. The bundled Arabic and English samples remain available from the `--sample` command-line option.
+  - Multi-tab editing: `Ctrl+N` opens a new tab, `Ctrl+O`, recents and drag-and-drop reuse a pristine tab or open a new one, and clicking an already-open file focuses its tab. Each tab keeps its own text, file path, dirty state and direction, switches with `Ctrl+Tab` / `Ctrl+Shift+Tab`, and closes with `Ctrl+W` or its hover close button.
+  - Save, save as, recent files, and an unsaved-changes guard with Save / Don't save / Cancel that also walks through every dirty tab before the window closes. The bundled Arabic and English samples remain available from the `--sample` command-line option.
   - Everything works offline; fonts, icons, logos, and samples are compiled into the executable.
 
 ## Screenshots
@@ -119,7 +120,7 @@ For a standalone Windows folder, run `windeployqt build\eddora.exe` once. Runtim
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt Test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
+The Qt Test suite covers multi-tab document state and switching, Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
@@ -145,8 +146,10 @@ For example, this captures the opened title-bar menu with the Arabic sample:
 
 | Action | Shortcut |
 | :--- | :--- |
-| New document | `Ctrl+N` |
-| Open file | `Ctrl+O` |
+| New tab | `Ctrl+N` |
+| Open file (reuses a pristine tab or opens a new one) | `Ctrl+O` |
+| Close tab | `Ctrl+W` |
+| Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
 | Save / Save as | `Ctrl+S` / `Ctrl+Shift+S` |
 | Export HTML / PDF | `Ctrl+Shift+H` / `Ctrl+Shift+P` |
 | Quit | `Ctrl+Q` |
@@ -200,13 +203,14 @@ LICENSE                    Copyright (c) 2026 Mimora Team. All rights reserved.
 src/
   main.cpp                 App bootstrap, font loading, window icon, CLI, QML engine
   appcontroller.*          Persisted preferences, clipboard, URL opening
-  documentcontroller.*     Document state, file I/O, recents, stats, auto-RTL
+  documentcontroller.*     Multi-tab document state, file I/O, recents, stats, auto-RTL
   documentexporter.*       Self-contained HTML and PDF export
   markdownparser.*         Markdown block/inline parser + code syntax highlighter
   markdownhighlighter.*    Editor QSyntaxHighlighter
   editorbridge.*           Attaches the highlighter and direction to the QML TextArea
 qml/
   Main.qml                 Frameless window, header, toolbar, workspace, dialogs
+  DocumentTabs.qml         Document tab strip with dirty markers and close actions
   Theme.qml                Nordic light/dark palettes, paper and code tokens
   EditorPane.qml           Source editor, direction switch and formatting commands
   PreviewPane.qml          Live preview host and vertical Flickable scrolling

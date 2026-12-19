@@ -46,6 +46,17 @@ QString localPathFromUrl(const QUrl &url)
     return QDir::cleanPath(raw);
 }
 
+QString canonicalPath(const QString &path)
+{
+    if (path.isEmpty())
+        return QString();
+    const QFileInfo info(path);
+    const QString canonical = info.canonicalFilePath();
+    if (!canonical.isEmpty())
+        return canonical;
+    return QDir::cleanPath(info.absoluteFilePath());
+}
+
 bool isRtlLetter(QChar ch)
 {
     const ushort u = ch.unicode();
@@ -70,23 +81,111 @@ bool isWordChar(QChar ch)
 DocumentController::DocumentController(QObject *parent)
     : QObject(parent)
 {
+    m_tabs.append(makeTab());
     auto settings = makeSettings();
     m_recentFiles = settings->value(QStringLiteral("recentFiles")).toStringList();
     m_recentFiles.removeAll(QString());
 }
 
+DocumentController::Tab DocumentController::makeTab()
+{
+    Tab tab;
+    tab.id = m_nextTabId++;
+    return tab;
+}
+
+DocumentController::Tab &DocumentController::activeTab()
+{
+    return m_tabs[m_current];
+}
+
+const DocumentController::Tab &DocumentController::activeTab() const
+{
+    return m_tabs.at(m_current);
+}
+
+QString DocumentController::text() const
+{
+    return activeTab().text;
+}
+
+QString DocumentController::filePath() const
+{
+    return activeTab().filePath;
+}
+
+QString DocumentController::fileName() const
+{
+    return activeTab().fileName;
+}
+
+bool DocumentController::dirty() const
+{
+    return activeTab().dirty;
+}
+
+bool DocumentController::autoRtl() const
+{
+    return activeTab().autoRtl;
+}
+
+int DocumentController::wordCount() const
+{
+    return activeTab().wordCount;
+}
+
+int DocumentController::charCount() const
+{
+    return activeTab().charCount;
+}
+
+int DocumentController::lineCount() const
+{
+    return activeTab().lineCount;
+}
+
+QVariantList DocumentController::tabs() const
+{
+    QVariantList list;
+    list.reserve(m_tabs.size());
+    for (int i = 0; i < m_tabs.size(); ++i) {
+        const Tab &tab = m_tabs.at(i);
+        QVariantMap entry;
+        entry.insert(QStringLiteral("index"), i);
+        entry.insert(QStringLiteral("id"), tab.id);
+        entry.insert(QStringLiteral("fileName"), tab.fileName);
+        entry.insert(QStringLiteral("filePath"), tab.filePath);
+        entry.insert(QStringLiteral("dirty"), tab.dirty);
+        entry.insert(QStringLiteral("active"), i == m_current);
+        list.append(entry);
+    }
+    return list;
+}
+
+int DocumentController::dirtyTabCount() const
+{
+    int count = 0;
+    for (const Tab &tab : m_tabs) {
+        if (tab.dirty)
+            ++count;
+    }
+    return count;
+}
+
 QUrl DocumentController::fileUrl() const
 {
-    if (m_filePath.isEmpty())
+    const QString path = filePath();
+    if (path.isEmpty())
         return QUrl();
-    return QUrl::fromLocalFile(m_filePath);
+    return QUrl::fromLocalFile(path);
 }
 
 QUrl DocumentController::folderUrl() const
 {
     QString folder;
-    if (!m_filePath.isEmpty())
-        folder = QFileInfo(m_filePath).absolutePath();
+    const QString path = filePath();
+    if (!path.isEmpty())
+        folder = QFileInfo(path).absolutePath();
     else
         folder = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     if (folder.isEmpty())
@@ -96,18 +195,78 @@ QUrl DocumentController::folderUrl() const
     return QUrl::fromLocalFile(folder);
 }
 
+bool DocumentController::recomputeStats(Tab &tab) const
+{
+    int words = 0;
+    bool inWord = false;
+    int rtlLetters = 0;
+    int latinLetters = 0;
+    bool firstStrongKnown = false;
+    bool firstStrongRtl = false;
+
+    for (const QChar ch : std::as_const(tab.text)) {
+        const bool wordChar = isWordChar(ch);
+        if (wordChar && !inWord)
+            ++words;
+        inWord = wordChar;
+
+        if (isRtlLetter(ch)) {
+            ++rtlLetters;
+            if (!firstStrongKnown) {
+                firstStrongKnown = true;
+                firstStrongRtl = true;
+            }
+        } else if (isLatinLetter(ch)) {
+            ++latinLetters;
+            if (!firstStrongKnown) {
+                firstStrongKnown = true;
+                firstStrongRtl = false;
+            }
+        }
+    }
+
+    const bool autoRtl = rtlLetters > latinLetters
+                         || (rtlLetters == latinLetters && rtlLetters > 0 && firstStrongRtl);
+    const int chars = tab.text.size();
+    const int lines = tab.text.isEmpty() ? 1 : (tab.text.count(QLatin1Char('\n')) + 1);
+
+    if (tab.wordCount == words && tab.charCount == chars && tab.lineCount == lines
+        && tab.autoRtl == autoRtl) {
+        return false;
+    }
+    tab.wordCount = words;
+    tab.charCount = chars;
+    tab.lineCount = lines;
+    tab.autoRtl = autoRtl;
+    return true;
+}
+
+void DocumentController::emitActiveDocument()
+{
+    emit textChanged();
+    emit textLoaded(activeTab().text);
+    emit fileInfoChanged();
+    emit dirtyChanged();
+    emit statsChanged();
+    emit tabsChanged();
+}
+
 void DocumentController::setLoadedContent(const QString &text, const QString &path,
                                           const QString &name, bool dirty)
 {
-    m_text = text;
-    m_filePath = path;
-    m_fileName = name.isEmpty() ? QStringLiteral("Untitled.md") : name;
-    m_dirty = dirty;
-    updateStats();
+    Tab &tab = activeTab();
+    tab.text = text;
+    tab.filePath = path;
+    tab.fileName = name.isEmpty() ? QStringLiteral("Untitled.md") : name;
+    tab.dirty = dirty;
+    const bool statsChangedNow = recomputeStats(tab);
     emit textChanged();
-    emit textLoaded(m_text);
+    emit textLoaded(tab.text);
     emit fileInfoChanged();
     emit dirtyChanged();
+    if (statsChangedNow)
+        emit statsChanged();
+    emit tabsChanged();
 }
 
 void DocumentController::loadWelcome(const QString &language)
@@ -129,7 +288,68 @@ void DocumentController::newDocument()
     setLoadedContent(QString(), QString(), QStringLiteral("Untitled.md"), false);
 }
 
-bool DocumentController::loadFile(const QUrl &url)
+bool DocumentController::isPristine(const Tab &tab) const
+{
+    return tab.filePath.isEmpty() && tab.text.isEmpty() && !tab.dirty;
+}
+
+void DocumentController::newTab()
+{
+    m_tabs.append(makeTab());
+    m_current = int(m_tabs.size()) - 1;
+    emit currentTabChanged();
+    emitActiveDocument();
+}
+
+void DocumentController::selectTab(int index)
+{
+    if (index < 0 || index >= m_tabs.size() || index == m_current)
+        return;
+    m_current = index;
+    emit currentTabChanged();
+    emit textChanged();
+    emit textLoaded(activeTab().text);
+    emit fileInfoChanged();
+    emit dirtyChanged();
+    emit statsChanged();
+    emit tabsChanged();
+}
+
+bool DocumentController::closeTab(int index)
+{
+    if (index < 0 || index >= m_tabs.size())
+        return false;
+    const bool wasActive = index == m_current;
+    const int previousCurrent = m_current;
+    m_tabs.removeAt(index);
+    if (m_tabs.isEmpty())
+        m_tabs.append(makeTab());
+    if (index < m_current)
+        --m_current;
+    else if (index == m_current && m_current >= m_tabs.size())
+        m_current = int(m_tabs.size()) - 1;
+
+    const bool currentChanged = m_current != previousCurrent;
+    emit tabsChanged();
+    if (currentChanged)
+        emit currentTabChanged();
+    if (wasActive)
+        emitActiveDocument();
+    return true;
+}
+
+void DocumentController::discardChanges()
+{
+    Tab &tab = activeTab();
+    if (!tab.dirty)
+        return;
+    tab.dirty = false;
+    emit dirtyChanged();
+    emit tabsChanged();
+}
+
+bool DocumentController::readFile(const QUrl &url, QString &content, QString &absolutePath,
+                                  QString &name)
 {
     const QString path = localPathFromUrl(url);
     if (path.isEmpty()) {
@@ -146,9 +366,20 @@ bool DocumentController::loadFile(const QUrl &url)
         emit errorOccurred(tr("Could not open %1: %2").arg(info.fileName(), file.errorString()));
         return false;
     }
-    const QString content = decodeDocument(file.readAll());
-    const QString absolute = info.absoluteFilePath();
-    setLoadedContent(content, absolute, info.fileName(), false);
+    content = decodeDocument(file.readAll());
+    absolutePath = info.absoluteFilePath();
+    name = info.fileName();
+    return true;
+}
+
+bool DocumentController::loadFile(const QUrl &url)
+{
+    QString content;
+    QString absolute;
+    QString name;
+    if (!readFile(url, content, absolute, name))
+        return false;
+    setLoadedContent(content, absolute, name, false);
     addRecent(absolute);
     return true;
 }
@@ -158,12 +389,59 @@ bool DocumentController::loadFilePath(const QString &path)
     return loadFile(QUrl::fromLocalFile(path));
 }
 
+bool DocumentController::openFile(const QUrl &url)
+{
+    const QString requestedPath = localPathFromUrl(url);
+    if (requestedPath.isEmpty()) {
+        emit errorOccurred(tr("No file was selected."));
+        return false;
+    }
+    QFileInfo info(requestedPath);
+    if (!info.exists() || !info.isFile()) {
+        emit errorOccurred(tr("The file could not be found: %1")
+                               .arg(QDir::toNativeSeparators(requestedPath)));
+        return false;
+    }
+
+    const QString canonical = canonicalPath(info.absoluteFilePath());
+    for (int i = 0; i < m_tabs.size(); ++i) {
+        if (!m_tabs.at(i).filePath.isEmpty()
+            && canonicalPath(m_tabs.at(i).filePath) == canonical) {
+            selectTab(i);
+            return true;
+        }
+    }
+
+    QString content;
+    QString absolute;
+    QString name;
+    if (!readFile(url, content, absolute, name))
+        return false;
+
+    if (isPristine(activeTab())) {
+        setLoadedContent(content, absolute, name, false);
+    } else {
+        m_tabs.append(makeTab());
+        m_current = int(m_tabs.size()) - 1;
+        emit currentTabChanged();
+        setLoadedContent(content, absolute, name, false);
+    }
+    addRecent(absolute);
+    return true;
+}
+
+bool DocumentController::openFilePath(const QString &path)
+{
+    return openFile(QUrl::fromLocalFile(path));
+}
+
 QUrl DocumentController::suggestedSaveUrl() const
 {
-    if (!m_filePath.isEmpty())
-        return QUrl::fromLocalFile(m_filePath);
+    const Tab &tab = activeTab();
+    if (!tab.filePath.isEmpty())
+        return QUrl::fromLocalFile(tab.filePath);
     const QString folder = folderUrl().toLocalFile();
-    return QUrl::fromLocalFile(folder + m_fileName);
+    return QUrl::fromLocalFile(folder + tab.fileName);
 }
 
 QUrl DocumentController::suggestedExportUrl(const QString &extension) const
@@ -174,11 +452,12 @@ QUrl DocumentController::suggestedExportUrl(const QString &extension) const
     if (ext.isEmpty())
         ext = QStringLiteral("html");
     QString base;
-    if (!m_filePath.isEmpty()) {
-        const QFileInfo info(m_filePath);
+    const Tab &tab = activeTab();
+    if (!tab.filePath.isEmpty()) {
+        const QFileInfo info(tab.filePath);
         base = info.absolutePath() + QLatin1Char('/') + info.completeBaseName();
     } else {
-        QString stem = QFileInfo(m_fileName).completeBaseName();
+        QString stem = QFileInfo(tab.fileName).completeBaseName();
         if (stem.isEmpty())
             stem = QStringLiteral("Untitled");
         base = folderUrl().toLocalFile() + stem;
@@ -188,9 +467,10 @@ QUrl DocumentController::suggestedExportUrl(const QString &extension) const
 
 bool DocumentController::saveFile(const QUrl &url)
 {
+    Tab &tab = activeTab();
     QString path = localPathFromUrl(url);
     if (path.isEmpty())
-        path = m_filePath;
+        path = tab.filePath;
     if (path.isEmpty()) {
         emit errorOccurred(tr("Choose a file name before saving."));
         return false;
@@ -203,20 +483,21 @@ bool DocumentController::saveFile(const QUrl &url)
         emit errorOccurred(tr("Could not save %1: %2").arg(QFileInfo(path).fileName(), file.errorString()));
         return false;
     }
-    const QByteArray data = m_text.toUtf8();
+    const QByteArray data = tab.text.toUtf8();
     if (file.write(data) != data.size() || !file.commit()) {
         emit errorOccurred(tr("Could not save %1: %2").arg(QFileInfo(path).fileName(), file.errorString()));
         return false;
     }
 
     const QString absolute = QFileInfo(path).absoluteFilePath();
-    m_filePath = absolute;
-    m_fileName = QFileInfo(absolute).fileName();
-    const bool wasDirty = m_dirty;
-    m_dirty = false;
+    tab.filePath = absolute;
+    tab.fileName = QFileInfo(absolute).fileName();
+    const bool wasDirty = tab.dirty;
+    tab.dirty = false;
     emit fileInfoChanged();
     if (wasDirty)
         emit dirtyChanged();
+    emit tabsChanged();
     addRecent(absolute);
     emit saved(absolute);
     return true;
@@ -224,57 +505,17 @@ bool DocumentController::saveFile(const QUrl &url)
 
 void DocumentController::updateText(const QString &text)
 {
-    if (m_text == text)
+    Tab &tab = activeTab();
+    if (tab.text == text)
         return;
-    m_text = text;
-    if (!m_dirty) {
-        m_dirty = true;
+    tab.text = text;
+    if (!tab.dirty) {
+        tab.dirty = true;
         emit dirtyChanged();
+        emit tabsChanged();
     }
-    updateStats();
-}
-
-void DocumentController::updateStats()
-{
-    int words = 0;
-    bool inWord = false;
-    int rtlLetters = 0;
-    int latinLetters = 0;
-    bool firstStrongKnown = false;
-    bool firstStrongRtl = false;
-
-    for (const QChar ch : std::as_const(m_text)) {
-        const bool wordChar = isWordChar(ch);
-        if (wordChar && !inWord)
-            ++words;
-        inWord = wordChar;
-
-        if (isRtlLetter(ch)) {
-            ++rtlLetters;
-            if (!firstStrongKnown) {
-                firstStrongKnown = true;
-                firstStrongRtl = true;
-            }
-        } else if (isLatinLetter(ch)) {
-            ++latinLetters;
-            if (!firstStrongKnown) {
-                firstStrongKnown = true;
-                firstStrongRtl = false;
-            }
-        }
-    }
-
-    const bool autoRtl = rtlLetters > latinLetters || (rtlLetters == latinLetters && rtlLetters > 0 && firstStrongRtl);
-    const int chars = m_text.size();
-    const int lines = m_text.isEmpty() ? 1 : (m_text.count(QLatin1Char('\n')) + 1);
-
-    if (m_wordCount == words && m_charCount == chars && m_lineCount == lines && m_autoRtl == autoRtl)
-        return;
-    m_wordCount = words;
-    m_charCount = chars;
-    m_lineCount = lines;
-    m_autoRtl = autoRtl;
-    emit statsChanged();
+    if (recomputeStats(tab))
+        emit statsChanged();
 }
 
 void DocumentController::addRecent(const QString &path)
