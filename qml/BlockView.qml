@@ -38,6 +38,7 @@ Item {
             switch (root.kind) {
             case "heading": return headingComponent;
             case "paragraph": return paragraphComponent;
+            case "mermaid": return mermaidComponent;
             case "code": return codeComponent;
             case "quote": return quoteComponent;
             case "list": return listComponent;
@@ -268,6 +269,16 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Mermaid diagram
+    // -----------------------------------------------------------------------
+    Component {
+        id: mermaidComponent
+        MermaidBlock {
+            block: root.block
         }
     }
 

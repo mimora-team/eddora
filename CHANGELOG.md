@@ -9,6 +9,13 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Mermaid diagrams: fenced ```` ```mermaid ```` blocks render offline to inline
+  SVG with bundled beautiful-mermaid/ELK on QJSEngine, supporting flowcharts,
+  sequence, state, class, ER and XY charts without a browser, WebView or
+  network access.
+- Mermaid diagram cards with Copy-source action and a clear error/source
+  fallback for invalid or unsupported diagrams, plus inline SVG in self-contained
+  HTML exports and rendered diagram images in PDF exports.
 - Multi-tab editing: each tab keeps its own document text, file path, dirty
   state and detected direction, with a Nordic tab strip for switching,
   closing, dirty markers and opening new tabs.
@@ -19,6 +26,8 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The bundled Arabic and English welcome documents now include a Mermaid
+  diagram section.
 - `Ctrl+N` opens a new tab; opening files, recents and dropped files reuse a
   pristine tab or open a new tab instead of replacing the active document.
 

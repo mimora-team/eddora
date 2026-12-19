@@ -598,6 +598,62 @@ private slots:
                  QStringLiteral("pdf"));
     }
 
+    void mermaidDiagramsRenderOffline()
+    {
+        MarkdownParser parser;
+        const QString md = QStringLiteral(
+            "# Architecture\n\n"
+            "```mermaid\n"
+            "graph TD\n"
+            "  A[Start] --> B{Decision}\n"
+            "  B -->|Yes| C[Done]\n"
+            "  B -->|No| A\n"
+            "```\n\n"
+            "```mermaid\n"
+            "sequenceDiagram\n"
+            "  Alice->>Bob: Hello\n"
+            "  Bob-->>Alice: Hi\n"
+            "```");
+        const QVariantList blocks = parser.parse(md, darkPalette());
+        QCOMPARE(blocks.size(), 3);
+
+        const QVariantMap flowchart = blocks.at(1).toMap();
+        QCOMPARE(flowchart.value("type").toString(), QStringLiteral("mermaid"));
+        QCOMPARE(flowchart.value("lang").toString(), QStringLiteral("mermaid"));
+        QVERIFY(flowchart.value("error").toString().isEmpty());
+        QVERIFY(flowchart.value("svgWidth").toReal() > 0);
+        QVERIFY(flowchart.value("svgHeight").toReal() > 0);
+        const QString svg = flowchart.value("svg").toString();
+        QVERIFY(svg.startsWith(QStringLiteral("<svg")));
+        QVERIFY(svg.contains(QStringLiteral("font-family=\"Vazirmatn\"")));
+        QVERIFY(!svg.contains(QStringLiteral("@import")));
+        QVERIFY(!svg.contains(QStringLiteral("color-mix")));
+        QVERIFY(!svg.contains(QStringLiteral("var(--")));
+        QVERIFY(svg.contains(QStringLiteral("#fffdf9")));
+        QVERIFY(svg.contains(QStringLiteral("#b18a24")));
+        QVERIFY(flowchart.value("svgUrl").toString().startsWith(
+            QStringLiteral("data:image/svg+xml;base64,")));
+        const QByteArray encoded = flowchart.value("svgUrl").toString()
+                                       .mid(QStringLiteral("data:image/svg+xml;base64,").size())
+                                       .toLatin1();
+        QCOMPARE(QString::fromUtf8(QByteArray::fromBase64(encoded)), svg);
+
+        const QVariantMap sequence = blocks.at(2).toMap();
+        QCOMPARE(sequence.value("type").toString(), QStringLiteral("mermaid"));
+        QVERIFY(sequence.value("error").toString().isEmpty());
+        QVERIFY(sequence.value("svg").toString().contains(QStringLiteral("<svg")));
+
+        // Invalid or unsupported Mermaid input keeps the source fallback.
+        const QVariantList invalid = parser.parse(
+            QStringLiteral("```mermaid\ngantt\n  title Broken\n```"), darkPalette());
+        QCOMPARE(invalid.size(), 1);
+        const QVariantMap failed = invalid.at(0).toMap();
+        QCOMPARE(failed.value("type").toString(), QStringLiteral("mermaid"));
+        QVERIFY(failed.value("svg").toString().isEmpty());
+        QVERIFY(!failed.value("error").toString().isEmpty());
+        QVERIFY(failed.value("svgUrl").toString().isEmpty());
+    }
+
     void exportHtmlIsSelfContained()
     {
         QTemporaryDir dir;
@@ -613,6 +669,10 @@ private slots:
             "A **bold** [link](https://example.com) and ![dot](dot).\n\n"
             "![dot](dot.png)\n\n"
             "```cpp\nint answer = 42;\n```\n\n"
+            "```mermaid\n"
+            "graph LR\n"
+            "  Write[Write] --> Preview[Preview]\n"
+            "```\n\n"
             "> A quote with *style*.\n\n"
             "- one\n"
             "  - nested\n"
@@ -644,6 +704,9 @@ private slots:
         QVERIFY(html.contains(QStringLiteral("nordic-rule")));
         QVERIFY(html.contains(QStringLiteral("href=\"https://example.com\"")));
         QVERIFY(html.contains(QStringLiteral("class=\"code-card\"")));
+        QVERIFY(html.contains(QStringLiteral("<figure class=\"mermaid-card\"")));
+        QVERIFY(html.contains(QStringLiteral("<svg")));
+        QVERIFY(!html.contains(QStringLiteral("@import url('https://fonts.googleapis.com")));
         QVERIFY(html.contains(QStringLiteral("<blockquote")));
         QVERIFY(html.contains(QStringLiteral("<ul")));
         QVERIFY(html.contains(QStringLiteral("<ol")));
@@ -666,6 +729,7 @@ private slots:
             "مقدمة قصيرة مع **نص عريض** و[رابط](https://example.com).\n\n"
             "![stamp](stamp)\n\n"
             "```python\ndef greet(name):\n    return name\n```\n\n"
+            "```mermaid\ngraph TD\n  Plan[Plan] --> Ship[Ship]\n```\n\n"
             "- عنصر أول\n- عنصر ثان\n\n"
             "| الاسم | القيمة |\n| --- | --- |\n| a | 1 |\n");
 

@@ -1602,7 +1602,7 @@ Window {
 
                     Text {
                         width: parent.width
-                        text: "A calm Markdown editor shaped by Nordic clarity: ivory paper, deep blue ink and rune-gold details. Write Arabic or Persian from right to left while code blocks stay firmly left-to-right."
+                        text: "A calm Markdown editor shaped by Nordic clarity: ivory paper, deep blue ink and rune-gold details. Write Arabic or Persian from right to left while code blocks stay firmly left-to-right, and turn Mermaid fences into diagrams offline."
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false
@@ -1617,7 +1617,7 @@ Window {
                         spacing: 7
 
                         Repeater {
-                            model: ["RTL-aware layout", "Vazirmatn", "Cormorant Garamond", "JetBrains Mono", "Nordic palette", "Live preview"]
+                            model: ["Multi-tab", "Mermaid diagrams", "RTL-aware layout", "Vazirmatn", "Cormorant Garamond", "JetBrains Mono", "Nordic palette", "Live preview"]
                             delegate: Rectangle {
                                 required property var modelData
                                 width: chipText.implicitWidth + 18
@@ -1642,7 +1642,7 @@ Window {
 
                     Text {
                         width: parent.width
-                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License."
+                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0)."
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false

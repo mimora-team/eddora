@@ -43,9 +43,13 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - In the preview, every fenced or indented code block is forced left-to-right and left-aligned with its own horizontal scroll area, even when its comments and strings are Arabic.
   - Fenced code blocks get lightweight syntax highlighting for common languages (QML, C-family, Python, JavaScript/TypeScript, JSON, YAML, Bash, SQL, HTML/XML, CSS, and more) and a click-to-copy button.
 - **Live preview**
-  - Headings, paragraphs, emphasis, strikethrough, inline code, links, nested block quotes, ordered/unordered/task lists, horizontal rules, GFM pipe tables, standalone images, and fenced/indented code.
+  - Headings, paragraphs, emphasis, strikethrough, inline code, links, nested block quotes, ordered/unordered/task lists, horizontal rules, GFM pipe tables, standalone images, Mermaid diagrams, and fenced/indented code.
   - Reading mode is view-only: the editor is hidden, unfocused, and read-only so typing cannot alter the document while reading.
   - Links are restricted to safe schemes (`http`, `https`, `mailto`, `ftp`, `tel`); raw HTML in Markdown is escaped.
+- **Mermaid diagrams**
+  - Fenced ```` ```mermaid ```` blocks render offline to crisp SVG with a bundled JavaScript engine on Qt's QJSEngine — no browser, WebView or network access.
+  - Supports Mermaid flowcharts, sequence diagrams, state diagrams, class diagrams, ER diagrams and XY charts, including Arabic labels in RTL documents.
+  - Diagrams keep their own left-to-right card with a copy-source action; invalid or unsupported diagrams keep the source visible with a clear error message, and diagrams are embedded in HTML and PDF exports.
 - **Nordic dark and light themes**
   - Two complete hand-tuned palettes with persisted preferences; the preview always uses the ivory-paper tokens.
 - **A comfortable editor**
@@ -57,8 +61,8 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
   - Tooltips are aligned to the centre of their controls and flip above controls near the bottom edge.
 - **Export to HTML and PDF**
-  - Export the current document as a self-contained HTML page with inline Nordic paper styling and local images embedded as base64 data URIs.
-  - Export as an A4 PDF with per-block RTL/LTR direction, Arabic shaping, syntax-highlighted code blocks and resolved local images.
+  - Export the current document as a self-contained HTML page with inline Nordic paper styling, embedded Mermaid SVG diagrams and local images embedded as base64 data URIs.
+  - Export as an A4 PDF with per-block RTL/LTR direction, Arabic shaping, syntax-highlighted code blocks, Mermaid diagrams and resolved local images.
 - **Desktop integration**
   - Frameless window with custom caption buttons, edge resizing, drag-to-move, and double-click to maximize. Window size and maximized state are remembered between sessions.
   - Multi-tab editing: `Ctrl+N` opens a new tab, `Ctrl+O`, recents and drag-and-drop reuse a pristine tab or open a new one, and clicking an already-open file focuses its tab. Each tab keeps its own text, file path, dirty state and direction, switches with `Ctrl+Tab` / `Ctrl+Shift+Tab`, and closes with `Ctrl+W` or its hover close button.
@@ -79,13 +83,17 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
 | :---: | :---: |
 | ![Dark theme RTL features](docs/screenshots/dark-features-rtl.png) | ![English document forced to RTL](docs/screenshots/forced-rtl-english.png) |
 
+| Mermaid diagrams rendered offline |
+| :---: |
+| ![Light theme Mermaid diagrams](docs/screenshots/light-mermaid.png) |
+
 More screenshots (about dialog, unsaved-changes dialog) are in [`docs/screenshots`](docs/screenshots).
 
 ## Building
 
 Requirements:
 
-- Qt **6.5 or newer** with `Core`, `Gui`, `Quick`, `QuickControls2`, `Svg`, and `Test` development modules; `QtQuick.Dialogs` is loaded from the Qt installation at runtime.
+- Qt **6.5 or newer** with `Core`, `Gui`, `Qml`, `Quick`, `QuickControls2`, `Svg`, and `Test` development modules; `QtQuick.Dialogs` is loaded from the Qt installation at runtime.
 - CMake 3.21+
 - A C++17 compiler
 
@@ -120,7 +128,7 @@ For a standalone Windows folder, run `windeployqt build\eddora.exe` once. Runtim
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt Test suite covers multi-tab document state and switching, Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
+The Qt Test suite covers multi-tab document state and switching, Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, offline Mermaid SVG rendering and fallback, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
@@ -188,6 +196,11 @@ def greet(name: str) -> str:
     return f"مرحبًا، {name}!"
 ```
 
+```mermaid
+flowchart LR
+  Write[اكتب] --> Preview[عاين]
+```
+
 | الميزة | الحالة |
 | :--- | :---: |
 | من اليمين إلى اليسار | ✅ |
@@ -206,6 +219,7 @@ src/
   documentcontroller.*     Multi-tab document state, file I/O, recents, stats, auto-RTL
   documentexporter.*       Self-contained HTML and PDF export
   markdownparser.*         Markdown block/inline parser + code syntax highlighter
+  mermaidrenderer.*        Offline Mermaid-to-SVG renderer on QJSEngine
   markdownhighlighter.*    Editor QSyntaxHighlighter
   editorbridge.*           Attaches the highlighter and direction to the QML TextArea
 qml/
@@ -217,6 +231,7 @@ qml/
   BlockView.qml            Renders parsed blocks (recursive block quotes)
   NordicRule.qml           Gold diamond H1 ornament
   CodeBlock.qml            Always-LTR code block with copy button
+  MermaidBlock.qml         Mermaid diagram card with copy and error fallback
   TableBlock.qml           GFM table renderer
   Icon.qml, IconButton.qml, WindowButton.qml, AppButton.qml,
   AppScrollBar.qml, Segmented.qml, MenuRow.qml, AppToolTip.qml
@@ -241,6 +256,7 @@ docs/
   Eddora Nordic App Branding Board.png
   mimora-agents-template.md Reusable Mimora Team app AGENTS.md baseline
   screenshots/             Curated release screenshots
+resources/vendor/          Bundled Mermaid JavaScript renderer + third-party licenses
   landing-preview/         Desktop and mobile captures of the landing page
 ```
 
@@ -287,6 +303,7 @@ python -m http.server 8000 --directory site
 - **Parsing:** The C++ parser produces a list of block objects. Inline Markdown is converted to a small, safe subset of rich-text HTML with colors supplied by the palette. The QML preview renders blocks with native items, which allows real rounded code cards, tables, task checkboxes, gold ornaments and mirrored list markers that a single rich-text document could not provide.
 - **RTL in the preview:** The parser tags every heading, paragraph, list item, quote, and table with its own `rtl` direction derived from its first strong directional letter. `PreviewPane` does not mirror the whole document; each `BlockView` (and each list row) enables `LayoutMirroring` from its own block direction, while code and table cells explicitly opt out where literal direction or alignment is required. This lets mixed RTL/LTR paragraphs coexist in one preview.
 - **Code blocks:** Code HTML gets a left-to-right mark (`U+200E`) at the start of every line, uses non-breaking spaces to preserve indentation, and disables layout mirroring on the code text and its flickable, so no RTL document can flip or right-align it.
+- **Mermaid diagrams:** `MarkdownParser` turns ```` ```mermaid ```` fences into `mermaid` blocks by rendering the source through `MermaidRenderer` on a single lazily created `QJSEngine` running the bundled `beautiful-mermaid`/ELK JavaScript. The generated SVG is stripped of web-font imports and CSS variables, inlined with concrete Nordic paper colors, and stored on the block for the QML card, HTML export and PDF export. Invalid diagrams keep the raw source with an error message instead of failing the document.
 - **Ivory paper preview:** Preview tokens live in `Theme.paperPalette`, independent of the dark/light chrome palette, so the document sheet and its typography stay consistent while the surrounding workspace changes theme.
 - **Editor highlighting and code blocks:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. It also applies left-to-right block formatting to fenced code lines so they render LTR and left-aligned even inside an RTL editor paragraph. Formatting commands operate on plain text ranges and keep the Markdown source portable.
 - **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and derives each block's direction from the parser output while its empty state follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction and explicit block-level direction/alignment to every paragraph, and overrides fenced code block lines to LTR/left-aligned block formats; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport. Scroll sync is a persisted `App.syncScroll` preference; scrolling either pane emits `userScrolled()` and the other pane applies the same normalized scroll ratio.
@@ -304,7 +321,10 @@ Eddora is designed and maintained by [Mimora Team](https://mimora.dev). See [`LI
 - **Vazirmatn** by Saber Rastikerdar — SIL Open Font License 1.1. See `resources/fonts/Vazirmatn-OFL.txt`.
 - **Cormorant Garamond** by Christian Thalmann — SIL Open Font License 1.1. See `resources/fonts/CormorantGaramond-OFL.txt`.
 - **JetBrains Mono** by JetBrains — SIL Open Font License 1.1. See `resources/fonts/JetBrainsMono-OFL.txt`.
-- **Lucide icons** — ISC License. See `resources/icons/LICENSE`.
-- **Eddora name, logo and Nordic branding** — see `docs/Eddora Nordic App Branding Board.png`.
+- **Lucide icons** - ISC License. See `resources/icons/LICENSE`.
+- **beautiful-mermaid** (Craft Docs) - MIT License. See `resources/vendor/beautiful-mermaid.LICENSE.txt`.
+- **elkjs** (Kieler project) - Eclipse Public License 2.0. See `resources/vendor/elkjs.LICENSE.md`.
+- **entities** (Felix Böhm) - BSD 2-Clause License. See `resources/vendor/entities.LICENSE.txt`.
+- **Eddora name, logo and Nordic branding** - see `docs/Eddora Nordic App Branding Board.png`.
 
 The fonts, icons and logos are compiled as Qt resources so Eddora does not require network access or system-installed fonts.

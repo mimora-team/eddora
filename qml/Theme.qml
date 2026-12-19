@@ -258,7 +258,15 @@ QtObject {
         "hlComment": code.hlComment,
         "hlFunction": code.hlFunction,
         "hlTag": code.hlTag,
-        "hlProperty": code.hlProperty
+        "hlProperty": code.hlProperty,
+        "mermaidBg": paper.previewSurface,
+        "mermaidFg": paper.previewText,
+        "mermaidLine": "#7C8B98",
+        "mermaidAccent": paper.previewGold,
+        "mermaidMuted": paper.previewSecondary,
+        "mermaidSurface": "#F4F1E8",
+        "mermaidBorder": paper.previewBorderStrong,
+        "mermaidFont": proseFont
     })
 
     readonly property var editorPalette: ({
