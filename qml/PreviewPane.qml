@@ -46,10 +46,11 @@ Rectangle {
         const savedRatio = hadBlocks ? scrollRatio() : 0;
         const token = ++scrollToken;
         applyingScroll = true;
-        blocks = Parser.parse(sourceText, Theme.htmlPalette, { "baseUrl": baseUrl });
-        // Replacing the model can move the ListView viewport while its
-        // estimated content height changes. Restore the previous position and
-        // keep that programmatic movement from syncing back to the editor.
+        const parsed = Parser.parse(sourceText, Theme.htmlPalette, { "baseUrl": baseUrl });
+        PreviewModel.updateBlocks(parsed);
+        blocks = parsed;
+        // Updating the model changes at most the edited block; keep the
+        // viewport stable and avoid feeding that change back into the editor.
         Qt.callLater(function() {
             if (root.scrollToken !== token)
                 return;
@@ -67,12 +68,9 @@ Rectangle {
             pendingRebuild = true;
             return;
         }
-        const length = sourceText.length;
-        // Keep the editor responsive and avoid rebuilding the preview between
-        // individual keystrokes, which makes the visible blocks flicker.
-        rebuildTimer.interval = length > 500000 ? 650
-                              : (length > 200000 ? 520
-                              : (length > 80000 ? 420 : 320));
+        // Refresh live while typing; block updates are incremental so even a
+        // short coalescing delay cannot cause the preview list to flicker.
+        rebuildTimer.interval = 50;
         rebuildTimer.restart();
     }
 
@@ -293,7 +291,7 @@ Rectangle {
             bottomMargin: 72
             cacheBuffer: 800
             reuseItems: true
-            model: root.blocks
+            model: PreviewModel
             onContentYChanged: {
                 if (!root.applyingScroll)
                     root.userScrolled();
@@ -306,7 +304,7 @@ Rectangle {
 
             delegate: Item {
                 id: blockRow
-                required property var modelData
+                required property var block
                 width: scroll.width
                 height: blockView.height
 
@@ -314,7 +312,7 @@ Rectangle {
                     id: blockView
                     width: Math.max(160, Math.min(blockRow.width - (blockRow.width > 760 ? 104 : 44), 820))
                     anchors.horizontalCenter: parent.horizontalCenter
-                    block: blockRow.modelData
+                    block: blockRow.block
                 }
             }
         }

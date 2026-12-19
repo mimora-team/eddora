@@ -65,6 +65,8 @@ qt_add_executable(eddora WIN32
     src/documentexporter.cpp
     src/markdownparser.h
     src/markdownparser.cpp
+    src/previewmodel.h
+    src/previewmodel.cpp
     src/markdownhighlighter.h
     src/markdownhighlighter.cpp
     src/editorbridge.h
@@ -150,6 +152,8 @@ if(BUILD_TESTING)
         src/documentexporter.cpp
         src/markdownparser.h
         src/markdownparser.cpp
+        src/previewmodel.h
+        src/previewmodel.cpp
         resources.qrc
     )
     target_include_directories(tst_markdown PRIVATE src)

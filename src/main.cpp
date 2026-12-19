@@ -22,6 +22,7 @@
 #include "documentexporter.h"
 #include "editorbridge.h"
 #include "markdownparser.h"
+#include "previewmodel.h"
 
 namespace {
 
@@ -118,6 +119,7 @@ int main(int argc, char *argv[])
     DocumentController documentController;
     DocumentExporter documentExporter;
     MarkdownParser markdownParser;
+    PreviewModel previewModel;
     EditorBridge editorBridge;
 
     if (cli.isSet(themeOption)) {
@@ -148,6 +150,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Doc"), &documentController);
     engine.rootContext()->setContextProperty(QStringLiteral("Exporter"), &documentExporter);
     engine.rootContext()->setContextProperty(QStringLiteral("Parser"), &markdownParser);
+    engine.rootContext()->setContextProperty(QStringLiteral("PreviewModel"), &previewModel);
     engine.rootContext()->setContextProperty(QStringLiteral("Editor"), &editorBridge);
     engine.loadFromModule(QStringLiteral("Eddora"), QStringLiteral("Main"));
     if (engine.rootObjects().isEmpty())
