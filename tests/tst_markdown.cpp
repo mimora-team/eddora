@@ -257,6 +257,23 @@ private slots:
         QCOMPARE(tableBlocks.at(0).toMap().value("rtl").toBool(), true);
     }
 
+    void mixedParagraphDirectionUsesMajority()
+    {
+        MarkdownParser parser;
+        const QVariantList blocks = parser.parse(
+            QStringLiteral("Start مرحبا بالعالم هذا نص عربي\n\n"
+                           "مرحبا this is mostly an English sentence.\n\n"
+                           "Alpha مرحبا\n\n"
+                           "مرحبا Alpha"),
+            darkPalette());
+        QCOMPARE(blocks.size(), 4);
+        QCOMPARE(blocks.at(0).toMap().value("rtl").toBool(), true);
+        QCOMPARE(blocks.at(1).toMap().value("rtl").toBool(), false);
+        // Equal counts fall back to the first strong directional letter.
+        QCOMPARE(blocks.at(2).toMap().value("rtl").toBool(), false);
+        QCOMPARE(blocks.at(3).toMap().value("rtl").toBool(), true);
+    }
+
     void iconSourceTintsSvg()
     {
         AppController app;

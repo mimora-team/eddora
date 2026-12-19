@@ -149,17 +149,35 @@ bool isLatinLetter(QChar ch)
            || (u >= 0x00C0 && u <= 0x024F);
 }
 
-// Detects the base direction of a single block from its first strong
-// directional letter, mirroring Unicode paragraph direction rules.
+// Detects the base direction of a single block from the balance of RTL and
+// Latin letters, falling back to the first strong directional letter on a tie.
+// This keeps mixed sentences whose first word is Latin but whose body is
+// Arabic in RTL, matching the document-level auto direction.
 bool detectTextRtl(const QString &text)
 {
+    int rtlLetters = 0;
+    int latinLetters = 0;
+    bool firstStrongKnown = false;
+    bool firstStrongRtl = false;
     for (const QChar ch : text) {
-        if (isRtlLetter(ch))
-            return true;
-        if (isLatinLetter(ch))
-            return false;
+        if (isRtlLetter(ch)) {
+            ++rtlLetters;
+            if (!firstStrongKnown) {
+                firstStrongKnown = true;
+                firstStrongRtl = true;
+            }
+        } else if (isLatinLetter(ch)) {
+            ++latinLetters;
+            if (!firstStrongKnown) {
+                firstStrongKnown = true;
+                firstStrongRtl = false;
+            }
+        }
     }
-    return false;
+    if (rtlLetters == 0 && latinLetters == 0)
+        return false;
+    return rtlLetters > latinLetters
+           || (rtlLetters == latinLetters && firstStrongRtl);
 }
 
 // ---------------------------------------------------------------------------
