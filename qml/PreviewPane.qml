@@ -70,7 +70,9 @@ Rectangle {
         const length = sourceText.length;
         // Keep the editor responsive on large documents while still refreshing
         // the preview promptly after typing pauses.
-        rebuildTimer.interval = length > 200000 ? 220 : (length > 80000 ? 140 : 65);
+        rebuildTimer.interval = length > 500000 ? 520
+                              : (length > 200000 ? 360
+                              : (length > 80000 ? 180 : 65));
         rebuildTimer.restart();
     }
 
@@ -254,7 +256,8 @@ Rectangle {
             spacing: 12
             topMargin: 28
             bottomMargin: 72
-            cacheBuffer: 600
+            cacheBuffer: 800
+            reuseItems: true
             model: root.blocks
             onContentYChanged: {
                 if (!root.applyingScroll)
