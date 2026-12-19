@@ -2,6 +2,8 @@
 
 #include "markdownhighlighter.h"
 
+#include <QEvent>
+#include <QMouseEvent>
 #include <QQuickTextDocument>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -64,6 +66,11 @@ EditorBridge::EditorBridge(QObject *parent)
 void EditorBridge::attach(QQuickTextDocument *quickDocument, const QVariantMap &palette,
                           const QString &monoFamily)
 {
+    if (m_editorObject) {
+        restoreMouseSelectionMode();
+        m_editorObject->removeEventFilter(this);
+        m_editorObject = nullptr;
+    }
     if (m_document)
         disconnect(m_document, nullptr, this, nullptr);
     if (m_highlighter)
@@ -71,6 +78,13 @@ void EditorBridge::attach(QQuickTextDocument *quickDocument, const QVariantMap &
     m_document = quickDocument ? quickDocument->textDocument() : nullptr;
     if (!m_document)
         return;
+
+    QObject *editorObject = quickDocument->parent();
+    if (editorObject
+            && editorObject->metaObject()->indexOfProperty("mouseSelectionMode") >= 0) {
+        m_editorObject = editorObject;
+        m_editorObject->installEventFilter(this);
+    }
 
     connect(m_document, &QTextDocument::contentsChanged, this, [this]() {
         if (!m_applyingBlockFormats)
@@ -115,6 +129,40 @@ void EditorBridge::clearUndoHistory()
 {
     if (m_document)
         m_document->clearUndoRedoStacks();
+}
+
+bool EditorBridge::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == m_editorObject) {
+        if (event->type() == QEvent::MouseButtonDblClick) {
+            const auto *mouseEvent = static_cast<QMouseEvent *>(event);
+            if (mouseEvent->button() == Qt::LeftButton && !m_wordSelectionOverride) {
+                // Qt Quick's word-wise drag extension rejects RTL lines because
+                // it compares the visual word bounds in the wrong order. Using
+                // SelectWords for the duration of the double-click drag keeps
+                // word selection working in both RTL and LTR paragraphs while
+                // ordinary single-click drags remain character-based.
+                m_wordSelectionOverride = true;
+                watched->setProperty("mouseSelectionMode", 1);
+            }
+        } else if (event->type() == QEvent::MouseButtonRelease) {
+            const auto *mouseEvent = static_cast<QMouseEvent *>(event);
+            if (mouseEvent->button() == Qt::LeftButton)
+                restoreMouseSelectionMode();
+        } else if (event->type() == QEvent::FocusOut) {
+            restoreMouseSelectionMode();
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+void EditorBridge::restoreMouseSelectionMode()
+{
+    if (!m_wordSelectionOverride)
+        return;
+    m_wordSelectionOverride = false;
+    if (m_editorObject)
+        m_editorObject->setProperty("mouseSelectionMode", 0);
 }
 
 void EditorBridge::applyDirection()

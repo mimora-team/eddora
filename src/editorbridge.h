@@ -26,14 +26,20 @@ public:
     Q_INVOKABLE void refreshLayout();
     Q_INVOKABLE void clearUndoHistory();
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
     void applyDirection();
     void scheduleBlockDirections();
     void applyBlockDirections();
+    void restoreMouseSelectionMode();
 
     QPointer<QTextDocument> m_document;
     QPointer<MarkdownHighlighter> m_highlighter;
+    QPointer<QObject> m_editorObject;
     QTimer m_directionTimer;
     bool m_rtl = false;
     bool m_applyingBlockFormats = false;
+    bool m_wordSelectionOverride = false;
 };
