@@ -11,6 +11,7 @@ Rectangle {
     property var blocks: []
     property bool applyingScroll: false
     property bool pendingRebuild: false
+    property int scrollToken: 0
     readonly property bool paneRtl: Theme.previewRtl
 
     signal userScrolled()
@@ -40,7 +41,25 @@ Rectangle {
             return;
         }
         pendingRebuild = false;
+        const hadBlocks = blocks.length > 0;
+        const stayAtEnd = hadBlocks && scroll.atYEnd;
+        const savedRatio = hadBlocks ? scrollRatio() : 0;
+        const token = ++scrollToken;
+        applyingScroll = true;
         blocks = Parser.parse(sourceText, Theme.htmlPalette, { "baseUrl": baseUrl });
+        // Replacing the model can move the ListView viewport while its
+        // estimated content height changes. Restore the previous position and
+        // keep that programmatic movement from syncing back to the editor.
+        Qt.callLater(function() {
+            if (root.scrollToken !== token)
+                return;
+            if (hadBlocks)
+                applyScrollRatio(stayAtEnd ? 1 : savedRatio);
+            Qt.callLater(function() {
+                if (root.scrollToken === token)
+                    root.applyingScroll = false;
+            });
+        });
     }
 
     function scheduleRebuild() {
@@ -55,25 +74,88 @@ Rectangle {
         rebuildTimer.restart();
     }
 
-    function scrollToTop() {
-        applyingScroll = true;
-        scroll.contentY = 0;
-        applyingScroll = false;
+    function firstVisibleIndex() {
+        if (!scroll || blocks.length === 0)
+            return -1;
+        const x = Math.max(1, scroll.width / 2);
+        const startY = scroll.contentY;
+        // The top margin (28px) and inter-block spacing (12px) can sit under
+        // the viewport's top edge; probe past them to find the first block.
+        for (let dy = 0; dy <= 48; dy += 2) {
+            const index = scroll.indexAt(x, startY + dy);
+            if (index >= 0 && index < blocks.length)
+                return index;
+        }
+        return -1;
     }
 
+    function applyScrollRatio(ratio) {
+        if (!scroll || blocks.length === 0)
+            return;
+        const clamped = Math.max(0, Math.min(1, ratio));
+        if (clamped <= 0) {
+            scroll.positionViewAtBeginning();
+            return;
+        }
+        if (clamped >= 1) {
+            scroll.positionViewAtEnd();
+            return;
+        }
+        const position = clamped * blocks.length;
+        let index = Math.floor(position);
+        if (index >= blocks.length)
+            index = blocks.length - 1;
+        const fraction = position - index;
+        scroll.positionViewAtIndex(index, ListView.Beginning);
+        const item = scroll.itemAtIndex(index);
+        if (item && item.height > 0 && fraction > 0)
+            scroll.contentY += fraction * item.height;
+    }
+
+    function finishScrollToken(token) {
+        Qt.callLater(function() {
+            if (root.scrollToken === token)
+                root.applyingScroll = false;
+        });
+    }
+
+    function scrollToTop() {
+        const token = ++scrollToken;
+        applyingScroll = true;
+        if (scroll)
+            scroll.contentY = -scroll.topMargin;
+        finishScrollToken(token);
+    }
+
+    // The ListView estimates contentHeight for uncreated delegates, so a pixel
+    // ratio drifts on large documents. Derive the relative position from the
+    // visible block index instead, which stays stable while delegates load.
     function scrollRatio() {
-        const maxY = scroll.contentHeight - scroll.height;
-        if (maxY <= 0)
+        if (!scroll || blocks.length <= 1)
             return 0;
-        return Math.max(0, Math.min(1, scroll.contentY / maxY));
+        if (scroll.atYBeginning || scroll.contentY <= -scroll.topMargin + 0.5)
+            return 0;
+        if (scroll.atYEnd)
+            return 1;
+        const index = firstVisibleIndex();
+        if (index < 0)
+            return 0;
+        const item = scroll.itemAtIndex(index);
+        let fraction = 0;
+        if (item && item.height > 0) {
+            fraction = (scroll.contentY - item.y) / item.height;
+            fraction = Math.max(0, Math.min(1, fraction));
+        }
+        return Math.max(0, Math.min(1, (index + fraction) / blocks.length));
     }
 
     function setScrollRatio(ratio) {
-        const maxY = Math.max(0, scroll.contentHeight - scroll.height);
-        const clamped = Math.max(0, Math.min(1, ratio));
+        if (!scroll || blocks.length === 0)
+            return;
+        const token = ++scrollToken;
         applyingScroll = true;
-        scroll.contentY = clamped * maxY;
-        applyingScroll = false;
+        applyScrollRatio(ratio);
+        finishScrollToken(token);
     }
 
     Component.onCompleted: {
