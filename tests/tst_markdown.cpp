@@ -3,12 +3,14 @@
 #include <QDir>
 #include <QFile>
 #include <QImage>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 
 #include "appcontroller.h"
 #include "documentcontroller.h"
 #include "documentexporter.h"
 #include "markdownparser.h"
+#include "previewmodel.h"
 
 namespace {
 
@@ -258,6 +260,65 @@ private slots:
             QStringLiteral("| الاسم | القيمة |\n| --- | --- |\n| a | 1 |"), darkPalette());
         QCOMPARE(tableBlocks.size(), 1);
         QCOMPARE(tableBlocks.at(0).toMap().value("rtl").toBool(), true);
+    }
+
+    void previewModelUpdatesIncrementally()
+    {
+        MarkdownParser parser;
+        PreviewModel model;
+        QSignalSpy dataSpy(&model, &QAbstractItemModel::dataChanged);
+        QSignalSpy resetSpy(&model, &QAbstractItemModel::modelReset);
+        QSignalSpy insertSpy(&model, &QAbstractItemModel::rowsInserted);
+        QSignalSpy removeSpy(&model, &QAbstractItemModel::rowsRemoved);
+
+        const QVariantList initial = parser.parse(
+            QStringLiteral("# Title\n\nOne\n\nTwo"), darkPalette());
+        model.updateBlocks(initial);
+        QCOMPARE(model.rowCount(), 3);
+        QCOMPARE(insertSpy.count(), 1);
+
+        // Editing one paragraph updates only that block, without resetting the
+        // model or recreating every preview delegate.
+        dataSpy.clear();
+        resetSpy.clear();
+        insertSpy.clear();
+        const QVariantList edited = parser.parse(
+            QStringLiteral("# Title\n\nOne changed\n\nTwo"), darkPalette());
+        model.updateBlocks(edited);
+        QCOMPARE(resetSpy.count(), 0);
+        QCOMPARE(insertSpy.count(), 0);
+        QCOMPARE(dataSpy.count(), 1);
+        QCOMPARE(dataSpy.at(0).at(0).toModelIndex().row(), 1);
+        QCOMPARE(dataSpy.at(0).at(1).toModelIndex().row(), 1);
+
+        // A source-line-only shift keeps the same rendered blocks.
+        dataSpy.clear();
+        const QVariantList shifted = parser.parse(
+            QStringLiteral("# Title\n\n\nOne changed\n\nTwo"), darkPalette());
+        model.updateBlocks(shifted);
+        QCOMPARE(resetSpy.count(), 0);
+        QCOMPARE(dataSpy.count(), 0);
+
+        // Adding a paragraph inserts only the affected row range.
+        resetSpy.clear();
+        insertSpy.clear();
+        const QVariantList added = parser.parse(
+            QStringLiteral("# Title\n\n\nOne changed\n\nNew\n\nTwo"), darkPalette());
+        model.updateBlocks(added);
+        QCOMPARE(resetSpy.count(), 0);
+        QCOMPARE(dataSpy.count(), 0);
+        QCOMPARE(insertSpy.count(), 1);
+        QCOMPARE(model.rowCount(), 4);
+
+        // Removing a paragraph removes only the affected row range.
+        resetSpy.clear();
+        insertSpy.clear();
+        removeSpy.clear();
+        model.updateBlocks(parser.parse(QStringLiteral("# Title\n\nTwo"), darkPalette()));
+        QCOMPARE(resetSpy.count(), 0);
+        QCOMPARE(insertSpy.count(), 0);
+        QCOMPARE(removeSpy.count(), 1);
+        QCOMPARE(model.rowCount(), 2);
     }
 
     void mixedParagraphDirectionUsesMajority()
