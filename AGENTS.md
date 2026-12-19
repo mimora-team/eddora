@@ -48,7 +48,8 @@ Core capabilities:
   left-aligned, even inside RTL paragraphs.
 - Dark and light themes with persisted preferences, plus persisted window size,
   maximized state and scroll-sync toggle.
-- Desktop features: file open/save/save as, recents, unsaved-changes guard,
+- Desktop features: multi-tab editing with a tab strip, per-tab dirty state
+  and close guards, file open/save/save as, recents, unsaved-changes guard,
   drag and drop, formatting toolbar (including H3/H4 and table insertion),
   shortcuts, zoom, wrap toggle, aligned tooltips, scroll-synchronized editor
   and preview panes, and a draggable editor/preview splitter.
@@ -254,12 +255,13 @@ aligned with it.
 ```text
 src/main.cpp              Entry point, font loading, Basic style, CLI, QML engine
 src/appcontroller.*       Persisted preferences, clipboard, safe URL opening
-src/documentcontroller.*  Document state, file I/O, recents, stats, auto-RTL
+src/documentcontroller.*  Multi-tab document state, file I/O, recents, stats, auto-RTL
 src/documentexporter.*    Self-contained HTML and PDF export builder
 src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
 src/markdownhighlighter.* Editor QSyntaxHighlighter
 src/editorbridge.*        Attaches highlighter and text direction to the TextArea
-qml/Main.qml              Frameless window, header, toolbar, workspace, dialogs
+qml/Main.qml              Frameless window, header, toolbar, tabs, workspace, dialogs
+qml/DocumentTabs.qml      Document tab strip (active/dirty indicators, close, new tab)
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
 qml/EditorPane.qml        Source editor and formatting commands
 qml/PreviewPane.qml       Live preview, scroll sync and debounced parser scheduling
