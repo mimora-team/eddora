@@ -77,13 +77,29 @@ Rectangle {
             editor.focus = false;
     }
 
+    function topLine() {
+        if (!scroll || !editor)
+            return 1;
+        const p = editor.mapFromItem(scroll, Math.max(1, scroll.width / 2), 1);
+        const pos = editor.positionAt(p.x, p.y);
+        if (pos < 0)
+            return 1;
+        return Editor.cursorLineColumn(pos).x;
+    }
+
     function scrollRatio() {
         if (!scroll.contentItem || scroll.contentItem.height <= 0)
             return 0;
         const maxY = scroll.contentItem.contentHeight - scroll.contentItem.height;
         if (maxY <= 0)
             return 0;
-        return Math.max(0, Math.min(1, scroll.contentItem.contentY / maxY));
+        const contentY = scroll.contentItem.contentY;
+        if (contentY <= 0.5)
+            return 0;
+        if (contentY >= maxY - 0.5)
+            return 1;
+        const totalLines = Math.max(2, Doc.lineCount);
+        return Math.max(0, Math.min(1, (topLine() - 1) / (totalLines - 1)));
     }
 
     function setScrollRatio(ratio) {
@@ -91,8 +107,15 @@ Rectangle {
             return;
         const maxY = Math.max(0, scroll.contentItem.contentHeight - scroll.contentItem.height);
         const clamped = Math.max(0, Math.min(1, ratio));
+        let targetY = clamped * maxY;
+        if (clamped > 0 && clamped < 1) {
+            const totalLines = Math.max(2, Doc.lineCount);
+            const line = Math.round(clamped * (totalLines - 1)) + 1;
+            const rect = editor.positionToRectangle(Editor.positionForLine(line));
+            targetY = Math.max(0, Math.min(maxY, rect.y - editor.topPadding));
+        }
         applyingScroll = true;
-        scroll.contentItem.contentY = clamped * maxY;
+        scroll.contentItem.contentY = targetY;
         applyingScroll = false;
     }
 

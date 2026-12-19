@@ -28,6 +28,7 @@ public:
     Q_INVOKABLE void refreshLayout();
     Q_INVOKABLE void clearUndoHistory();
     Q_INVOKABLE QPoint cursorLineColumn(int position) const;
+    Q_INVOKABLE int positionForLine(int line) const;
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

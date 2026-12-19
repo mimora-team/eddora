@@ -214,6 +214,15 @@ QPoint EditorBridge::cursorLineColumn(int position) const
     return QPoint(block.blockNumber() + 1, clamped - block.position() + 1);
 }
 
+int EditorBridge::positionForLine(int line) const
+{
+    if (!m_document || m_document->blockCount() <= 0)
+        return 0;
+    const int blockNumber = qBound(0, line - 1, m_document->blockCount() - 1);
+    const QTextBlock block = m_document->findBlockByNumber(blockNumber);
+    return block.isValid() ? block.position() : 0;
+}
+
 bool EditorBridge::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_editorObject) {
