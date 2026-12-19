@@ -623,7 +623,21 @@ Rectangle {
                 height: Math.round(editor.font.pixelSize * 1.45)
                 radius: 1
                 color: Theme.accent
+                // QQuickTextEdit hides its cursor item when scrolling moves
+                // the caret outside the viewport, but does not restore it when
+                // a click later moves the caret back into view. Recompute the
+                // intersection from the cursor rectangle and the viewport so
+                // the caret always reappears after scrolling and clicking.
                 visible: editor.cursorVisible
+                         && scroll.contentItem !== null
+                         && editor.cursorRectangle.x + editor.cursorRectangle.width
+                            > scroll.contentItem.contentX
+                         && editor.cursorRectangle.x
+                            < scroll.contentItem.contentX + scroll.width
+                         && editor.cursorRectangle.y + editor.cursorRectangle.height
+                            > scroll.contentItem.contentY
+                         && editor.cursorRectangle.y
+                            < scroll.contentItem.contentY + scroll.height
             }
 
             onTextChanged: {
