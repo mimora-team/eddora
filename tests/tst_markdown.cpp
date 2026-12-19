@@ -59,10 +59,13 @@ private slots:
         QCOMPARE(blocks.size(), 3);
         QCOMPARE(blocks.at(0).toMap().value("type").toString(), QStringLiteral("heading"));
         QCOMPARE(blocks.at(0).toMap().value("level").toInt(), 1);
+        QCOMPARE(blocks.at(0).toMap().value("line").toInt(), 0);
         QVERIFY(blockHtml(blocks.at(0)).contains("Title"));
         QCOMPARE(blocks.at(1).toMap().value("type").toString(), QStringLiteral("paragraph"));
+        QCOMPARE(blocks.at(1).toMap().value("line").toInt(), 2);
         QVERIFY(blockHtml(blocks.at(1)).contains("<b>world</b>"));
         QCOMPARE(blocks.at(2).toMap().value("level").toInt(), 2);
+        QCOMPARE(blocks.at(2).toMap().value("line").toInt(), 4);
     }
 
     void inlineFormatting()
