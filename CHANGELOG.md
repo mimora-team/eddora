@@ -9,8 +9,17 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-### Added
-
+- Offline English and Arabic spell checking in the Write pane: probable typos
+  are underlined, the status bar reports the typo count, and the formatting bar
+  has a persisted spell-check toggle. Code blocks, inline code, URLs and
+  Markdown syntax are excluded.
+- Git-like local edit history per tab (`Ctrl+Shift+G`): snapshots are captured
+  automatically after typing pauses and on save, manual snapshots can be added,
+  revisions show `+added / −removed` line stats, and earlier versions can be
+  previewed and restored non-destructively from the history dialog. File-backed
+  history persists in the app data folder.
+- A **Recent** submenu in the title-bar menu listing recent documents with
+  per-file removal and a clear-all action.
 - Collapsible headings in the preview: headings with content show a chevron
   that hides or reveals their section, including nested subsections, while
   keeping collapse state during live edits.
@@ -21,6 +30,11 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Simplified the title-bar menu into Document, Export and Help groups: removed
+  Close tab, Find and replace, the theme switch and the Community section, and
+  moved community links to the bottom of the About dialog.
+- Kept the Write pane formatting bar fixed left-to-right in RTL documents; its
+  controls, order and horizontal scroll direction no longer mirror.
 - Moved the editor formatting and history controls from the separate window
   toolbar row into a compact formatting bar at the top of the Write pane, giving
   the document more vertical room; file actions remain in the title-bar menu
