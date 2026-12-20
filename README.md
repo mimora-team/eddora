@@ -55,7 +55,7 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Two complete hand-tuned palettes with persisted preferences; the preview always uses the ivory-paper tokens.
 - **A comfortable editor**
   - Live Markdown styling in both Write and Split modes: Markdown markers stay visible while headings scale to their preview hierarchy, bold/italic/strikethrough render inline, links and inline code are styled, and fenced code blocks appear on dark Nordic code cards.
-  - Formatting toolbar with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, and Redo.
+  - Formatting bar at the top of the Write pane with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, and Redo.
   - Markdown lists continue naturally on Enter: bullet, numbered and task items start the next line at the same indentation and level (numbered items increment, tasks start unchecked); pressing Enter on an empty list item removes its marker and returns to a normal line.
   - Task checkboxes in the preview are clickable and toggle the matching `- [ ]` / `- [x]` marker in the Markdown source.
   - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
@@ -233,10 +233,10 @@ src/
   markdownhighlighter.*    Editor QSyntaxHighlighter
   editorbridge.*           Attaches the highlighter and direction to the QML TextArea
 qml/
-  Main.qml                 Frameless window, header, toolbar, workspace, dialogs
+  Main.qml                 Frameless window, header, tabs, workspace, dialogs
   DocumentTabs.qml         Document tab strip with dirty markers and close actions
   Theme.qml                Nordic light/dark palettes, paper and code tokens
-  EditorPane.qml           Source editor, direction switch and formatting commands
+  EditorPane.qml           Source editor, top formatting bar, direction switch and formatting commands
   PreviewPane.qml          Live preview host and vertical Flickable scrolling
   BlockView.qml            Renders parsed blocks (recursive block quotes)
   NordicRule.qml           Gold diamond H1 ornament
