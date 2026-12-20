@@ -49,6 +49,9 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The Write pane scroll area now includes its text padding in the content
+  height, so the last wrapped lines at the bottom of long documents can be
+  scrolled fully into view.
 - Menus and dialogs no longer leak mouse-wheel scrolling to the editor or
   preview pane behind them.
 - PDF and HTML exports now fetch external `http`/`https` images and embed them

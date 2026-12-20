@@ -432,7 +432,11 @@ Implementation guardrails:
   headings, a table-layout insertion button, edit history, spell-check toggle,
   language picker and undo/redo, and stays explicitly LTR in RTL documents.
   `EditorBridge` clears the undo history after loading a document so
-  programmatic code-block block formats do not appear as user undo steps.
+  programmatic code-block block formats do not appear as user undo steps. The
+  editor `TextArea` height used by the ScrollView includes `topPadding +
+  contentHeight + bottomPadding` because `TextEdit.contentHeight` excludes the
+  padding offsets; without that the final wrapped lines at the bottom of long
+  documents could not scroll fully into view.
 - Find and replace logic lives in `MarkdownEditing::findMatches` and is exposed
   through `EditorBridge::findMatches`; `EditorBridge::applyReplacements` applies
   replacements in one `QTextCursor` edit block. The find panel in `EditorPane`

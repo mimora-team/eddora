@@ -1224,6 +1224,7 @@ Rectangle {
     // -----------------------------------------------------------------------
     ScrollView {
         id: scroll
+        objectName: "editorScroll"
         anchors.top: formatBar.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -1253,10 +1254,14 @@ Rectangle {
 
         TextArea {
             id: editor
+            objectName: "editorArea"
             LayoutMirroring.enabled: false
             width: App.editorWrap ? scroll.width
                                   : Math.max(scroll.width, contentWidth + 64)
-            height: Math.max(scroll.height, contentHeight)
+            // TextEdit.contentHeight excludes the top/bottom padding offsets;
+            // include them so the final wrapped lines can scroll fully into
+            // view instead of being clipped by the bottom padding.
+            height: Math.max(scroll.height, topPadding + contentHeight + bottomPadding)
             wrapMode: App.editorWrap ? TextEdit.Wrap : TextEdit.NoWrap
             textFormat: TextEdit.PlainText
             readOnly: root.readingMode
