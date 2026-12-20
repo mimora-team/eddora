@@ -31,6 +31,12 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Ctrl+N` opens a new tab; opening files, recents and dropped files reuse a
   pristine tab or open a new tab instead of replacing the active document.
 
+### Fixed
+
+- Mermaid arrowheads now expand into explicit oriented SVG shapes instead of
+  `<marker>` references that Qt's SVG engine drew sideways, so flowchart
+  arrows point along their edges in the preview and exports.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added
