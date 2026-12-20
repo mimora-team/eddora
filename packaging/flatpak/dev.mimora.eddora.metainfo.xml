@@ -47,6 +47,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.6.0" date="2026-12-20">
+      <description>
+        <p>Community links in the title-bar menu and About dialog for GitHub Discussions, bug reports and feature requests, a Copy diagnostics action with privacy-safe environment details, and a refreshed app icon matching the Eddora Nordic branding board with updated icon, screenshot and social assets.</p>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-12-20">
       <description>
         <p>Multi-tab editing with restored last-session tabs, offline Mermaid diagrams in the preview and HTML/PDF exports, smart list continuation on Enter, clickable task checklists, English-only UI text, and example documents installed in an examples folder beside the executable.</p>

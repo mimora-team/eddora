@@ -361,6 +361,13 @@ Implementation guardrails:
   toggle; scrolling either pane emits `userScrolled()` and the other pane
   applies the same normalized `scrollRatio()` via `setScrollRatio()`, with an
   applying guard to prevent feedback loops.
+- The title-bar menu and About dialog link to GitHub Discussions, the bug
+  report and feature request forms through `App.openUrl`. `AppController`
+  `diagnosticsText()` backs **Copy diagnostics** and must only include version,
+  OS, architecture, Qt, theme, view mode and editor direction — never document
+  content, file paths, recent files or hostnames. The About dialog keeps its
+  body scrollable with the Copy diagnostics / Close row pinned so it fits at
+  the minimum window height.
 - All custom tooltips use `AppToolTip` so they remain centred on their trigger
   control and flip above near the bottom of the window. `AppController`
   persists window width, height and maximized state via `windowState()` and

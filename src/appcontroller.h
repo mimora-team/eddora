@@ -47,6 +47,7 @@ public:
 
     Q_INVOKABLE QString iconSource(const QString &name, const QColor &color) const;
     Q_INVOKABLE void copyText(const QString &text, bool announce = true);
+    Q_INVOKABLE QString diagnosticsText() const;
     Q_INVOKABLE void openUrl(const QString &url);
     Q_INVOKABLE QVariantMap windowState() const;
     Q_INVOKABLE void saveWindowState(int width, int height, bool maximized);

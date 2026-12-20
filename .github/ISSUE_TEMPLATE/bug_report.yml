@@ -93,7 +93,7 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics
-      description: If your version of Eddora includes **Copy diagnostics** (title-bar menu), paste the copied text here. Otherwise add details such as Qt version, theme, view mode, or relevant terminal output. Do not include document content, file paths, or other private information.
+      description: In Eddora, open the title-bar menu and choose **Copy diagnostics**, then paste the copied text here. You can also add the Qt version, theme, view mode, or relevant terminal output. Do not include document content, file paths, or other private information.
       placeholder: |
         Eddora 1.5.0
         OS: ...

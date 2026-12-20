@@ -21,6 +21,9 @@ Window {
     readonly property int statusHeight: 34
     readonly property int windowControlsWidth: 132
     readonly property int brandMenuWidth: 316
+    readonly property string discussionsUrl: "https://github.com/mimora-team/eddora/discussions"
+    readonly property string bugReportUrl: "https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml"
+    readonly property string featureRequestUrl: "https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml"
     readonly property bool formatsEnabled: App.viewMode !== "preview"
     readonly property bool overlayOpen: confirmOpen || aboutOpen || shortcutsOpen
     readonly property bool modalBlocking: overlayOpen || brandMenuOpen
@@ -1474,6 +1477,66 @@ Window {
                             }
                         }
 
+                        Text {
+                            width: parent.width
+                            leftPadding: 10
+                            rightPadding: 0
+                            topPadding: 6
+                            bottomPadding: 4
+                            text: "COMMUNITY"
+                            horizontalAlignment: Text.AlignLeft
+                            font.family: Theme.proseFont
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 1.3
+                            color: Theme.textMuted
+                        }
+
+                        MenuRow {
+                            icon: "book-open"
+                            title: "Discussions"
+                            onClicked: {
+                                window.brandMenuOpen = false;
+                                App.openUrl(window.discussionsUrl);
+                            }
+                        }
+                        MenuRow {
+                            icon: "circle-alert"
+                            title: "Report a bug"
+                            onClicked: {
+                                window.brandMenuOpen = false;
+                                App.openUrl(window.bugReportUrl);
+                            }
+                        }
+                        MenuRow {
+                            icon: "sparkles"
+                            title: "Request a feature"
+                            onClicked: {
+                                window.brandMenuOpen = false;
+                                App.openUrl(window.featureRequestUrl);
+                            }
+                        }
+                        MenuRow {
+                            icon: "copy"
+                            title: "Copy diagnostics"
+                            onClicked: {
+                                window.brandMenuOpen = false;
+                                App.copyText(App.diagnosticsText());
+                            }
+                        }
+
+                        Item {
+                            width: parent.width
+                            height: 13
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: 6
+                                width: parent.width - 12
+                                height: 1
+                                color: Theme.border
+                            }
+                        }
+
                         MenuRow {
                             icon: "keyboard"
                             title: "Keyboard shortcuts"
@@ -1525,21 +1588,35 @@ Window {
             }
 
             Rectangle {
+                id: aboutDialog
                 anchors.centerIn: parent
                 width: Math.min(460, shell.width - 48)
-                height: aboutColumn.implicitHeight + 52
+                height: Math.min(aboutColumn.implicitHeight + aboutFooter.implicitHeight + 66, shell.height - 48)
                 radius: 18
                 color: Theme.surface
                 border.width: 1
                 border.color: Theme.border
 
-                Column {
-                    id: aboutColumn
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: 26
-                    spacing: 14
+                Flickable {
+                    id: aboutFlick
+                    x: 26
+                    y: 26
+                    width: parent.width - 52
+                    height: aboutDialog.height - 26 - 14 - aboutFooter.implicitHeight - 26
+                    contentWidth: width
+                    contentHeight: aboutColumn.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    flickableDirection: Flickable.VerticalFlick
+                    interactive: contentHeight > height
+                    ScrollBar.vertical: AppScrollBar {
+                        policy: ScrollBar.AsNeeded
+                    }
+
+                    Column {
+                        id: aboutColumn
+                        width: aboutFlick.width
+                        spacing: 14
 
                     RowLayout {
                         width: parent.width
@@ -1644,6 +1721,27 @@ Window {
                         }
                     }
 
+                    Flow {
+                        width: parent.width
+                        spacing: 7
+
+                        AppButton {
+                            label: "Discussions"
+                            icon: "book-open"
+                            onClicked: App.openUrl(window.discussionsUrl)
+                        }
+                        AppButton {
+                            label: "Report a bug"
+                            icon: "circle-alert"
+                            onClicked: App.openUrl(window.bugReportUrl)
+                        }
+                        AppButton {
+                            label: "Request a feature"
+                            icon: "sparkles"
+                            onClicked: App.openUrl(window.featureRequestUrl)
+                        }
+                    }
+
                     Text {
                         width: parent.width
                         text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0)."
@@ -1733,17 +1831,29 @@ Window {
                         }
                     }
 
-                    RowLayout {
-                        width: parent.width
-                        spacing: 8
+                    }
+                }
 
-                        Item { Layout.fillWidth: true }
+                RowLayout {
+                    id: aboutFooter
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 26
+                    spacing: 8
 
-                        AppButton {
-                            label: "Close"
-                            variant: "primary"
-                            onClicked: window.closeOverlays()
-                        }
+                    AppButton {
+                        label: "Copy diagnostics"
+                        icon: "copy"
+                        onClicked: App.copyText(App.diagnosticsText())
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    AppButton {
+                        label: "Close"
+                        variant: "primary"
+                        onClicked: window.closeOverlays()
                     }
                 }
             }
