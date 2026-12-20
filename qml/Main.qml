@@ -149,6 +149,10 @@ Window {
         editorPane.applyCommand(command);
     }
 
+    function toggleTaskLine(lineNumber) {
+        editorPane.toggleTaskLine(lineNumber);
+    }
+
     function openBrandMenu() {
         const p = brandButton.mapToItem(shell, 0, 0);
         let targetX = Math.max(12, Math.min(p.x, shell.width - brandMenuWidth - 12));

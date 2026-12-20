@@ -344,7 +344,7 @@ Rectangle {
 
             Text {
                 width: parent.width
-                text: root.paneRtl ? "ابدأ الكتابة" : "Nothing to preview yet"
+                text: "Nothing to preview yet"
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 font.family: Theme.proseFont
@@ -355,8 +355,7 @@ Rectangle {
 
             Text {
                 width: parent.width
-                text: root.paneRtl ? "ستظهر معاينة Markdown هنا أثناء كتابتك."
-                                   : "Your Markdown will appear here as you type in the editor."
+                text: "Your Markdown will appear here as you type in the editor."
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 font.family: Theme.proseFont

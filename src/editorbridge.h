@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QVariantMap>
 #include <QVector>
+#include <QVariantList>
 
 class QQuickTextDocument;
 class QTextDocument;
@@ -29,6 +30,8 @@ public:
     Q_INVOKABLE void clearUndoHistory();
     Q_INVOKABLE QPoint cursorLineColumn(int position) const;
     Q_INVOKABLE int positionForLine(int line) const;
+    Q_INVOKABLE QVariantMap listEnterAction(const QString &line, int cursorColumn) const;
+    Q_INVOKABLE QString toggleTaskInLine(const QString &line) const;
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

@@ -177,9 +177,13 @@ Item {
                         width: 17
                         height: 17
                         radius: 5
-                        color: listRow.isChecked ? Theme.previewGold : "transparent"
+                        color: listRow.isChecked ? Theme.previewGold
+                                                 : (checkboxMouse.containsMouse ? Theme.previewHover : "transparent")
                         border.width: 1.5
-                        border.color: listRow.isChecked ? Theme.previewGold : Theme.previewBorderStrong
+                        border.color: listRow.isChecked
+                                      ? Theme.previewGold
+                                      : (checkboxMouse.containsMouse ? Theme.previewGoldStrong
+                                                                     : Theme.previewBorderStrong)
 
                         Icon {
                             anchors.centerIn: parent
@@ -187,6 +191,20 @@ Item {
                             name: "check"
                             size: 12
                             color: Theme.previewSurface
+                        }
+
+                        MouseArea {
+                            id: checkboxMouse
+                            anchors.centerIn: parent
+                            width: Math.max(parent.width + 10, 26)
+                            height: Math.max(parent.height + 10, 26)
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const win = root.Window.window;
+                                if (win && win.toggleTaskLine !== undefined)
+                                    win.toggleTaskLine(listRow.modelData.line);
+                            }
                         }
                     }
 

@@ -150,13 +150,56 @@ Rectangle {
         cursorColumn = info.y;
     }
 
+    function handleListEnter() {
+        if (editor.selectionStart !== editor.selectionEnd)
+            return false;
+        const pos = editor.cursorPosition;
+        const text = editor.text;
+        const lineStart = pos === 0 ? 0 : text.lastIndexOf("\n", pos - 1) + 1;
+        let lineEnd = text.indexOf("\n", pos);
+        if (lineEnd === -1)
+            lineEnd = text.length;
+        const line = text.substring(lineStart, lineEnd);
+        const action = Editor.listEnterAction(line, pos - lineStart);
+        if (!action.handled)
+            return false;
+        if (action.clearLine) {
+            replaceRange(lineStart, lineEnd, "", 0, 0);
+            return true;
+        }
+        replaceRange(pos, pos, action.insertText,
+                     action.cursorOffset, action.cursorOffset);
+        return true;
+    }
+
+    function toggleTaskLine(lineNumber) {
+        if (lineNumber < 0)
+            return;
+        const text = editor.text;
+        let start = 0;
+        for (let line = 0; line < lineNumber; ++line) {
+            const next = text.indexOf("\n", start);
+            if (next === -1)
+                return;
+            start = next + 1;
+        }
+        let end = text.indexOf("\n", start);
+        if (end === -1)
+            end = text.length;
+        const line = text.substring(start, end);
+        const updated = Editor.toggleTaskInLine(line);
+        if (updated === line)
+            return;
+        const savedCursor = editor.cursorPosition;
+        editor.remove(start, end);
+        editor.insert(start, updated);
+        editor.cursorPosition = Math.min(savedCursor, editor.text.length);
+        updateCursorInfo();
+    }
+
     // -----------------------------------------------------------------------
     // Formatting commands
     // -----------------------------------------------------------------------
-
-    function t(english, arabic) {
-        return paneRtl ? arabic : english;
-    }
 
     function replaceRange(start, end, replacement, selectFrom, selectTo) {
         editor.remove(start, end);
@@ -294,7 +337,7 @@ Rectangle {
         const range = lineRange();
         const text = editor.text;
         const block = text.substring(range.start, range.end);
-        const placeholder = t("code", "كود");
+        const placeholder = "code";
         const wasEmptyLine = !range.hasSelection && block.trim().length === 0;
 
         if (wasEmptyLine) {
@@ -320,7 +363,7 @@ Rectangle {
         const selected = editor.text.substring(start, end);
         const url = "https://";
         if (start === end) {
-            const label = t("link text", "نص الرابط");
+            const label = "link text";
             const snippet = "[" + label + "](" + url + ")";
             replaceRange(start, end, snippet, 1, 1 + label.length);
         } else {
@@ -333,9 +376,8 @@ Rectangle {
     function tableCommand() {
         const range = lineRange();
         const block = editor.text.substring(range.start, range.end);
-        const firstHeader = t("Header 1", "العنوان 1");
-        const header = t("| Header 1 | Header 2 | Header 3 |",
-                         "| العنوان 1 | العنوان 2 | العنوان 3 |");
+        const firstHeader = "Header 1";
+        const header = "| Header 1 | Header 2 | Header 3 |";
         const separator = "| --- | --- | --- |";
         const row = "|  |  |  |";
         const snippet = header + "\n" + separator + "\n" + row + "\n" + row;
@@ -354,20 +396,20 @@ Rectangle {
     function applyCommand(command) {
         switch (command) {
         case "bold":
-            wrapInline("**", "**", t("bold text", "نص عريض"));
+            wrapInline("**", "**", "bold text");
             break;
         case "italic":
-            wrapInline("*", "*", t("italic text", "نص مائل"));
+            wrapInline("*", "*", "italic text");
             break;
         case "strike":
-            wrapInline("~~", "~~", t("strikethrough", "نص مشطوب"));
+            wrapInline("~~", "~~", "strikethrough");
             break;
         case "inlineCode": {
             const start = Math.min(editor.selectionStart, editor.selectionEnd);
             const end = Math.max(editor.selectionStart, editor.selectionEnd);
             const selected = editor.text.substring(start, end);
             const fence = selected.indexOf("`") >= 0 ? "``" : "`";
-            wrapInline(fence, fence, t("code", "كود"));
+            wrapInline(fence, fence, "code");
             break;
         }
         case "codeblock":
@@ -614,7 +656,7 @@ Rectangle {
             selectionColor: Theme.selection
             selectedTextColor: Theme.selectionText
             horizontalAlignment: root.paneRtl ? TextEdit.AlignRight : TextEdit.AlignLeft
-            placeholderText: root.paneRtl ? "ابدأ كتابة Markdown…" : "Start writing Markdown…"
+            placeholderText: "Start writing Markdown…"
             placeholderTextColor: Theme.textMuted
             tabStopDistance: font.pixelSize * 2.4
 
@@ -654,6 +696,11 @@ Rectangle {
                 } else if (event.key === Qt.Key_PageUp) {
                     root.pageScroll(-1);
                     event.accepted = true;
+                } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                           && !(event.modifiers & Qt.ShiftModifier)
+                           && !(event.modifiers & Qt.ControlModifier)) {
+                    if (root.handleListEnter())
+                        event.accepted = true;
                 }
             }
         }

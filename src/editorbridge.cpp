@@ -1,5 +1,6 @@
 #include "editorbridge.h"
 
+#include "markdownediting.h"
 #include "markdownhighlighter.h"
 
 #include <QEvent>
@@ -221,6 +222,23 @@ int EditorBridge::positionForLine(int line) const
     const int blockNumber = qBound(0, line - 1, m_document->blockCount() - 1);
     const QTextBlock block = m_document->findBlockByNumber(blockNumber);
     return block.isValid() ? block.position() : 0;
+}
+
+QVariantMap EditorBridge::listEnterAction(const QString &line, int cursorColumn) const
+{
+    const MarkdownEditing::ListEnterResult action =
+        MarkdownEditing::listEnterAction(line, cursorColumn);
+    QVariantMap result;
+    result.insert(QStringLiteral("handled"), action.handled);
+    result.insert(QStringLiteral("clearLine"), action.clearLine);
+    result.insert(QStringLiteral("insertText"), action.insertText);
+    result.insert(QStringLiteral("cursorOffset"), action.cursorOffset);
+    return result;
+}
+
+QString EditorBridge::toggleTaskInLine(const QString &line) const
+{
+    return MarkdownEditing::toggleTaskInLine(line);
 }
 
 bool EditorBridge::eventFilter(QObject *watched, QEvent *event)
