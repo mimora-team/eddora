@@ -46,6 +46,9 @@ AppController::AppController(QObject *parent)
     m_editorWrap = settings->value(QStringLiteral("editorWrap"), true).toBool();
     m_syncScroll = settings->value(QStringLiteral("syncScroll"), false).toBool();
     m_spellCheck = settings->value(QStringLiteral("spellCheck"), true).toBool();
+    const QString language = settings->value(QStringLiteral("spellLanguage"), QStringLiteral("auto")).toString().trimmed();
+    if (!language.isEmpty())
+        m_spellLanguage = language;
 }
 
 void AppController::setDark(bool value)
@@ -114,6 +117,16 @@ void AppController::setSpellCheck(bool enabled)
     m_spellCheck = enabled;
     makeSettings()->setValue(QStringLiteral("spellCheck"), m_spellCheck);
     emit spellCheckChanged();
+}
+
+void AppController::setSpellLanguage(const QString &tag)
+{
+    const QString normalized = tag.trimmed().isEmpty() ? QStringLiteral("auto") : tag.trimmed();
+    if (m_spellLanguage == normalized)
+        return;
+    m_spellLanguage = normalized;
+    makeSettings()->setValue(QStringLiteral("spellLanguage"), m_spellLanguage);
+    emit spellLanguageChanged();
 }
 
 void AppController::toggleTheme()

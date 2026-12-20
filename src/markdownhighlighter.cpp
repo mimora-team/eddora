@@ -164,6 +164,40 @@ void MarkdownHighlighter::setSpellCheckEnabled(bool enabled)
     queueSpellingCount();
 }
 
+void MarkdownHighlighter::setSpellLanguage(const QString &tag)
+{
+    const QString normalized = tag.trimmed().isEmpty() ? QStringLiteral("auto") : tag.trimmed();
+    if (m_spellChecker.preferredLanguage().compare(normalized, Qt::CaseInsensitive) == 0)
+        return;
+    m_spellChecker.setPreferredLanguage(normalized);
+    rehighlight();
+    queueSpellingCount();
+}
+
+QStringList MarkdownHighlighter::spellSuggestions(const QString &word) const
+{
+    return m_spellChecker.suggestions(word, 5);
+}
+
+QString MarkdownHighlighter::spellLanguageForWord(const QString &word) const
+{
+    return m_spellChecker.languageForWord(word);
+}
+
+void MarkdownHighlighter::ignoreSpellingWord(const QString &word)
+{
+    m_spellChecker.ignoreWord(word);
+    rehighlight();
+    queueSpellingCount();
+}
+
+void MarkdownHighlighter::addSpellingWord(const QString &word)
+{
+    SpellChecker::addPersonalWord(word);
+    rehighlight();
+    queueSpellingCount();
+}
+
 int MarkdownHighlighter::spellingIssueCount() const
 {
     if (!m_spellCheckEnabled || !document())

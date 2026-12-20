@@ -23,6 +23,11 @@ public:
     void setBasePixelSize(int pixelSize);
     void setSpellCheckEnabled(bool enabled);
     bool spellCheckEnabled() const { return m_spellCheckEnabled; }
+    void setSpellLanguage(const QString &tag);
+    QStringList spellSuggestions(const QString &word) const;
+    QString spellLanguageForWord(const QString &word) const;
+    void ignoreSpellingWord(const QString &word);
+    void addSpellingWord(const QString &word);
     int spellingIssueCount() const;
 
 signals:

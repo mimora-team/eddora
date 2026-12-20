@@ -1136,6 +1136,41 @@ private slots:
         highlighter.setSpellCheckEnabled(false);
         highlighter.rehighlight();
         QCOMPARE(highlighter.spellingIssueCount(), 0);
+
+        QVERIFY(!SpellChecker::availableLanguages().isEmpty());
+        QCOMPARE(SpellChecker::languageName(QStringLiteral("auto")),
+                 QStringLiteral("Detect automatically"));
+        QVERIFY(!checker.languageForWord(QStringLiteral("hello")).isEmpty());
+        QVERIFY(!checker.suggestions(QStringLiteral("tset"), 5).isEmpty());
+        checker.setPreferredLanguage(QStringLiteral("ar"));
+        QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
+        checker.setPreferredLanguage(QStringLiteral("auto"));
+
+        QString uniqueSuffix;
+        for (const QChar digit : QString::number(QCoreApplication::applicationPid()))
+            uniqueSuffix.append(QChar(static_cast<ushort>(0x61 + digit.digitValue())));
+        const QString uniqueWord = QStringLiteral("zzqxjv") + uniqueSuffix;
+        QVERIFY(!checker.isCorrect(uniqueWord));
+        SpellChecker::addPersonalWord(uniqueWord);
+        SpellChecker freshChecker;
+        QVERIFY(freshChecker.isCorrect(uniqueWord));
+
+        const QString ignoredWord = QStringLiteral("qwertyzz") + uniqueSuffix;
+        QVERIFY(!freshChecker.isCorrect(ignoredWord));
+        freshChecker.ignoreWord(ignoredWord);
+        QVERIFY(freshChecker.isCorrect(ignoredWord));
+    }
+
+    void spellPreferencesPersist()
+    {
+        AppController app;
+        app.setSpellCheck(false);
+        app.setSpellLanguage(QStringLiteral("fa-IR"));
+        AppController reloaded;
+        QCOMPARE(reloaded.spellCheck(), false);
+        QCOMPARE(reloaded.spellLanguage(), QStringLiteral("fa-IR"));
+        reloaded.setSpellCheck(true);
+        reloaded.setSpellLanguage(QStringLiteral("auto"));
     }
 
     void sampleDocumentsAreSpellClean()

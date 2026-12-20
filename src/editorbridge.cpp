@@ -9,6 +9,8 @@
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <QTextFormat>
+#include <QTextLayout>
 #include <QTextOption>
 #include <QVector>
 
@@ -165,6 +167,7 @@ void EditorBridge::attach(QQuickTextDocument *quickDocument, const QVariantMap &
     m_highlighter->setMonoFamily(monoFamily);
     m_highlighter->setPalette(palette);
     m_highlighter->setSpellCheckEnabled(m_spellCheckEnabled);
+    m_highlighter->setSpellLanguage(m_spellLanguage);
     connect(m_highlighter.data(), &MarkdownHighlighter::spellingCountChanged,
             this, [this](int count) {
                 if (m_spellingCount == count)
@@ -209,6 +212,120 @@ void EditorBridge::setSpellCheck(bool enabled)
     m_spellCheckEnabled = enabled;
     if (m_highlighter)
         m_highlighter->setSpellCheckEnabled(enabled);
+}
+
+void EditorBridge::setSpellLanguage(const QString &tag)
+{
+    const QString normalized = tag.trimmed().isEmpty() ? QStringLiteral("auto") : tag.trimmed();
+    if (m_spellLanguage == normalized)
+        return;
+    m_spellLanguage = normalized;
+    if (m_highlighter)
+        m_highlighter->setSpellLanguage(normalized);
+}
+
+QVariantList EditorBridge::spellLanguages() const
+{
+    QVariantList list;
+    QVariantMap automatic;
+    automatic.insert(QStringLiteral("tag"), QStringLiteral("auto"));
+    automatic.insert(QStringLiteral("name"), QStringLiteral("Detect automatically"));
+    list.append(automatic);
+    const QVector<SpellChecker::LanguageInfo> languages = SpellChecker::availableLanguages();
+    for (const SpellChecker::LanguageInfo &language : languages) {
+        QVariantMap entry;
+        entry.insert(QStringLiteral("tag"), language.tag);
+        entry.insert(QStringLiteral("name"), language.name);
+        list.append(entry);
+    }
+    return list;
+}
+
+QVariantMap EditorBridge::spellingInfoAt(int position) const
+{
+    QVariantMap result;
+    result.insert(QStringLiteral("misspelled"), false);
+    if (!m_document || !m_highlighter)
+        return result;
+    const int maxPosition = qMax(0, m_document->characterCount() - 1);
+    position = qBound(0, position, maxPosition);
+    const QTextBlock block = m_document->findBlock(position);
+    if (!block.isValid() || !block.layout())
+        return result;
+    const int local = position - block.position();
+    bool underlined = false;
+    const QList<QTextLayout::FormatRange> formats = block.layout()->formats();
+    for (const QTextLayout::FormatRange &range : formats) {
+        if (local >= range.start && local < range.start + range.length
+            && range.format.boolProperty(QTextFormat::UserProperty + 1)) {
+            underlined = true;
+            break;
+        }
+    }
+    if (!underlined)
+        return result;
+
+    const QString text = block.text();
+    int start = qBound(0, local, text.size());
+    while (start > 0 && (text.at(start - 1).isLetter() || text.at(start - 1).isMark()
+                         || text.at(start - 1) == QLatin1Char('\'')
+                         || text.at(start - 1) == QChar(0x2019))) {
+        --start;
+    }
+    int end = qBound(0, local, text.size());
+    while (end < text.size() && (text.at(end).isLetter() || text.at(end).isMark()
+                                 || text.at(end) == QLatin1Char('\'')
+                                 || text.at(end) == QChar(0x2019))) {
+        ++end;
+    }
+    while (start < end && (text.at(start) == QLatin1Char('\'') || text.at(start) == QChar(0x2019)))
+        ++start;
+    while (end > start && (text.at(end - 1) == QLatin1Char('\'')
+                           || text.at(end - 1) == QChar(0x2019))) {
+        --end;
+    }
+    if (start >= end)
+        return result;
+
+    const QString word = text.mid(start, end - start);
+    const QString languageTag = m_highlighter->spellLanguageForWord(word);
+    result.insert(QStringLiteral("misspelled"), true);
+    result.insert(QStringLiteral("word"), word);
+    result.insert(QStringLiteral("start"), block.position() + start);
+    result.insert(QStringLiteral("length"), end - start);
+    result.insert(QStringLiteral("languageTag"), languageTag);
+    result.insert(QStringLiteral("languageName"), SpellChecker::languageName(languageTag));
+    result.insert(QStringLiteral("suggestions"),
+                  m_highlighter->spellSuggestions(word));
+    return result;
+}
+
+bool EditorBridge::replaceTextRange(int start, int length, const QString &replacement)
+{
+    if (!m_document || start < 0 || length < 0)
+        return false;
+    const int documentLength = qMax(0, m_document->characterCount() - 1);
+    if (start + length > documentLength)
+        return false;
+    QTextCursor cursor(m_document);
+    cursor.beginEditBlock();
+    cursor.setPosition(start);
+    cursor.setPosition(start + length, QTextCursor::KeepAnchor);
+    cursor.insertText(replacement);
+    cursor.endEditBlock();
+    return true;
+}
+
+void EditorBridge::ignoreSpellingWord(const QString &word)
+{
+    if (m_highlighter)
+        m_highlighter->ignoreSpellingWord(word);
+}
+
+void EditorBridge::addSpellingWord(const QString &word)
+{
+    if (m_highlighter)
+        m_highlighter->addSpellingWord(word);
 }
 
 void EditorBridge::refreshLayout()
