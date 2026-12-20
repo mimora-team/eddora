@@ -50,10 +50,15 @@ Core capabilities:
   `Ctrl+H` focuses replacement, with match-case, whole-word and regular
   expression options, live match counts, wrap-around previous/next navigation,
   replace current/all, regex capture replacements and `Esc` to close.
-- Offline spell checking for English and Arabic in the Write pane: probable
-  typos get an underline, the status bar reports the typo count and the
-  formatting bar toggles spell checking (persisted via `App.spellCheck`).
-  Code blocks, inline code, URLs and Markdown syntax are never flagged.
+- Spell checking in the Write pane using native OS spell services (Windows
+  `ISpellChecker`, macOS `NSSpellChecker`, Linux Enchant when installed) with
+  bundled English/Arabic word lists as an offline fallback. Language is
+  auto-detected from script plus dictionary-hit scoring and can be overridden
+  manually; probable typos are underlined, the status bar reports the count,
+  and the formatting bar has a persisted spell-check toggle. Clicking or
+  right-clicking an underlined word opens suggestions with Ignore once and
+  Add to dictionary. Code blocks, inline code, URLs and Markdown syntax are
+  never flagged.
 - Git-like local edit history per tab (`Ctrl+Shift+G`): automatic snapshots
   after typing pauses and on save, manual snapshots, line-change stats,
   non-destructive restore, and persisted history for file-backed documents.
@@ -317,9 +322,11 @@ src/markdownediting.*     List Enter continuation, task toggle and find/replace 
 src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
 src/mermaidrenderer.*     Offline Mermaid-to-SVG renderer on QJSEngine
 src/markdownhighlighter.* Editor QSyntaxHighlighter, merged formats and spell underlines
-src/editorbridge.*        Attaches highlighter, text direction, spell-check count
-                          and replacement edits to the TextArea
-src/spellchecker.*        Offline English/Arabic word-list checker and issue scanner
+src/editorbridge.*        Attaches highlighter, text direction, spell-check count,
+                          spelling info/replacements and language list to the TextArea
+src/spellchecker.*        Spell orchestration, script/language detection, suggestions, fallback lists
+src/spellbackend.*        Native OS spell backend (Windows ISpellChecker, Linux Enchant)
+src/spellbackend_mac.mm   macOS NSSpellChecker backend
 qml/Main.qml              Frameless window, header, tabs, workspace, dialogs
 qml/DocumentTabs.qml      Document tab strip (active/dirty indicators, close, new tab)
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
@@ -422,34 +429,47 @@ Implementation guardrails:
   line numbers from `MarkdownParser` and call back through `Main.toggleTaskLine`
   to update the matching Markdown line. Keep UI text and formatting placeholders
   English-only. The formatting bar at the top of the Write pane includes H1-H4
-  headings, a table-layout insertion button, edit history, spell-check toggle
-  and undo/redo, and stays explicitly LTR in RTL documents. `EditorBridge`
-  clears the undo history after loading a document so programmatic code-block
-  block formats do not appear as user undo steps.
+  headings, a table-layout insertion button, edit history, spell-check toggle,
+  language picker and undo/redo, and stays explicitly LTR in RTL documents.
+  `EditorBridge` clears the undo history after loading a document so
+  programmatic code-block block formats do not appear as user undo steps.
 - Find and replace logic lives in `MarkdownEditing::findMatches` and is exposed
   through `EditorBridge::findMatches`; `EditorBridge::applyReplacements` applies
   replacements in one `QTextCursor` edit block. The find panel in `EditorPane`
   keeps its input fields and options English-only, highlights the active match
   through the editor selection without marking the document dirty, and is
   available through `Ctrl+F` / `Ctrl+H` (not duplicated in the title-bar menu).
-- Spell checking lives in `SpellChecker` (`src/spellchecker.*`) with bundled
+- Spell checking lives in `SpellChecker` (`src/spellchecker.*`) with
+  `SpellNative` (`src/spellbackend.cpp` / `src/spellbackend_mac.mm`) wrapping
+  the operating system's spell-check service and bundled
   `resources/dictionaries/en.txt` (Unlicense) and `ar.txt` (Hunspell Arabic
-  tri-license). Keep their license files in `resources/dictionaries/` and
-  compiled via `resources.qrc`. Never fetch a dictionary or call a network
-  spell service. `MarkdownHighlighter` merges spell underline formats with
-  syntax formats and skips fenced code, inline code, link URLs and HTML
-  tags/autolinks. `EditorBridge` exposes `spellingCount`; the status bar shows
-  it and the formatting bar toggles `App.spellCheck` (persisted QSettings).
-  The bundled sample documents must stay free of spelling flags.
+  tri-license) as fallback. Keep their license files in
+  `resources/dictionaries/` and compiled via `resources.qrc`. Never fetch a
+  dictionary or call a network spell service. Auto-detection filters candidate
+  languages by script, scores block words against each candidate, remembers a
+  per-script choice and respects the persisted manual override
+  `App.spellLanguage`. `MarkdownHighlighter` merges spell underline formats
+  with syntax formats and skips fenced code, inline code, link URLs and HTML
+  tags/autolinks. `EditorBridge` exposes `spellingCount`, `spellLanguages`,
+  `spellingInfoAt`, `replaceTextRange`, `ignoreSpellingWord` and
+  `addSpellingWord`; the status bar shows the count, the formatting bar has
+  spell-check and language popups, and clicking/right-clicking a flagged word
+  opens suggestions with Ignore once and Add to dictionary (personal words
+  persist in QSettings `spellPersonalWords`). The bundled sample documents
+  must stay free of spelling flags.
 - Edit history lives in `DocumentController`: per-tab bounded snapshots,
   debounced auto snapshots after edits, save/open/initial/restore snapshots,
   line diff stats via LCS, non-destructive restore (`restoreHistoryRevision`
   records a new restore revision and emits `textLoaded`), manual snapshots and
   `historyText(id)`. File-backed history is persisted as JSON under the app
-  data `history/` folder keyed by a SHA-256 hash of the document path; tests
-  redirect it via `EDDORA_TEST_SETTINGS` so real user data is untouched. The
-  dialog is `qml/HistoryDialog.qml`, opened from the formatting bar clock
-  button or `Ctrl+Shift+G`; keep item text English-only.
+  data `history/` folder keyed by a SHA-256 hash of the document path
+  (`%APPDATA%\Eddora\Eddora\history` on Windows,
+  `~/.local/share/Eddora/Eddora/history` on Linux,
+  `~/Library/Application Support/Eddora/Eddora/history` on macOS); untitled
+  tabs keep history in memory. Tests redirect it via `EDDORA_TEST_SETTINGS` so
+  real user data is untouched. The dialog is `qml/HistoryDialog.qml`, opened
+  from the formatting bar clock button or `Ctrl+Shift+G`; keep item text
+  English-only.
 - Document sessions persist open tabs (`DocumentController::saveSession` on
   app exit, `restoreSession` at startup) with unsaved drafts and active tab;
   clean file tabs reload from disk. Skip session saving in screenshot utility
@@ -457,10 +477,12 @@ Implementation guardrails:
   file is passed to a screenshot run.
 - QSettings uses organization/application name `Eddora`; test runs must set
   `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
-  preferences. Spell-check dictionaries are compiled into `resources.qrc`;
-  file-backed edit-history files use `EDDORA_TEST_SETTINGS`'s directory for
-  tests and the app data `history/` folder in normal runs. Example docs are not
-  in `resources.qrc`; `--sample ar|en` reads `examples/welcome-ar.md` or
+  preferences. Spell-check language/toggle preferences and the personal
+  spelling dictionary (`spellPersonalWords`) use QSettings too. Spell-check
+  fallback dictionaries are compiled into `resources.qrc`; file-backed
+  edit-history files use `EDDORA_TEST_SETTINGS`'s directory for tests and the
+  app data `history/` folder in normal runs. Example docs are not in
+  `resources.qrc`; `--sample ar|en` reads `examples/welcome-ar.md` or
   `examples/welcome-en.md` beside the executable.
 - When renaming the target or module, update `CMakeLists.txt`, `src/main.cpp`,
   `README.md`, `AGENTS.md`, tests, resources and the deploy/test commands in

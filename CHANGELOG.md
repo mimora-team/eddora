@@ -9,10 +9,17 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Offline English and Arabic spell checking in the Write pane: probable typos
-  are underlined, the status bar reports the typo count, and the formatting bar
-  has a persisted spell-check toggle. Code blocks, inline code, URLs and
-  Markdown syntax are excluded.
+- Spell checking in the Write pane through native OS spell services (Windows
+  Spell Checking API, macOS `NSSpellChecker`, Linux Enchant when installed)
+  with bundled English and Arabic word lists as an offline fallback. Language is
+  auto-detected from script plus dictionary-hit scoring, with a persisted
+  language picker for manual override; probable typos are underlined, the
+  status bar reports the typo count, and the formatting bar has a persisted
+  spell-check toggle. Code blocks, inline code, URLs and Markdown syntax are
+  excluded.
+- Clicking or right-clicking an underlined typo opens a suggestion popup with
+  replace, Ignore once and Add to dictionary actions; personal dictionary words
+  persist in QSettings.
 - Git-like local edit history per tab (`Ctrl+Shift+G`): snapshots are captured
   automatically after typing pauses and on save, manual snapshots can be added,
   revisions show `+added / −removed` line stats, and earlier versions can be
