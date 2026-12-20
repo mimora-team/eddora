@@ -7,6 +7,8 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-20
+
 ### Added
 
 - Markdown list continuation in the editor: Enter continues bullet, numbered

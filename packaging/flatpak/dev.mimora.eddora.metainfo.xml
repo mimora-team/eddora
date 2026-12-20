@@ -12,8 +12,9 @@
       restrained rune-gold details.
     </p>
     <ul>
-      <li>Live preview for headings, lists, task lists, tables, quotes, images and code</li>
-      <li>First-class right-to-left writing with Vazirmatn and an Arabic reference sample</li>
+      <li>Live preview for headings, lists, task lists, tables, quotes, images, code and offline Mermaid diagrams</li>
+      <li>Multi-tab editing with restored last-session tabs and clickable task checklists</li>
+      <li>First-class right-to-left writing with Vazirmatn and Arabic reference example documents</li>
       <li>Code blocks that always stay left-to-right, even inside RTL documents</li>
       <li>Nordic dark and light themes, bundled fonts and icons, and full offline use</li>
     </ul>
@@ -40,8 +41,17 @@
       <caption>Arabic RTL features: gold ornaments, task lists, tables and LTR code</caption>
       <image type="source">https://eddora.mimora.dev/assets/screenshots/light-features-rtl.webp</image>
     </screenshot>
+    <screenshot>
+      <caption>Offline Mermaid flowcharts and sequence diagrams in the light theme</caption>
+      <image type="source">https://eddora.mimora.dev/assets/screenshots/light-mermaid.webp</image>
+    </screenshot>
   </screenshots>
   <releases>
+    <release version="1.5.0" date="2026-12-20">
+      <description>
+        <p>Multi-tab editing with restored last-session tabs, offline Mermaid diagrams in the preview and HTML/PDF exports, smart list continuation on Enter, clickable task checklists, English-only UI text, and example documents installed in an examples folder beside the executable.</p>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-12-19">
       <description>
         <p>Self-contained HTML and PDF export with embedded images, keyboard shortcuts reference and Heading 1-4 shortcuts, improved dark-theme icon and toggle contrast, darker preview links, pointer cursors on preview links, and clearer PDF pagination for code blocks and images.</p>
