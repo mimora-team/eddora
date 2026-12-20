@@ -1,0 +1,111 @@
+name: Bug report
+description: Report a problem, crash, or unexpected behavior in Eddora.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please write in English if you can; reports in Arabic or Persian are welcome too.
+
+        Before opening a new issue, search existing issues and Discussions. Never paste private documents, credentials, tokens, or personal data — use a minimal synthetic Markdown sample instead.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and Discussions for this problem.
+          required: true
+        - label: I have removed private or sensitive information from everything I am sharing.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Eddora version
+      description: You can find it in the title-bar menu under About Eddora.
+      placeholder: "1.5.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os-details
+    attributes:
+      label: OS version and desktop environment
+      description: Include the exact OS version and, on Linux, your desktop environment or window manager (for example GNOME on Wayland or KDE Plasma on X11).
+      placeholder: "Windows 11 23H2; Ubuntu 24.04, GNOME 46 on Wayland"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Eddora is affected?
+      options:
+        - Editor
+        - Live preview
+        - Mermaid diagrams
+        - Code blocks
+        - RTL/LTR and direction
+        - Tabs, files and sessions
+        - Export (HTML/PDF)
+        - Theme and fonts
+        - Installation and packaging
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give the smallest sequence of actions that triggers the problem.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include the exact error message or crash if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: If your version of Eddora includes **Copy diagnostics** (title-bar menu), paste the copied text here. Otherwise add details such as Qt version, theme, view mode, or relevant terminal output. Do not include document content, file paths, or other private information.
+      placeholder: |
+        Eddora 1.5.0
+        OS: ...
+        Theme: ...
+        View: ...
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots, logs, or sample Markdown
+      description: Optional. Drag in screenshots or paste minimal logs and a synthetic sample document that reproduces the issue. Wrap logs in code fences and remove any private information first.
+    validations:
+      required: false

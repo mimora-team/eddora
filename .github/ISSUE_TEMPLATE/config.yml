@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and answers
+    url: https://github.com/mimora-team/eddora/discussions/categories/q-a
+    about: Ask questions and get help using Eddora from the community.
+  - name: Feature ideas and voting
+    url: https://github.com/mimora-team/eddora/discussions/categories/ideas
+    about: Propose feature ideas, discuss them, and vote on suggestions from other users.
+  - name: Eddora Discussions
+    url: https://github.com/mimora-team/eddora/discussions
+    about: General discussion about Eddora and the project.
+  - name: Eddora website
+    url: https://eddora.mimora.dev
+    about: Downloads, screenshots, release notes, and documentation links.
+  - name: Report a security vulnerability
+    url: https://github.com/mimora-team/eddora/security/advisories/new
+    about: Report security issues privately. Never report vulnerabilities in a public issue.
