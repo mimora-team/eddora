@@ -400,7 +400,10 @@ Implementation guardrails:
   control and flip above near the bottom of the window. `AppController`
   persists window width, height and maximized state via `windowState()` and
   `saveWindowState()`; QML restores and updates them around normal window
-  events and close.
+  events and close. While `modalBlocking` is true (brand menu open or an
+  overlay dialog shown), `DocumentTabs` and `workspaceArea` are disabled so
+  wheel and keyboard events cannot leak to the editor or preview behind the
+  menu/dialog.
 - Reading mode hides the editor, releases its focus and sets it read-only so
   keyboard input or paste cannot modify the document. The editor's
   `MarkdownHighlighter` keeps Markdown markers visible while visualizing

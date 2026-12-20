@@ -788,6 +788,7 @@ Window {
             y: window.headerHeight
             width: shell.width - 24
             height: window.tabBarHeight
+            enabled: !window.modalBlocking
             onTabSelected: function(index) { window.selectTab(index) }
             onTabCloseRequested: function(index) { window.requestCloseTab(index) }
             onNewTabRequested: window.beginNew()
@@ -799,6 +800,10 @@ Window {
             y: window.headerHeight + window.tabBarHeight
             width: shell.width
             height: shell.height - window.headerHeight - window.tabBarHeight - window.statusHeight
+            // Menus and dialogs are siblings above this item, so disabling the
+            // workspace stops wheel events and keyboard input leaking through
+            // to the editor and preview while an overlay is open.
+            enabled: !window.modalBlocking
 
             Item {
                 id: stage

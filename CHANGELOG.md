@@ -42,6 +42,8 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Menus and dialogs no longer leak mouse-wheel scrolling to the editor or
+  preview pane behind them.
 - PDF and HTML exports now fetch external `http`/`https` images and embed them
   in the exported file instead of dropping them, with redirect, timeout and
   response-size limits.
