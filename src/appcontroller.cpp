@@ -1,11 +1,14 @@
 #include "appcontroller.h"
 
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QFile>
 #include <QGuiApplication>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QStringList>
+#include <QSysInfo>
 #include <QUrl>
 
 #include <memory>
@@ -160,6 +163,25 @@ void AppController::copyText(const QString &text, bool announce)
         clipboard->setText(text);
     if (announce)
         emit notifyRequested(tr("Copied to clipboard"));
+}
+
+QString AppController::diagnosticsText() const
+{
+    QString view = m_viewMode;
+    if (view == QLatin1String("edit"))
+        view = QStringLiteral("write");
+    else if (view == QLatin1String("preview"))
+        view = QStringLiteral("read");
+    const QString version = QCoreApplication::applicationVersion();
+    return QStringList{
+        QStringLiteral("Eddora %1").arg(version.isEmpty() ? QStringLiteral("unknown") : version),
+        QStringLiteral("OS: %1").arg(QSysInfo::prettyProductName()),
+        QStringLiteral("Architecture: %1").arg(QSysInfo::currentCpuArchitecture()),
+        QStringLiteral("Qt: %1").arg(QString::fromLatin1(qVersion())),
+        QStringLiteral("Theme: %1").arg(m_dark ? QStringLiteral("dark") : QStringLiteral("light")),
+        QStringLiteral("View: %1").arg(view),
+        QStringLiteral("Editor direction: %1").arg(m_editorDirectionMode),
+    }.join(QLatin1Char('\n'));
 }
 
 void AppController::openUrl(const QString &rawUrl)
