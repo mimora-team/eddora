@@ -67,11 +67,19 @@ Core capabilities:
     tested `dev` branch into `main` with `--no-ff`, then create an annotated
     release tag (`vX.Y.Z`).
   - Do not merge feature branches directly into `main`.
+- **User approval gate (mandatory).**
+  - Never merge a feature, fix or docs branch into `dev` and never push `dev`
+    until the user has checked the build, tests, screenshots or behaviour and
+    explicitly approved the implementation.
+  - Present the verified results on the working branch and wait for approval.
+    While approval is pending, leave the working branch checked out and state
+    clearly that `dev` has not been updated or pushed.
 - **`dev` is the integration and working branch.**
   - Every feature, fix and documentation task starts from up-to-date `dev` and
-    is merged back into `dev`.
-  - `dev` must build and pass its tests after every feature merge.
-  - Leave the checkout on `dev` when a task is finished.
+    is merged back into `dev` only after explicit user approval.
+  - `dev` must build and pass its tests after every approved feature merge.
+  - Leave the checkout on `dev` when a task is finished and approved; while
+    approval is pending, keep the working branch checked out.
 - **Feature branches** use `feature/<short-kebab-name>` (or `fix/<...>`,
   `docs/<...>` for non-feature work).
   - One branch = one coherent feature or concern.
@@ -99,11 +107,14 @@ git commit -m "feat(scope): ..."
 
 # 4. Verify the feature branch (build, tests, UI screenshots if visual)
 
-# 5. Integrate back into dev with a true merge commit
+# 5. Present the results and wait for explicit user approval
+#    Do not merge into dev or push dev while approval is pending.
+
+# 6. After approval, integrate back into dev with a true merge commit
 git switch dev
 git merge --no-ff feature/<name> -m "Merge feature/<name> into dev"
 
-# 6. Re-run verification on the merge result and push dev
+# 7. Re-run verification on the merge result and push dev
 ```
 
 ### Release workflow
