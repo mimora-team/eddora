@@ -827,6 +827,10 @@ Rectangle {
         anchors.right: parent.right
         height: 38
         color: "transparent"
+        // The formatting bar is a fixed LTR control surface even while the
+        // editor pane and its prose switch to RTL.
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: false
 
         Rectangle {
             anchors.bottom: parent.bottom
@@ -840,6 +844,8 @@ Rectangle {
             id: formatFlick
             anchors.fill: parent
             clip: true
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: false
             contentWidth: Math.max(width, formatRow.implicitWidth + 16)
             contentHeight: height
             boundsBehavior: Flickable.StopAtBounds
@@ -855,6 +861,8 @@ Rectangle {
 
             Row {
                 id: formatRow
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: false
                 x: Math.max(8, Math.round((formatFlick.width - formatRow.implicitWidth) / 2))
                 y: Math.round((formatFlick.height - height) / 2)
                 height: 26
