@@ -60,14 +60,14 @@ Each channel below is optional and ranked by fit. Verify current submission rule
 
 ## 3. GitHub repository and Discussions
 
-**Current state (verified):** topics are empty; Discussions are enabled with a pinned welcome announcement; issue forms, `SUPPORT.md` and `SECURITY.md` exist on `main`. In-app community links and Copy diagnostics are not in the v1.5.0 binary (unreleased branch) — don’t claim them yet.
+**Current state:** repository topics are empty (add them before launch); Discussions are enabled with a pinned welcome announcement; issue forms, `SUPPORT.md` and `SECURITY.md` exist on `main`; and in-app community links plus **Copy diagnostics** ship in v1.6.0.
 
 **Before launch (manual, no app code changes):**
 
 1. Add repository topics to improve discovery: `markdown`, `markdown-editor`, `rtl`, `ltr`, `mermaid`, `desktop-app`, `writing`, `productivity`, `qt`, `qml`. Keep the first eight product-facing; implementation topics are secondary. (GitHub repo → About → Topics.)
 2. Confirm the About website is `https://eddora.mimora.dev/` (currently `http://`).
 3. Pin the existing welcome Discussion if not already pinned.
-4. Add a short “Eddora 1.5.0” note to Discussions when launching? Use an Announcement post only once, with real release highlights and an invitation for feedback. Do not spam multiple categories.
+4. Add a short “Eddora 1.6.0” note to Discussions when launching? Use an Announcement post only once, with real release highlights and an invitation for feedback. Do not spam multiple categories.
 5. Optional: add a `good first issue` label or a couple of clearly scoped documentation issues if you want contributors — only if you have bandwidth to respond.
 
 **During launch week:**

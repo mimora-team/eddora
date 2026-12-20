@@ -139,7 +139,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 | RTL follow-up | 15 s screen clip preferred; fallback `04-direction-control.png` | “Eddora dark theme showing an English document with its editor pane switched to RTL, while the preview shows the same document left-aligned in LTR.” |
 | Thank-you | `visuals/assets/gallery/07-offline-mimora.png` | “Eddora light theme in Write mode with a clean Markdown document, and a footer reading ‘A product of Mimora’ beside the Mimora wordmark.” |
 
-Full-size raw screenshots in `docs/screenshots/` can be posted natively when a single screenshot suits the post better: `dark-rtl.png`, `light-ltr.png`, `light-mermaid.png`. Do not use `dark-menu-rtl.png` or `light-about.png` (unreleased branch UI / local path in Recents).
+Full-size raw screenshots in `docs/screenshots/` can be posted natively when a single screenshot suits the post better: `dark-rtl.png`, `light-ltr.png`, `light-mermaid.png`. The refreshed `dark-menu-rtl.png` and `light-about.png` now show released v1.6.0 UI as well, but the writing-focused cards are usually the stronger social attachments.
 
 ---
 

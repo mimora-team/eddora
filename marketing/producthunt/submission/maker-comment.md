@@ -24,7 +24,7 @@ Eddora is that editor. A few things it does:
 Eddora is free to download for Windows, macOS, and Linux:
 https://eddora.mimora.dev/
 
-Version 1.5.0 is out today with multi-tab sessions and restored drafts, smart list continuation, clickable checklists, and offline Mermaid diagrams.
+Version 1.6.0 is out today with quick links to the community and bug reports in the title-bar menu and About dialog, Copy diagnostics for cleaner reports, and a refreshed app icon that matches the Eddora Nordic branding board.
 
 Mimora Team is the independent software studio behind Eddora. We care about calm interfaces and careful engineering — and we'd rather listen than guess.
 
@@ -40,7 +40,7 @@ Hi Product Hunt — I'm Reza, the maker of Eddora at Mimora Team.
 
 Eddora is a calm desktop Markdown editor for Windows, macOS, and Linux. It keeps Markdown source and a live rendered page side by side, detects RTL/LTR direction for each preview block, lets you switch the editor pane direction, and keeps code blocks left-to-right even in RTL documents. Mermaid diagrams render offline, tabs restore unsaved drafts, and there is no account or telemetry.
 
-It's free to download (v1.5.0): https://eddora.mimora.dev/
+It's free to download (v1.6.0): https://eddora.mimora.dev/
 
 I'd love your feedback: what do you write in Markdown, and what would make Eddora more useful in your workflow? Bug reports and ideas are welcome here or in GitHub Discussions: https://github.com/mimora-team/eddora/discussions
 
@@ -62,7 +62,7 @@ Product Hunt’s commenting guidelines ask for specific, genuine replies and dis
 | :--- | :--- |
 | “Is it open source?” | **Current licence:** “The repository is public on GitHub, but not under an open-source licence yet — the current licence is all rights reserved. I didn’t want to call it open source when it isn’t. The issue tracker and Discussions are open, and licensing is something I’m thinking about carefully.” · **Only after Gate 1 is resolved:** “Yes — it’s open source under [licence]. The repo is here: https://github.com/mimora-team/eddora” |
 | “Why not just use Obsidian / Typora / MarkText?” | “Those are good tools with different jobs. Obsidian is a knowledge base, Typora is WYSIWYG, and MarkText is an open-source WYSIWYG editor. Eddora is deliberately a smaller split-pane editor built around bidirectional writing, LTR code blocks and offline diagrams. If you need a vault or plugins, Obsidian is probably a better fit; if you write RTL and LTR, I’d love for you to try Eddora and tell me what’s missing.” |
-| “Does it support LaTeX / syncing / plugins / mobile?” | “Not today. Eddora is focused on local Markdown files with a live preview on the desktop; there is no cloud sync, mobile app, plugin system or math rendering in v1.5.0. If one of those is essential for you, I’d rather be honest than have you install it expecting them.” |
+| “Does it support LaTeX / syncing / plugins / mobile?” | “Not today. Eddora is focused on local Markdown files with a live preview on the desktop; there is no cloud sync, mobile app, plugin system or math rendering in v1.6.0. If one of those is essential for you, I’d rather be honest than have you install it expecting them.” |
 | “What about custom fonts / themes?” | “Right now Eddora bundles Vazirmatn, Cormorant Garamond and JetBrains Mono, with light/dark themes and 11–24 px zoom. There isn’t a font picker or custom CSS yet — that’s a fair request; what fonts would you want to use?” |
 | “Windows/macOS gave me a warning.” | “That’s expected for now: the Windows installer and macOS builds aren’t commercially code-signed/notarized yet. The files are from the official GitHub release; on macOS use the DMG for your chip (Apple silicon or Intel). Linux Flatpak is the smoothest path today. If the prompt blocks you, tell me your OS and I’ll help you through it.” |
 | “How is it different from Typora?” | “Typora hides the source and aims for WYSIWYG. Eddora keeps Markdown visible beside the rendered page, so you can edit either side of a mixed-direction document and see the structure. It’s free to download and built around RTL/LTR plus offline Mermaid; if you prefer WYSIWYG, Typora is a strong choice.” |

@@ -1,6 +1,6 @@
 # Eddora FAQ
 
-Ready-to-use answers for Product Hunt comments, the maker comment, Reddit threads and support replies. Every answer is based on the v1.5.0 audit in [`../research/product-audit.md`](../research/product-audit.md).
+Ready-to-use answers for Product Hunt comments, the maker comment, Reddit threads and support replies. Every answer is based on the v1.6.0 audit in [`../research/product-audit.md`](../research/product-audit.md).
 
 > **Licence note:** the current [`LICENSE`](https://github.com/mimora-team/eddora/blob/main/LICENSE) is “All rights reserved”; Eddora is **not** open source today. The open-source answers below are marked **conditional** and must only be used after an OSI-approved licence is published. See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md).
 
@@ -14,7 +14,7 @@ Eddora is a calm desktop Markdown editor for Windows, macOS and Linux. It shows 
 
 ### Is Eddora free?
 
-Yes. The v1.5.0 downloads are free: Windows installer, macOS DMGs (Apple silicon and Intel), Linux Flatpak bundle and AppImage. There is no paid tier, account or subscription.
+Yes. The v1.6.0 downloads are free: Windows installer, macOS DMGs (Apple silicon and Intel), Linux Flatpak bundle and AppImage. There is no paid tier, account or subscription.
 
 ### Is Eddora open source?
 
@@ -24,22 +24,22 @@ Yes. The v1.5.0 downloads are free: Windows installer, macOS DMGs (Apple silicon
 
 ### What platforms are supported?
 
-v1.5.0 ships for:
+v1.6.0 ships for:
 
-- **Windows 10/11 (x64):** `Eddora-1.5.0-windows-x64-setup.exe`
-- **macOS Apple silicon:** `Eddora-1.5.0-macos-arm64.dmg`
-- **macOS Intel:** `Eddora-1.5.0-macos-x64.dmg`
-- **Linux x86_64:** `Eddora-1.5.0-linux-x86_64.flatpak` (recommended) or `Eddora-1.5.0-linux-x86_64.AppImage`
+- **Windows 10/11 (x64):** `Eddora-1.6.0-windows-x64-setup.exe`
+- **macOS Apple silicon:** `Eddora-1.6.0-macos-arm64.dmg`
+- **macOS Intel:** `Eddora-1.6.0-macos-x64.dmg`
+- **Linux x86_64:** `Eddora-1.6.0-linux-x86_64.flatpak` (recommended) or `Eddora-1.6.0-linux-x86_64.AppImage`
 
-There are no mobile apps, Windows ARM builds or Linux ARM builds in v1.5.0. Download from https://eddora.mimora.dev/ or https://github.com/mimora-team/eddora/releases/latest.
+There are no mobile apps, Windows ARM builds or Linux ARM builds in v1.6.0. Download from https://eddora.mimora.dev/ or https://github.com/mimora-team/eddora/releases/latest.
 
 ### Is there a web version or an account?
 
 No account is required, and there is no hosted web app. Eddora is a desktop application that opens and saves local Markdown files.
 
-### What is new in v1.5.0?
+### What is new in v1.6.0?
 
-v1.5.0 adds multi-tab editing with session restore (including unsaved drafts), smart list continuation on Enter, clickable task checkboxes in the preview, offline Mermaid diagrams in the preview and exports, Mermaid fallback for invalid diagrams, and example documents installed in an `examples/` folder beside the executable. It also fixes Mermaid arrowheads and ships the updated example documents. Full list: https://github.com/mimora-team/eddora/blob/main/CHANGELOG.md
+v1.6.0 adds community links in the title-bar menu and About dialog for GitHub Discussions, bug reports and feature requests, plus a **Copy diagnostics** action that copies version, OS, architecture, Qt, theme, view mode and editor direction without document content or file paths. It also introduces the refreshed board-faithful Eddora app icon and updated icon, screenshot and social assets, while retaining the multi-tab sessions, list continuation, clickable checklists and offline Mermaid diagrams introduced in 1.5.0. Full list: https://github.com/mimora-team/eddora/blob/main/CHANGELOG.md
 
 ---
 
@@ -62,7 +62,7 @@ Yes. Direction is decided per block, so an Arabic heading or paragraph can sit a
 
 ### Can I change the font or use my own fonts?
 
-Not currently. Eddora bundles three typefaces: **Vazirmatn** for UI and Arabic/Persian prose, **Cormorant Garamond** for the wordmark and LTR display headings, and **JetBrains Mono** for code. You can zoom text from 11 to 24 px (`Ctrl+=`, `Ctrl+-`, `Ctrl+0`), but there is no font picker or custom CSS editor in v1.5.0. All bundled fonts work offline.
+Not currently. Eddora bundles three typefaces: **Vazirmatn** for UI and Arabic/Persian prose, **Cormorant Garamond** for the wordmark and LTR display headings, and **JetBrains Mono** for code. You can zoom text from 11 to 24 px (`Ctrl+=`, `Ctrl+-`, `Ctrl+0`), but there is no font picker or custom CSS editor in v1.6.0. All bundled fonts work offline.
 
 ### What Markdown features are supported?
 
@@ -70,7 +70,7 @@ Headings, paragraphs, bold/italic/strikethrough, inline code, links (safe scheme
 
 ### What is not supported?
 
-Not in v1.5.0: LaTeX/math equations, footnotes, wikilinks/backlinks, a vault/file-tree sidebar, plugins or a theme editor, cloud sync, collaboration, mobile apps, AI writing features. Eddora is a focused editor, not a PKM suite or publication workbench.
+Not in v1.6.0: LaTeX/math equations, footnotes, wikilinks/backlinks, a vault/file-tree sidebar, plugins or a theme editor, cloud sync, collaboration, mobile apps, AI writing features. Eddora is a focused editor, not a PKM suite or publication workbench.
 
 ---
 
@@ -113,7 +113,7 @@ If a warning blocks installation, tell us your OS/version in GitHub Discussions 
 
 ### Which download should I pick on a Mac?
 
-Apple silicon (M1/M2/M3/M4 and later): `Eddora-1.5.0-macos-arm64.dmg`. Intel Mac: `Eddora-1.5.0-macos-x64.dmg`. Drag Eddora into Applications. There is no universal DMG in v1.5.0.
+Apple silicon (M1/M2/M3/M4 and later): `Eddora-1.6.0-macos-arm64.dmg`. Intel Mac: `Eddora-1.6.0-macos-x64.dmg`. Drag Eddora into Applications. There is no universal DMG in v1.6.0.
 
 ### Does the Flatpak / AppImage work on my Linux distribution?
 

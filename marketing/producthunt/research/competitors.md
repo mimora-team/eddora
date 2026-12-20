@@ -115,7 +115,7 @@ Before publishing any copy, ask:
 1. Does it say **what Eddora is** in the first line (desktop Markdown editor)?
 2. Does it name **one concrete difference** (bidirectional editing + LTR code, offline diagrams, calm split view)?
 3. Could the same sentence be pasted onto Obsidian’s, Typora’s or MarkText’s website? If yes, rewrite it.
-4. Is every feature claim traceable to v1.5.0 (`research/product-audit.md`)?
+4. Is every feature claim traceable to v1.6.0 (`research/product-audit.md`)?
 5. Does it avoid “open source” unless Gate 1 is resolved?
 
 ---

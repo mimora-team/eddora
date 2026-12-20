@@ -1,6 +1,6 @@
 # Product Hunt submission
 
-**Product:** Eddora · **Release:** v1.5.0 · **Prepared:** 2026-12-20
+**Product:** Eddora · **Release:** v1.6.0 · **Prepared:** 2026-12-20
 **Rules verified against the Product Hunt Help Center Launch Guide (updated Nov–Dec 2026):** name up to 40 characters, tagline up to 60, description up to 500, logo up to 2 MB (recommended 240×240), at least one gallery image (recommended 1270×760; 3+ images strongly encouraged), up to 3 launch tags/categories, maker comment up to 5,000 characters, schedule from tomorrow up to 30 days ahead.
 
 > **Read before submitting:** the primary copy below is licence-safe (no “open source” claim). See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md) for the licence mismatch. If Mimora adopts an OSI-approved licence before launch, use the conditional blocks in this file and in [`faq.md`](faq.md).
@@ -54,12 +54,13 @@ Most editors feel natural in English until an Arabic, Persian or Hebrew paragrap
 - **Offline Mermaid diagrams.** Fenced `mermaid` blocks render to crisp SVG flowcharts, sequence diagrams and more without a browser, WebView or network connection. Diagrams embed in exports.
 - **HTML and PDF export.** Export a single self-contained HTML file with inline paper styling and embedded images/diagrams, or an A4 PDF with per-block direction, bundled fonts, highlighted code and diagrams.
 - **Nordic light and dark themes.** Deep-blue Nordic night or warm ivory daylight; the preview is always a calm ivory-paper sheet.
+- **Community and diagnostics.** The title-bar menu and About dialog link to GitHub Discussions, bug reports and feature requests, and **Copy diagnostics** copies a privacy-safe environment summary (version, OS, architecture, Qt, theme, view mode and editor direction) without document content or file paths.
 - **Practical desktop details.** Adjustable splitter, line wrap, 11–24 px zoom, scroll sync, unsaved-changes guard, keyboard shortcuts reference and remembered window state.
 - **Private by default.** No account. No telemetry. No network needed to write. Raw HTML in Markdown is escaped and link schemes are allow-listed.
 
 ### Free for Windows, macOS and Linux
 
-Download Eddora v1.5.0:
+Download Eddora v1.6.0:
 
 - **Windows 10/11 (x64):** installer from the GitHub release.
 - **macOS (Apple silicon or Intel):** separate arm64 and x64 DMG files.
@@ -112,7 +113,7 @@ In the live submission form, search the exact tag labels as they exist on Produc
 | Product URL (submission field) | Visit Eddora | https://eddora.mimora.dev/ |
 | Primary download CTA | Download Eddora free | https://eddora.mimora.dev/#download |
 | GitHub repository | Source & issues | https://github.com/mimora-team/eddora |
-| Latest release | Download v1.5.0 | https://github.com/mimora-team/eddora/releases/latest |
+| Latest release | Download v1.6.0 | https://github.com/mimora-team/eddora/releases/latest |
 | Community | Ask a question / share a workflow | https://github.com/mimora-team/eddora/discussions |
 | Feedback | Report a bug | https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml |
 | Feedback | Request a feature | https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml |

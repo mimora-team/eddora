@@ -1,6 +1,6 @@
 # Launch checklist
 
-**Launch:** Tuesday, 2027-01-12, 12:01 AM PT · **Baseline:** Eddora v1.5.0 · **Checklist prepared:** 2026-12-20
+**Launch:** Tuesday, 2027-01-12, 12:01 AM PT · **Baseline:** Eddora v1.6.0 · **Checklist prepared:** 2026-12-20
 Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/product-hunt.md). Check items only when they are truly done. Anything marked **GATE** must be settled before scheduling or announcing.
 
 ---
@@ -8,8 +8,8 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 ## A. Launch gates (must be resolved first)
 
 - [ ] **GATE 1 — Licence decision made.** Either (a) keep the current “All rights reserved” licence and use the primary, licence-safe copy in this package (no “open source” anywhere), or (b) publish an OSI-approved licence before launch and complete all licence follow-ups (README, website, package metadata, GitHub detection, store listings). Gate owner: Mimora/maker. Due: **2026-12-22**, final check **2027-01-04**.
-- [ ] **GATE 2 — Baseline confirmed as v1.5.0.** Do not link v1.3.0. All download links use `/releases/latest` or the v1.5.0 tag. `CMakeLists.txt`, `src/main.cpp`, packaging metadata and website agree on 1.5.0.
-- [ ] **GATE 3 — No unreleased UI in launch assets.** `dark-menu-rtl.png` and `light-about.png` from `feature/community-links` are not used. The 7 gallery images in `visuals/assets/gallery/` are the approved upload set. The in-app community links/Copy diagnostics feature is not announced.
+- [ ] **GATE 2 — Baseline confirmed as v1.6.0.** Do not link v1.3.0. All download links use `/releases/latest` or the v1.6.0 tag. `CMakeLists.txt`, `src/main.cpp`, packaging metadata and website agree on 1.6.0.
+- [ ] **GATE 3 - Released v1.6.0 UI only (resolved).** `feature/community-links` is merged and released in v1.6.0; `dark-menu-rtl.png` and `light-about.png` were refreshed from the v1.6.0 build. The 7 gallery images in `visuals/assets/gallery/` are the approved upload set and keep the focus on the writing workspace.
 - [ ] **GATE 4 — Copy avoids unsupported claims.** No “open source” (unless Gate 1 changes it), no “custom fonts/font picker”, no LaTeX/sync/mobile/plugins/AI, no “best/fastest/replaces Obsidian”, no claim of full CommonMark/GFM compliance. Qt/QML is not a headline.
 - [ ] **GATE 5 — Date chosen.** Primary **Jan 12, 2027**; fallback **Jan 19** only if gates slip. No public announcement of a date until the launch page and downloads are verified.
 
@@ -19,8 +19,8 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 
 ### Product and downloads
 
-- [ ] Download each v1.5.0 asset on a clean/separate machine or VM: Windows x64 installer, macOS arm64 DMG, macOS x64 DMG, Linux Flatpak, Linux AppImage.
-- [ ] Confirm the website `https://eddora.mimora.dev/` loads, the hero CTA scrolls to the download section, and every download button resolves to the v1.5.0 asset (not an older release).
+- [ ] Download each v1.6.0 asset on a clean/separate machine or VM: Windows x64 installer, macOS arm64 DMG, macOS x64 DMG, Linux Flatpak, Linux AppImage.
+- [ ] Confirm the website `https://eddora.mimora.dev/` loads, the hero CTA scrolls to the download section, and every download button resolves to the v1.6.0 asset (not an older release).
 - [ ] Confirm `SHA256SUMS.txt` is present on the release and matches downloaded files.
 - [ ] Smoke-test the core demo flow on a clean install: launch, open `welcome-en.md`, split view, type/list Enter, task toggle, open `welcome-ar.md`, switch editor direction, confirm code block stays LTR, Mermaid renders offline, tabs restore, light/dark toggle, Read mode read-only, HTML/PDF export.
 - [ ] Write down exact install notes for Windows SmartScreen, macOS Gatekeeper (ad-hoc signed, not notarized), and Linux Flatpak command. Be ready to paste them in comments.
@@ -49,7 +49,7 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 ### Assets and content
 
 - [ ] Gallery assets visually checked: no clipping, wrong font, missing glyph, broken image, or local path/personal data.
-- [ ] Video recorded/edited using only v1.5.0 UI; no unreleased menu items, no personal tabs/notifications, no unlicensed music; captions legible on mobile.
+- [ ] Video recorded/edited using only v1.6.0 UI; no unreleased menu items, no personal tabs/notifications, no unlicensed music; captions legible on mobile.
 - [ ] Video uploaded by **Jan 8**; visibility public or embeddable unlisted; processed by Jan 10.
 - [ ] X drafts prepared (5 posts in `social/x-campaign.md`) with alt text and UTM links; character counts checked after adding real links.
 - [ ] Reddit drafts prepared; mod rules read manually in browser (rules could not be fetched automatically); only post where allowed and where you have genuine participation. No open-source posts unless Gate 1 changed.
@@ -93,7 +93,7 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 ### Before / at go-live (00:00–02:00 PT)
 - [ ] 00:01 PT: Confirm launch page is live (not stuck in review); if something looks wrong, use Product Hunt’s contact/help rather than panicking publicly.
 - [ ] Verify logo, all 7 gallery images, video, description, tags, links, makers and pinned maker comment display correctly.
-- [ ] Test the product link and download from the launch page; confirm it lands on the website with v1.5.0.
+- [ ] Test the product link and download from the launch page; confirm it lands on the website with v1.6.0.
 - [ ] Post launch-day X post (Post 3) from maker; quote from @MimoraDev with studio copy; pin maker post if useful.
 - [ ] Post the immediate reply with direct download link + “I’m around all day” (see X campaign).
 - [ ] Check comments every 5–10 minutes. Reply to every real comment specifically; thank people; ask a follow-up question.

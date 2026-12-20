@@ -66,7 +66,7 @@
 
 > Hi r/SideProject,
 >
-> I'm Reza, a maker at Mimora Team, an independent software studio. I've just released Eddora 1.5.0, a desktop Markdown editor for Windows, macOS and Linux.
+> I'm Reza, a maker at Mimora Team, an independent software studio. I've just released Eddora 1.6.0, a desktop Markdown editor for Windows, macOS and Linux.
 >
 > **What it is:** a focused split-view Markdown editor. Markdown source stays visible on one side; the rendered page is on the other. It is free to download and works completely offline — no account, no telemetry.
 >
