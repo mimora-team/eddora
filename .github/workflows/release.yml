@@ -47,8 +47,9 @@ jobs:
       - name: Stage runtime and build installer
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force stage, dist | Out-Null
+          New-Item -ItemType Directory -Force stage, dist, stage\examples | Out-Null
           Copy-Item build\eddora.exe stage\
+          Copy-Item resources\samples\* stage\examples\
           & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --qmldir qml --compiler-runtime stage\eddora.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -126,6 +127,8 @@ jobs:
           APP="build/Eddora.app"
           test -d "$APP"
           "$QT_ROOT_DIR/bin/macdeployqt" "$APP" -qmldir="$PWD/qml" -always-overwrite
+          mkdir -p "$APP/Contents/MacOS/examples"
+          cp resources/samples/*.md "$APP/Contents/MacOS/examples/"
           codesign --force --deep --sign - "$APP"
           rm -rf staging dist
           mkdir -p staging dist
@@ -195,6 +198,9 @@ jobs:
           export QMAKE="$QT_ROOT_DIR/bin/qmake6"
           if [ ! -x "$QMAKE" ]; then export QMAKE="$QT_ROOT_DIR/bin/qmake"; fi
           export OUTPUT="Eddora-${{ steps.version.outputs.version }}-linux-x86_64.AppImage"
+
+          mkdir -p AppDir/usr/bin/examples
+          cp resources/samples/*.md AppDir/usr/bin/examples/
 
           ./linuxdeploy-x86_64.AppImage --appdir AppDir \
             --desktop-file packaging/linux/dev.mimora.eddora.desktop \

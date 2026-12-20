@@ -38,6 +38,11 @@ Core capabilities:
 
 - Live Markdown preview: headings, paragraphs, emphasis, links, block quotes,
   nested lists, task lists, GFM tables, images, rules and code blocks.
+- Editor list workflow: pressing Enter in a non-empty bullet, numbered or task
+  item continues the same list at the same indentation (numbered items
+  increment, task items start unchecked); pressing Enter on an empty list item
+  removes the marker and leaves a normal line. Preview task checkboxes toggle
+  the matching Markdown source line on click.
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
   an RTL document.
 - Mermaid diagrams: fenced ```` ```mermaid ```` blocks render offline to inline
@@ -45,12 +50,17 @@ Core capabilities:
   fallback on errors, and inline SVG in HTML/PDF exports.
 - RTL support: manual `Auto`, `RTL` and `LTR` direction for the editor pane;
   the preview detects direction per paragraph/block automatically and cannot be
-  switched manually; the surrounding chrome, menus and dialogs stay fixed LTR;
-  Vazirmatn for UI and RTL prose; Arabic is the reference RTL language for
-  samples, docs and screenshots. Editor-pane code blocks are always LTR and
-  left-aligned, even inside RTL paragraphs.
+  switched manually; the surrounding chrome, menus, dialogs, empty states and
+  formatting placeholders stay in English; the surrounding chrome stays fixed
+  LTR; Vazirmatn for RTL prose; Arabic is the reference RTL language for
+  example documents, docs and screenshots. Editor-pane code blocks are always
+  LTR and left-aligned, even inside RTL paragraphs.
 - Dark and light themes with persisted preferences, plus persisted window size,
-  maximized state and scroll-sync toggle.
+  maximized state, scroll-sync toggle and last-session tabs restored on startup
+  (including unsaved drafts; clean file tabs reload from disk).
+- Arabic and English example documents are no longer compiled into the
+  binary; installers place them in an `examples` folder beside the executable
+  and `--sample ar|en` loads them from there when present.
 - Desktop features: multi-tab editing with a tab strip, per-tab dirty state
   and close guards, file open/save/save as, recents, unsaved-changes guard,
   drag and drop, formatting toolbar (including H3/H4 and table insertion),
@@ -163,18 +173,22 @@ Before merging a feature branch into `dev`, and again on the merge result:
 1. **Build** the desktop target with the active build directory:
    `cmake --build build`.
 2. **Run tests**: `ctest --test-dir build --output-on-failure`. The Qt Test
-   suite covers Markdown parsing, LTR code output, RTL detection and file
-   round-trips. On headless Linux runners set `QT_QPA_PLATFORM=offscreen` so
-   the Qt platform plugin does not require an X server.
-3. **Smoke-test the running UI** when QML, theme, fonts, icons or samples
-   changed. Use the built-in screenshot hook and inspect the resulting PNG:
+   suite covers Markdown parsing, list continuation/checklist toggling, LTR code
+   output, RTL detection, multi-tab sessions and file round-trips. On headless
+   Linux runners set `QT_QPA_PLATFORM=offscreen` so the Qt platform plugin does
+   not require an X server.
+3. **Smoke-test the running UI** when QML, theme, fonts, icons or examples
+   changed. Example documents are not compiled into the binary; for local dev
+   runs copy them beside `eddora.exe` first:
    ```powershell
+   Copy-Item -Recurse resources\samples build\examples -Force
    .\build\eddora.exe --sample ar --theme dark --view split --size 1360x860 `
      --screenshot <temp-path>\shot.png
    ```
    Stderr must be empty. The `--eval "<qml expression>"` hook can capture
    states such as `openBrandMenu()`, `aboutOpen=true`, or a dirty-document
-   confirm dialog.
+   confirm dialog. Verify list Enter continuation/empty-item removal, clicking
+   a preview task checkbox, session-tab restore, and English-only UI text.
 4. **Check RTL and LTR**: the editor direction pill must change editor text
    direction and paragraph alignment (RTL right-aligned, LTR left-aligned)
    while the preview detects direction per paragraph/block with no manual
@@ -231,13 +245,21 @@ aligned with it.
   - **Code blocks are dark Nordic navy in both themes**, with light syntax
     colors, a language label and a copy action.
 
-### RTL language for samples, docs and screenshots
+### RTL language for examples, docs and screenshots
 
-- **Arabic is the reference RTL language** for bundled RTL samples, README
+- **Arabic is the reference RTL language** for bundled RTL examples, README
   examples, release screenshots and visual QA. Do not use Persian text or
   Persian-specific letters in RTL screenshots.
+- **UI text is English-only.** Editor empty-state placeholder, preview empty
+  state, dialogs, tooltips, menus, buttons and formatting placeholders inserted
+  into new Markdown (for bold, links, tables, code blocks, etc.) must stay in
+  English regardless of document direction. Arabic is only for example
+  documents, docs, screenshots and user-authored content.
 - Keep at least the Arabic (`welcome-ar.md`) and English (`welcome-en.md`)
-  sample documents working; `--sample ar|en` selects them.
+  example documents working in `resources/samples/`; installers copy them into
+  an `examples` folder beside the executable and `--sample ar|en` loads them
+  from there. They are not compiled into `resources.qrc` and are never the
+  automatic startup document.
 - In Arabic (and any RTL document):
   - Apply RTL to the editor and preview panes only; keep the chrome, toolbar,
     menus and dialogs fixed LTR. Changing the editor direction must never
@@ -257,7 +279,10 @@ aligned with it.
 ### Asset rules
 
 - All fonts, icons and logos are compiled into the binary via `resources.qrc`
-  so Eddora works offline.
+  so Eddora works offline. Example Markdown documents in `resources/samples/`
+  are not compiled into `resources.qrc`; packaging installs them to `examples`
+  beside the executable (Windows/macOS/AppImage staging and CMake install for
+  Flatpak/Unix).
 - Preserve third-party license files with the corresponding assets:
   `resources/fonts/*-OFL.txt` for fonts and `resources/icons/LICENSE` for
   Lucide icons.
@@ -271,6 +296,7 @@ src/main.cpp              Entry point, font loading, Basic style, CLI, QML engin
 src/appcontroller.*       Persisted preferences, clipboard, safe URL opening
 src/documentcontroller.*  Multi-tab document state, file I/O, recents, stats, auto-RTL
 src/documentexporter.*    Self-contained HTML and PDF export builder
+src/markdownediting.*     List Enter continuation, empty-item reset, task toggle helpers
 src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
 src/mermaidrenderer.*     Offline Mermaid-to-SVG renderer on QJSEngine
 src/markdownhighlighter.* Editor QSyntaxHighlighter
@@ -290,7 +316,7 @@ qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
 tests/tst_markdown.cpp    Qt Test coverage for parser, preferences and document controller
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
 resources/icons/          Eddora SVG/PNG/ICO/ICNS logos + Windows RC + Lucide + Mimora
-resources/samples/        welcome-ar.md and welcome-en.md
+resources/samples/        Example Markdown files installed to examples/ beside the executable (not in qrc)
 resources/vendor/         Bundled Mermaid JS renderer + third-party licenses
 packaging/windows/        eddora.iss Inno Setup installer definition
 packaging/linux/          dev.mimora.eddora.desktop + launcher PNG for AppImage
@@ -351,14 +377,24 @@ Implementation guardrails:
   inline Mermaid SVG and local images embedded as base64 data URIs; PDF export
   uses `QTextDocument`/`QPdfWriter` with A4 pages, bundled fonts, rendered SVG
   diagram images and embedded image resources.
-- Editor formatting commands must keep the Markdown source portable and use
-  Arabic placeholders when the editor direction is RTL. The toolbar includes
-  H1-H4 headings and a table-layout insertion button. `EditorBridge` clears the
-  undo history after loading a document so programmatic code-block block
-  formats do not appear as user undo steps.
+- Editor list behavior lives in `MarkdownEditing` under `src/markdownediting.*`
+  and is exposed through `EditorBridge` to `EditorPane`: Enter continues
+  non-empty bullet/numbered/task items at the same indentation, while Enter on
+  an empty item clears the marker. Preview task checkboxes carry absolute source
+  line numbers from `MarkdownParser` and call back through `Main.toggleTaskLine`
+  to update the matching Markdown line. Keep UI text and formatting placeholders
+  English-only. The toolbar includes H1-H4 headings and a table-layout insertion
+  button. `EditorBridge` clears the undo history after loading a document so
+  programmatic code-block block formats do not appear as user undo steps.
+- Document sessions persist open tabs (`DocumentController::saveSession` on
+  app exit, `restoreSession` at startup) with unsaved drafts and active tab;
+  clean file tabs reload from disk. Skip session saving in screenshot utility
+  runs, and skip restoring when `--sample` selects an example or a positional
+  file is passed to a screenshot run.
 - QSettings uses organization/application name `Eddora`; test runs must set
   `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
-  preferences.
+  preferences. Example docs are not in `resources.qrc`; `--sample ar|en` reads
+  `examples/welcome-ar.md` or `examples/welcome-en.md` beside the executable.
 - When renaming the target or module, update `CMakeLists.txt`, `src/main.cpp`,
   `README.md`, `AGENTS.md`, tests, resources and the deploy/test commands in
   one feature branch. `build/` is disposable and may be regenerated.
@@ -376,7 +412,10 @@ Implementation guardrails:
   publishes the Windows installer (`Eddora-<version>-windows-x64-setup.exe`),
   macOS arm64/x64 DMGs, Linux AppImage and Flatpak bundle plus
   `SHA256SUMS.txt`. Keep the workflow YAML valid and its artifact names in sync
-  with `site/` download suffixes and README.
+  with `site/` download suffixes and README. Staging copies
+  `resources/samples/*.md` into an `examples` folder beside the executable
+  (Windows/AppImage/macOS bundle) and CMake installs it for Flatpak/Unix; keep
+  that staging in sync when moving the executable.
 - `.github/workflows/release-retry.yml` reruns failed jobs of a failed `Release`
   run while its attempt count is below three, covering transient GitHub-hosted
   runner failures. Keep macOS builds on `macos-15-intel` and cross-build the

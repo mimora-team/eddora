@@ -1034,7 +1034,7 @@ private:
         return block;
     }
 
-    QVariantList parseBlocks(const QStringList &lines, int depth)
+    QVariantList parseBlocks(const QStringList &lines, int depth, int baseLine = 0)
     {
         QVariantList blocks;
         if (depth > 16)
@@ -1127,7 +1127,8 @@ private:
                     }
                     QVariantMap block;
                     block.insert(QStringLiteral("type"), QStringLiteral("quote"));
-                    block.insert(QStringLiteral("blocks"), parseBlocks(quoteLines, depth + 1));
+                    block.insert(QStringLiteral("blocks"),
+                                 parseBlocks(quoteLines, depth + 1, baseLine + startLine));
                     block.insert(QStringLiteral("rtl"), detectTextRtl(quoteLines.join(QLatin1Char('\n'))));
                     appendBlock(block);
                     continue;
@@ -1170,7 +1171,7 @@ private:
                 bool ordered = false;
                 QString rest;
                 if (matchListMarker(line, indent, ordered, number, rest)) {
-                    QVariantList items = parseList(lines, i, depth);
+                    QVariantList items = parseList(lines, i, depth, baseLine);
                     if (!items.isEmpty()) {
                         QVariantMap block;
                         block.insert(QStringLiteral("type"), QStringLiteral("list"));
@@ -1241,11 +1242,12 @@ private:
         return blocks;
     }
 
-    QVariantList parseList(const QStringList &lines, int &i, int depth)
+    QVariantList parseList(const QStringList &lines, int &i, int depth, int baseLine)
     {
         Q_UNUSED(depth)
         struct RawItem {
             int indent = 0;
+            int sourceLine = -1;
             bool ordered = false;
             int number = 0;
             QStringList lines;
@@ -1295,6 +1297,7 @@ private:
                 }
                 RawItem item;
                 item.indent = indent;
+                item.sourceLine = baseLine + i;
                 item.ordered = ordered;
                 item.number = number;
                 item.lines.append(rest);
@@ -1371,6 +1374,7 @@ private:
 
             QVariantMap item;
             item.insert(QStringLiteral("level"), level);
+            item.insert(QStringLiteral("line"), raw.sourceLine);
             item.insert(QStringLiteral("ordered"), raw.ordered);
             item.insert(QStringLiteral("marker"), marker);
             item.insert(QStringLiteral("task"), raw.task);

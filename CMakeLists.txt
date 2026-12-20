@@ -65,6 +65,8 @@ qt_add_executable(eddora WIN32
     src/documentcontroller.cpp
     src/documentexporter.h
     src/documentexporter.cpp
+    src/markdownediting.h
+    src/markdownediting.cpp
     src/markdownparser.h
     src/markdownparser.cpp
     src/mermaidrenderer.h
@@ -123,6 +125,10 @@ install(TARGETS eddora
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+install(DIRECTORY resources/samples/
+    DESTINATION ${CMAKE_INSTALL_BINDIR}/examples
+    FILES_MATCHING PATTERN "*.md"
+)
 if(UNIX AND NOT APPLE)
     # Flatpak packaging installs into /app; regular distro installs also pick
     # these up via CMAKE_INSTALL_PREFIX.
@@ -155,6 +161,8 @@ if(BUILD_TESTING)
         src/documentcontroller.cpp
         src/documentexporter.h
         src/documentexporter.cpp
+        src/markdownediting.h
+        src/markdownediting.cpp
         src/markdownparser.h
         src/markdownparser.cpp
         src/mermaidrenderer.h
@@ -164,6 +172,8 @@ if(BUILD_TESTING)
         resources.qrc
     )
     target_include_directories(tst_markdown PRIVATE src)
+    target_compile_definitions(tst_markdown PRIVATE
+        EDDORA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test Qt6::Svg)
     eddora_set_output_dir(tst_markdown)
     add_test(NAME markdown COMMAND tst_markdown)

@@ -9,6 +9,7 @@
 #include "appcontroller.h"
 #include "documentcontroller.h"
 #include "documentexporter.h"
+#include "markdownediting.h"
 #include "markdownparser.h"
 #include "previewmodel.h"
 
@@ -39,6 +40,12 @@ QVariantMap darkPalette()
 QString blockHtml(const QVariant &block)
 {
     return block.toMap().value(QStringLiteral("html")).toString();
+}
+
+QString examplePath(const QString &name)
+{
+    return QDir(QStringLiteral(EDDORA_SOURCE_DIR))
+        .filePath(QStringLiteral("resources/samples/") + name);
 }
 
 } // namespace
@@ -165,6 +172,68 @@ private slots:
         QCOMPARE(ordered.size(), 2);
         QCOMPARE(ordered.at(0).toMap().value("marker").toString(), QStringLiteral("1."));
         QCOMPARE(ordered.at(1).toMap().value("marker").toString(), QStringLiteral("2."));
+
+        // List items carry absolute source line numbers for interactive tasks,
+        // including lists nested inside block quotes.
+        QCOMPARE(items.at(4).toMap().value("line").toInt(), 4);
+        QCOMPARE(items.at(5).toMap().value("line").toInt(), 5);
+        QCOMPARE(ordered.at(0).toMap().value("line").toInt(), 7);
+        QCOMPARE(ordered.at(1).toMap().value("line").toInt(), 8);
+        const QVariantList quoted = parser.parse(
+            QStringLiteral("# Title\n\n> - [ ] quoted task"), darkPalette());
+        QCOMPARE(quoted.size(), 2);
+        const QVariantMap quotedList = quoted.at(1).toMap().value("blocks").toList().at(0).toMap();
+        QCOMPARE(quotedList.value("items").toList().at(0).toMap().value("line").toInt(), 2);
+    }
+
+    void listEnterContinuesAndClearsOnEmpty()
+    {
+        using namespace MarkdownEditing;
+        ListEnterResult result = listEnterAction(QStringLiteral("- item"), 6);
+        QVERIFY(result.handled);
+        QVERIFY(!result.clearLine);
+        QCOMPARE(result.insertText, QStringLiteral("\n- "));
+        QCOMPARE(result.cursorOffset, 3);
+
+        result = listEnterAction(QStringLiteral("  * nested"), 10);
+        QVERIFY(result.handled);
+        QCOMPARE(result.insertText, QStringLiteral("\n  * "));
+
+        result = listEnterAction(QStringLiteral("  2. second"), 11);
+        QVERIFY(result.handled);
+        QCOMPARE(result.insertText, QStringLiteral("\n  3. "));
+
+        result = listEnterAction(QStringLiteral("1) first"), 8);
+        QVERIFY(result.handled);
+        QCOMPARE(result.insertText, QStringLiteral("\n2) "));
+
+        result = listEnterAction(QStringLiteral("- [x] done"), 10);
+        QVERIFY(result.handled);
+        QCOMPARE(result.insertText, QStringLiteral("\n- [ ] "));
+        QCOMPARE(result.cursorOffset, 7);
+
+        result = listEnterAction(QStringLiteral("- item"), 3);
+        QVERIFY(result.handled);
+        QCOMPARE(result.insertText, QStringLiteral("\n- "));
+
+        result = listEnterAction(QStringLiteral("- "), 2);
+        QVERIFY(result.handled);
+        QVERIFY(result.clearLine);
+        QVERIFY(result.insertText.isEmpty());
+
+        result = listEnterAction(QStringLiteral("  - [ ] "), 8);
+        QVERIFY(result.handled);
+        QVERIFY(result.clearLine);
+
+        result = listEnterAction(QStringLiteral("plain line"), 10);
+        QVERIFY(!result.handled);
+
+        QCOMPARE(toggleTaskInLine(QStringLiteral("- [ ] task")), QStringLiteral("- [x] task"));
+        QCOMPARE(toggleTaskInLine(QStringLiteral("- [x] task")), QStringLiteral("- [ ] task"));
+        QCOMPARE(toggleTaskInLine(QStringLiteral("* [X] task")), QStringLiteral("* [ ] task"));
+        QCOMPARE(toggleTaskInLine(QStringLiteral("  + [ ] nested")), QStringLiteral("  + [x] nested"));
+        QCOMPARE(toggleTaskInLine(QStringLiteral("1. not a task")), QStringLiteral("1. not a task"));
+        QCOMPARE(toggleTaskInLine(QStringLiteral("- plain")), QStringLiteral("- plain"));
     }
 
     void blockQuoteIsRecursive()
@@ -440,25 +509,29 @@ private slots:
             qputenv("EDDORA_TEST_SETTINGS", previous);
     }
 
-    void arabicSampleIsDefaultRtlSample()
+    void exampleDocumentsLoadFromFiles()
     {
+        QVERIFY(!QFile::exists(QStringLiteral(":/samples/welcome-ar.md")));
+        QVERIFY(!QFile::exists(QStringLiteral(":/samples/welcome-en.md")));
+
         DocumentController doc;
-        doc.loadWelcome();
+        QVERIFY(doc.loadFile(QUrl::fromLocalFile(examplePath(QStringLiteral("welcome-ar.md")))));
         QCOMPARE(doc.fileName(), QStringLiteral("welcome-ar.md"));
         QVERIFY(doc.autoRtl());
         QVERIFY(doc.wordCount() > 40);
         QVERIFY(doc.lineCount() > 20);
         QVERIFY(!doc.dirty());
 
-        doc.loadWelcome("en");
-        QCOMPARE(doc.fileName(), QStringLiteral("welcome-en.md"));
-        QVERIFY(!doc.autoRtl());
+        DocumentController english;
+        QVERIFY(english.loadFile(QUrl::fromLocalFile(examplePath(QStringLiteral("welcome-en.md")))));
+        QCOMPARE(english.fileName(), QStringLiteral("welcome-en.md"));
+        QVERIFY(!english.autoRtl());
     }
 
     void documentStatsAndAutoDirection()
     {
         DocumentController doc;
-        doc.loadWelcome("en");
+        QVERIFY(doc.loadFile(QUrl::fromLocalFile(examplePath(QStringLiteral("welcome-en.md")))));
         QVERIFY(!doc.autoRtl());
         QVERIFY(doc.wordCount() > 50);
         QVERIFY(doc.lineCount() > 10);
@@ -519,7 +592,7 @@ private slots:
         QVERIFY(dir.isValid());
 
         DocumentController doc;
-        doc.loadWelcome("en");
+        QVERIFY(doc.loadFile(QUrl::fromLocalFile(examplePath(QStringLiteral("welcome-en.md")))));
         QCOMPARE(doc.tabCount(), 1);
         doc.updateText(QStringLiteral("First tab"));
 
@@ -587,10 +660,87 @@ private slots:
         QCOMPARE(doc.currentTab(), 0);
     }
 
+    void sessionTabsPersistAndRestore()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("session-tabs.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        const QString cleanPath = dir.filePath(QStringLiteral("clean.md"));
+        {
+            QFile cleanFile(cleanPath);
+            QVERIFY(cleanFile.open(QIODevice::WriteOnly));
+            cleanFile.write("# Clean\n\nOriginal content\n");
+            cleanFile.close();
+        }
+
+        {
+            DocumentController doc;
+            QVERIFY(doc.loadFile(QUrl::fromLocalFile(cleanPath)));
+            doc.newTab();
+            doc.updateText(QStringLiteral("Unsaved draft"));
+            doc.newTab();
+            doc.updateText(QStringLiteral("Second draft"));
+            doc.newTab();
+            doc.updateText(QStringLiteral("Discard me"));
+            doc.discardChanges();
+            doc.selectTab(0);
+            QCOMPARE(doc.dirtyTabCount(), 2);
+            doc.saveSession();
+
+            // A clean file tab should reload from disk on the next launch.
+            QFile cleanFile(cleanPath);
+            QVERIFY(cleanFile.open(QIODevice::WriteOnly));
+            cleanFile.write("# Clean\n\nUpdated on disk\n");
+            cleanFile.close();
+        }
+
+        {
+            DocumentController restored;
+            QVERIFY(restored.restoreSession());
+            QCOMPARE(restored.tabCount(), 4);
+            QCOMPARE(restored.currentTab(), 0);
+            QCOMPARE(restored.fileName(), QStringLiteral("clean.md"));
+            QCOMPARE(restored.text(), QStringLiteral("# Clean\n\nUpdated on disk\n"));
+            QVERIFY(!restored.dirty());
+            QCOMPARE(restored.dirtyTabCount(), 2);
+
+            restored.selectTab(1);
+            QCOMPARE(restored.text(), QStringLiteral("Unsaved draft"));
+            QVERIFY(restored.dirty());
+            QCOMPARE(restored.fileName(), QStringLiteral("Untitled.md"));
+
+            restored.selectTab(2);
+            QCOMPARE(restored.text(), QStringLiteral("Second draft"));
+            QVERIFY(restored.dirty());
+
+            // Discarded untitled edits do not come back as ghost content.
+            restored.selectTab(3);
+            QVERIFY(restored.text().isEmpty());
+            QVERIFY(!restored.dirty());
+        }
+
+        {
+            // An empty settings file has no session to restore.
+            qputenv("EDDORA_TEST_SETTINGS", dir.filePath(QStringLiteral("empty-session.ini")).toUtf8());
+            DocumentController fresh;
+            QVERIFY(!fresh.restoreSession());
+            QCOMPARE(fresh.tabCount(), 1);
+            QVERIFY(fresh.text().isEmpty());
+        }
+
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
+    }
+
     void suggestedExportPath()
     {
         DocumentController doc;
-        doc.loadWelcome("ar");
+        QVERIFY(doc.loadFile(QUrl::fromLocalFile(examplePath(QStringLiteral("welcome-ar.md")))));
         const QUrl url = doc.suggestedExportUrl("html");
         QVERIFY(url.isLocalFile());
         QCOMPARE(QFileInfo(url.toLocalFile()).fileName(), QStringLiteral("welcome-ar.html"));

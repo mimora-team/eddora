@@ -3,6 +3,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
@@ -269,20 +272,6 @@ void DocumentController::setLoadedContent(const QString &text, const QString &pa
     emit tabsChanged();
 }
 
-void DocumentController::loadWelcome(const QString &language)
-{
-    const bool english = language.compare(QLatin1String("en"), Qt::CaseInsensitive) == 0;
-    const QString resource = english ? QStringLiteral(":/samples/welcome-en.md")
-                                      : QStringLiteral(":/samples/welcome-ar.md");
-    QFile file(resource);
-    if (!file.open(QIODevice::ReadOnly)) {
-        setLoadedContent(QString(), QString(), QStringLiteral("Untitled.md"), false);
-        return;
-    }
-    const QString content = decodeDocument(file.readAll());
-    setLoadedContent(content, QString(), english ? QStringLiteral("welcome-en.md") : QStringLiteral("welcome-ar.md"), false);
-}
-
 void DocumentController::newDocument()
 {
     setLoadedContent(QString(), QString(), QStringLiteral("Untitled.md"), false);
@@ -346,6 +335,82 @@ void DocumentController::discardChanges()
     tab.dirty = false;
     emit dirtyChanged();
     emit tabsChanged();
+}
+
+void DocumentController::saveSession() const
+{
+    QJsonArray tabsArray;
+    for (const Tab &tab : m_tabs) {
+        QJsonObject entry;
+        entry.insert(QStringLiteral("filePath"), tab.filePath);
+        entry.insert(QStringLiteral("fileName"), tab.fileName);
+        entry.insert(QStringLiteral("dirty"), tab.dirty);
+        entry.insert(QStringLiteral("text"), tab.text);
+        tabsArray.append(entry);
+    }
+    QJsonObject root;
+    root.insert(QStringLiteral("version"), 1);
+    root.insert(QStringLiteral("currentTab"), m_current);
+    root.insert(QStringLiteral("tabs"), tabsArray);
+    makeSettings()->setValue(QStringLiteral("sessionTabs"),
+                             QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Compact)));
+}
+
+bool DocumentController::restoreSession()
+{
+    const QString raw = makeSettings()->value(QStringLiteral("sessionTabs")).toString();
+    if (raw.trimmed().isEmpty())
+        return false;
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(raw.toUtf8(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject())
+        return false;
+    const QJsonArray tabsArray = document.object().value(QStringLiteral("tabs")).toArray();
+    if (tabsArray.isEmpty())
+        return false;
+
+    QVector<Tab> restoredTabs;
+    restoredTabs.reserve(tabsArray.size());
+    for (const QJsonValue &value : tabsArray) {
+        if (!value.isObject())
+            continue;
+        const QJsonObject entry = value.toObject();
+        Tab tab = makeTab();
+        tab.filePath = entry.value(QStringLiteral("filePath")).toString();
+        tab.fileName = entry.value(QStringLiteral("fileName")).toString();
+        tab.dirty = entry.value(QStringLiteral("dirty")).toBool(false);
+        tab.text = entry.value(QStringLiteral("text")).toString();
+        if (tab.fileName.isEmpty())
+            tab.fileName = QStringLiteral("Untitled.md");
+        if (!tab.filePath.isEmpty()) {
+            if (!tab.dirty) {
+                QFile file(tab.filePath);
+                if (file.open(QIODevice::ReadOnly)) {
+                    tab.text = decodeDocument(file.readAll());
+                    tab.fileName = QFileInfo(tab.filePath).fileName();
+                    tab.dirty = false;
+                } else {
+                    // Keep the remembered content but flag it so the user
+                    // notices the file is no longer available on disk.
+                    tab.dirty = true;
+                }
+            }
+        } else if (!tab.dirty) {
+            // A clean untitled tab is always blank; discarded edits should not
+            // reappear on the next launch.
+            tab.text.clear();
+            tab.fileName = QStringLiteral("Untitled.md");
+        }
+        recomputeStats(tab);
+        restoredTabs.append(tab);
+    }
+    if (restoredTabs.isEmpty())
+        return false;
+
+    m_tabs = restoredTabs;
+    m_current = qBound(0, document.object().value(QStringLiteral("currentTab")).toInt(0),
+                       int(m_tabs.size()) - 1);
+    return true;
 }
 
 bool DocumentController::readFile(const QUrl &url, QString &content, QString &absolutePath,

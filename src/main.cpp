@@ -86,7 +86,8 @@ int main(int argc, char *argv[])
                                         QStringLiteral("Render the window, save a PNG to <path>, and exit."),
                                         QStringLiteral("path"));
     QCommandLineOption sampleOption(QStringLiteral("sample"),
-                                    QStringLiteral("Load the bundled sample (ar or en)."),
+                                    QStringLiteral("Load an example document from the examples folder "
+                                                   "beside the executable (ar or en)."),
                                     QStringLiteral("language"));
     QCommandLineOption themeOption(QStringLiteral("theme"),
                                    QStringLiteral("Override the theme for this run (dark or light)."),
@@ -132,17 +133,38 @@ int main(int argc, char *argv[])
     if (cli.isSet(viewOption))
         appController.setViewMode(cli.value(viewOption).toLower());
 
+    bool restoredSession = false;
+    const bool skipRestore = cli.isSet(sampleOption)
+                             || (cli.isSet(screenshotOption) && !cli.positionalArguments().isEmpty());
+    if (!skipRestore)
+        restoredSession = documentController.restoreSession();
+
     const QStringList positional = cli.positionalArguments();
     bool openedFile = false;
     if (!positional.isEmpty()) {
         const QString path = QDir::cleanPath(QFileInfo(positional.first()).absoluteFilePath());
-        openedFile = documentController.loadFile(QUrl::fromLocalFile(path));
+        if (restoredSession)
+            openedFile = documentController.openFile(QUrl::fromLocalFile(path));
+        else
+            openedFile = documentController.loadFile(QUrl::fromLocalFile(path));
     }
-    if (!openedFile) {
-        QString sample = cli.isSet(sampleOption) ? cli.value(sampleOption).toLower() : QStringLiteral("ar");
+    if (!openedFile && cli.isSet(sampleOption)) {
+        QString sample = cli.value(sampleOption).toLower();
         if (sample != QLatin1String("en"))
             sample = QStringLiteral("ar");
-        documentController.loadWelcome(sample);
+        const QString examplePath =
+            QDir(QCoreApplication::applicationDirPath())
+                .filePath(QStringLiteral("examples/welcome-%1.md").arg(sample));
+        if (QFileInfo::exists(examplePath)) {
+            openedFile = documentController.loadFile(QUrl::fromLocalFile(examplePath));
+        } else {
+            qWarning("Eddora: example document not found: %s",
+                     qPrintable(QDir::toNativeSeparators(examplePath)));
+        }
+    }
+    if (!cli.isSet(screenshotOption)) {
+        QObject::connect(&app, &QCoreApplication::aboutToQuit, &app,
+                         [&documentController]() { documentController.saveSession(); });
     }
 
     QQmlApplicationEngine engine;
