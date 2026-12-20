@@ -7,6 +7,24 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Community links in the title-bar menu and About dialog for GitHub
+  Discussions, bug reports and feature requests, plus a **Copy diagnostics**
+  action that copies version, OS, architecture, Qt, theme, view mode and editor
+  direction without document content or file paths.
+- GitHub issue forms for bug reports and feature requests, Discussions contact
+  links, `SUPPORT.md`, `SECURITY.md` and a pinned community welcome post.
+
+### Changed
+
+- Replaced the Eddora app icon with a board-faithful serif E and quill matching
+  `docs/Eddora Nordic App Branding Board.png`. Updated the vector sources in
+  `resources/icons/` and `site/assets/icons/`, regenerated all PNG/ICO/ICNS
+  rasters, favicons, the Linux launcher icon, WebP site screenshots, landing
+  previews, the social preview image and curated screenshots, and refreshed the
+  Product Hunt launch visuals to use the same mark.
+
 ## [1.5.0] - 2026-12-20
 
 ### Added

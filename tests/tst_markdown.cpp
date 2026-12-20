@@ -1,5 +1,6 @@
 #include <QtTest>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QImage>
@@ -418,6 +419,49 @@ private slots:
         QVERIFY(!svg.contains("currentColor"));
         QVERIFY(app.iconSource(QStringLiteral("../bad"), Qt::red).isEmpty());
         QVERIFY(app.iconSource(QStringLiteral("does-not-exist"), Qt::red).isEmpty());
+    }
+
+    void diagnosticsTextIncludesEnvironmentWithoutPaths()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray previous = qgetenv("EDDORA_TEST_SETTINGS");
+        const QString settingsPath = dir.filePath(QStringLiteral("diagnostics.ini"));
+        qputenv("EDDORA_TEST_SETTINGS", settingsPath.toUtf8());
+
+        const QString previousVersion = QCoreApplication::applicationVersion();
+        QCoreApplication::setApplicationVersion(QStringLiteral("9.9.9"));
+
+        {
+            AppController app;
+            app.setDark(true);
+            app.setViewMode(QStringLiteral("preview"));
+            app.setEditorDirectionMode(QStringLiteral("rtl"));
+            const QString diagnostics = app.diagnosticsText();
+            const QStringList lines = diagnostics.split(QLatin1Char('\n'));
+            QCOMPARE(lines.size(), 7);
+            QCOMPARE(lines.at(0), QStringLiteral("Eddora 9.9.9"));
+            QVERIFY(lines.at(1).startsWith(QStringLiteral("OS: ")));
+            QVERIFY(lines.at(2).startsWith(QStringLiteral("Architecture: ")));
+            QVERIFY(lines.at(3).startsWith(QStringLiteral("Qt: ")));
+            QCOMPARE(lines.at(4), QStringLiteral("Theme: dark"));
+            QCOMPARE(lines.at(5), QStringLiteral("View: read"));
+            QCOMPARE(lines.at(6), QStringLiteral("Editor direction: rtl"));
+            QVERIFY(!diagnostics.contains(dir.path(), Qt::CaseInsensitive));
+            QVERIFY(!diagnostics.contains(QDir::currentPath(), Qt::CaseInsensitive));
+
+            app.setDark(false);
+            app.setViewMode(QStringLiteral("edit"));
+            const QString other = app.diagnosticsText();
+            QVERIFY(other.contains(QStringLiteral("Theme: light")));
+            QVERIFY(other.contains(QStringLiteral("View: write")));
+        }
+
+        QCoreApplication::setApplicationVersion(previousVersion);
+        if (previous.isEmpty())
+            qunsetenv("EDDORA_TEST_SETTINGS");
+        else
+            qputenv("EDDORA_TEST_SETTINGS", previous);
     }
 
     void editorDirectionPersists()

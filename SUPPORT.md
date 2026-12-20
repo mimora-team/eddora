@@ -18,7 +18,7 @@ Eddora is designed and maintained by [Mimora Team](https://mimora.dev). Communit
 
 - **Search first.** Existing issues and Discussions may already answer your question or track the same problem. Add context to an existing thread instead of opening a duplicate.
 - **Use the latest release.** Only the latest Eddora release is supported. You can find your version in the title-bar menu under **About Eddora**.
-- **Make bug reports reproducible.** Include your Eddora version, operating system and desktop environment, the smallest steps that trigger the problem, and the expected and actual behavior.
+- **Make bug reports reproducible.** Include your Eddora version, operating system and desktop environment, the smallest steps that trigger the problem, and the expected and actual behavior. The title-bar menu's **Copy diagnostics** action copies a privacy-safe environment summary (version, OS, architecture, Qt, theme, view mode and editor direction) that you can paste into the bug form.
 - **Share minimal samples.** Use a small synthetic Markdown document that reproduces the issue. Never paste private documents, credentials, tokens, file paths, or personal data. Redact screenshots and logs before uploading them.
 - **One issue per report.** Keep each bug report or feature request focused on a single problem or idea.
 - **Language.** English templates and UI help maintainers triage quickly, but reports, questions, and ideas in Arabic or Persian are welcome too. Maintainers may reply in English.
