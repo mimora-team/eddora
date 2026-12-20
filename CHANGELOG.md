@@ -7,6 +7,12 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- PDF and HTML exports now fetch external `http`/`https` images and embed them
+  in the exported file instead of dropping them, with redirect, timeout and
+  response-size limits.
+
 ## [1.6.0] - 2026-12-20
 
 ### Added
