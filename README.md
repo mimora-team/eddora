@@ -308,6 +308,12 @@ python -m http.server 8000 --directory site
 # open http://localhost:8000 (add ?theme=light to inspect the light theme)
 ```
 
+## Community & support
+
+- [GitHub Discussions](https://github.com/mimora-team/eddora/discussions) — ask questions in [Q&A](https://github.com/mimora-team/eddora/discussions/categories/q-a), share and vote on ideas in [Ideas](https://github.com/mimora-team/eddora/discussions/categories/ideas), and talk about the project in [General](https://github.com/mimora-team/eddora/discussions/categories/general).
+- [Report a bug](https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml) or [request a feature](https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml). The title-bar menu and About dialog link to these forms and include **Copy diagnostics**, which copies version, OS, architecture, Qt, theme, view mode and editor direction without document content or file paths.
+- Read [SUPPORT.md](SUPPORT.md) for where to get help, and [SECURITY.md](SECURITY.md) for reporting vulnerabilities privately through GitHub Security Advisories.
+
 ## Design notes
 
 - **Parsing:** The C++ parser produces a list of block objects. Inline Markdown is converted to a small, safe subset of rich-text HTML with colors supplied by the palette. The QML preview renders blocks with native items, which allows real rounded code cards, tables, task checkboxes, gold ornaments and mirrored list markers that a single rich-text document could not provide.
