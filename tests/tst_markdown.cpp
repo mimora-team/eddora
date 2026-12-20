@@ -391,6 +391,64 @@ private slots:
         QCOMPARE(model.rowCount(), 2);
     }
 
+    void headingCollapseHidesSectionContent()
+    {
+        MarkdownParser parser;
+        PreviewModel model;
+        const QVariantList blocks = parser.parse(
+            QStringLiteral("# One\n\nintro\n\n## Sub\n\nbody\n\n"
+                           "# Two\n\nend\n\n### Empty tail\n\n## Last\n\nlast body"),
+            darkPalette());
+        QCOMPARE(blocks.size(), 9);
+
+        QVariantList visible = model.applyHeadingCollapse(blocks, QVariantMap());
+        QCOMPARE(visible.size(), 9);
+        QVERIFY(visible.at(0).toMap().value("collapsible").toBool());
+        QCOMPARE(visible.at(0).toMap().value("hiddenCount").toInt(), 3);
+        QVERIFY(visible.at(2).toMap().value("collapsible").toBool());
+        QCOMPARE(visible.at(2).toMap().value("hiddenCount").toInt(), 1);
+        QVERIFY(!visible.at(6).toMap().value("collapsible").toBool());
+        QVERIFY(!visible.at(6).toMap().value("headingKey").toString().isEmpty());
+
+        const QString oneKey = visible.at(0).toMap().value("headingKey").toString();
+        const QString subKey = visible.at(2).toMap().value("headingKey").toString();
+        const QString twoKey = visible.at(4).toMap().value("headingKey").toString();
+
+        // Collapsing an H2 hides only its own body.
+        QVariantMap collapsed;
+        collapsed.insert(subKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 8);
+        QVERIFY(visible.at(2).toMap().value("collapsed").toBool());
+        QVERIFY(blockHtml(visible.at(3)).contains("Two"));
+
+        // Collapsing an H1 hides nested headings and their content until the
+        // next heading at the same or a higher level.
+        collapsed.clear();
+        collapsed.insert(oneKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 6);
+        QVERIFY(visible.at(0).toMap().value("collapsed").toBool());
+        QVERIFY(blockHtml(visible.at(1)).contains("Two"));
+
+        // A nested heading keeps its collapsed state while its parent section
+        // is hidden, and respects it again once the parent expands.
+        collapsed.insert(subKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 6);
+        collapsed.remove(oneKey);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 8);
+        QVERIFY(visible.at(2).toMap().value("collapsed").toBool());
+
+        // Collapsing the last H1 hides everything through the end of the file.
+        collapsed.clear();
+        collapsed.insert(twoKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 5);
+        QVERIFY(blockHtml(visible.at(4)).contains("Two"));
+    }
+
     void mixedParagraphDirectionUsesMajority()
     {
         MarkdownParser parser;

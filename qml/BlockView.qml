@@ -8,10 +8,13 @@ Item {
     id: root
     property var block: ({})
     property bool muted: false
+    signal toggleCollapsed()
 
     readonly property string kind: block && block.type ? block.type : "paragraph"
     readonly property int level: block && block.level ? block.level : 1
     readonly property bool blockRtl: block && block.rtl === true
+    readonly property bool collapsible: kind === "heading" && block && block.collapsible === true
+    readonly property bool collapsed: kind === "heading" && block && block.collapsed === true
     readonly property real extraTop: kind === "heading"
                                         ? (level === 1 ? 16 : (level === 2 ? 10 : 4))
                                         : (kind === "hr" ? 2 : 0)
@@ -60,34 +63,81 @@ Item {
             width: loader.width
             spacing: 7
 
-            Text {
-                id: headingText
-                readonly property bool displayType: !root.blockRtl && root.level <= 3
-
+            RowLayout {
+                id: headingRow
                 width: parent.width
-                text: root.block && root.block.html !== undefined ? root.block.html : ""
-                textFormat: Text.RichText
-                wrapMode: Text.Wrap
-                font.family: displayType ? Theme.displayFont : Theme.proseFont
-                font.pixelSize: root.level === 1 ? (displayType ? App.fontSize + 22 : App.fontSize + 15)
-                               : root.level === 2 ? (displayType ? App.fontSize + 14 : App.fontSize + 9)
-                               : root.level === 3 ? (displayType ? App.fontSize + 8 : App.fontSize + 5)
-                               : root.level === 4 ? App.fontSize + 3
-                               : root.level === 5 ? App.fontSize + 1
-                               : App.fontSize
-                font.weight: root.level <= 2 ? Font.Bold
-                             : root.level <= 4 ? Font.DemiBold : Font.Medium
-                font.letterSpacing: displayType ? 0.1 : 0
-                color: root.level <= 3 ? Theme.previewHeading : Theme.previewSecondary
-                lineHeight: displayType ? (root.level <= 2 ? 1.02 : 1.06)
-                                        : (root.level <= 2 ? 1.08 : 1.12)
-                horizontalAlignment: root.bodyAlign
-                linkColor: Theme.previewLink
-                onLinkActivated: (link) => App.openUrl(link)
+                spacing: 6
 
-                HoverHandler {
-                    cursorShape: headingText.hoveredLink.length > 0 ? Qt.PointingHandCursor
-                                                                    : Qt.ArrowCursor
+                Item {
+                    id: collapseButton
+                    visible: root.collapsible
+                    Layout.alignment: Qt.AlignTop
+                    Layout.preferredWidth: 22
+                    Layout.preferredHeight: 22
+                    Layout.topMargin: Math.max(2, Math.round(headingText.font.pixelSize * 0.1))
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 6
+                        color: collapseMouse.containsMouse ? Theme.previewHover : "transparent"
+                        Behavior on color { ColorAnimation { duration: 110 } }
+                    }
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "chevron-down"
+                        size: 15
+                        color: collapseMouse.containsMouse ? Theme.previewGoldStrong
+                                                           : Theme.previewSecondary
+                        rotation: root.collapsed ? (root.blockRtl ? 90 : -90) : 0
+                        Behavior on rotation { NumberAnimation { duration: 110 } }
+                    }
+
+                    MouseArea {
+                        id: collapseMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.toggleCollapsed()
+                    }
+
+                    AppToolTip {
+                        anchorItem: collapseButton
+                        hovered: collapseMouse.containsMouse
+                        text: root.collapsed ? "Expand section" : "Collapse section"
+                        delay: 500
+                    }
+                }
+
+                Text {
+                    id: headingText
+                    readonly property bool displayType: !root.blockRtl && root.level <= 3
+
+                    Layout.fillWidth: true
+                    text: root.block && root.block.html !== undefined ? root.block.html : ""
+                    textFormat: Text.RichText
+                    wrapMode: Text.Wrap
+                    font.family: displayType ? Theme.displayFont : Theme.proseFont
+                    font.pixelSize: root.level === 1 ? (displayType ? App.fontSize + 22 : App.fontSize + 15)
+                                   : root.level === 2 ? (displayType ? App.fontSize + 14 : App.fontSize + 9)
+                                   : root.level === 3 ? (displayType ? App.fontSize + 8 : App.fontSize + 5)
+                                   : root.level === 4 ? App.fontSize + 3
+                                   : root.level === 5 ? App.fontSize + 1
+                                   : App.fontSize
+                    font.weight: root.level <= 2 ? Font.Bold
+                                 : root.level <= 4 ? Font.DemiBold : Font.Medium
+                    font.letterSpacing: displayType ? 0.1 : 0
+                    color: root.level <= 3 ? Theme.previewHeading : Theme.previewSecondary
+                    lineHeight: displayType ? (root.level <= 2 ? 1.02 : 1.06)
+                                            : (root.level <= 2 ? 1.08 : 1.12)
+                    horizontalAlignment: root.bodyAlign
+                    linkColor: Theme.previewLink
+                    onLinkActivated: (link) => App.openUrl(link)
+
+                    HoverHandler {
+                        cursorShape: headingText.hoveredLink.length > 0 ? Qt.PointingHandCursor
+                                                                        : Qt.ArrowCursor
+                    }
                 }
             }
 

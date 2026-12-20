@@ -342,6 +342,7 @@ Window {
     }
 
     function afterDocumentLoaded() {
+        previewPane.resetCollapsedHeadings();
         Qt.callLater(function() {
             previewPane.scrollToTop();
             if (App.viewMode !== "preview")
