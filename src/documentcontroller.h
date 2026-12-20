@@ -47,7 +47,6 @@ public:
     int tabCount() const { return int(m_tabs.size()); }
     int dirtyTabCount() const;
 
-    Q_INVOKABLE void loadWelcome(const QString &language = QStringLiteral("ar"));
     Q_INVOKABLE void newDocument();
     Q_INVOKABLE void newTab();
     Q_INVOKABLE bool loadFile(const QUrl &url);
@@ -57,6 +56,8 @@ public:
     Q_INVOKABLE void selectTab(int index);
     Q_INVOKABLE bool closeTab(int index);
     Q_INVOKABLE void discardChanges();
+    Q_INVOKABLE bool restoreSession();
+    Q_INVOKABLE void saveSession() const;
     Q_INVOKABLE QUrl suggestedSaveUrl() const;
     Q_INVOKABLE QUrl suggestedExportUrl(const QString &extension) const;
     Q_INVOKABLE bool saveFile(const QUrl &url = QUrl());
