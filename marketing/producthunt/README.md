@@ -1,6 +1,6 @@
 # Eddora — Product Hunt launch package
 
-**Prepared:** 2026-12-20 · **Launch baseline:** Eddora **v1.5.0** (released 2026-12-20)
+**Prepared:** 2026-12-20 · **Launch baseline:** Eddora **v1.6.0** (released 2026-12-20)
 **Recommended launch:** **Tuesday, January 12, 2027**, live at **12:01 AM Pacific Time** on Product Hunt
 **Product:** [Eddora](https://eddora.mimora.dev/) · **Maker:** [Mimora Team](https://mimora.dev/) · **Repository:** [mimora-team/eddora](https://github.com/mimora-team/eddora)
 
@@ -27,8 +27,8 @@
 Full evidence is in [`research/product-audit.md`](research/product-audit.md). These are the findings that changed the brief, and every one of them matters.
 
 1. **Eddora is not open source under the current licence.** `LICENSE` says “All rights reserved”; GitHub reports `Other / NOASSERTION`. The primary package therefore avoids “open source” and uses licence-safe wording (“free to download”, “public GitHub repository”, “issue tracker and Discussions”). Open-source variants are clearly marked **conditional** and may be used only after an OSI-approved licence is published and all metadata/website/package references are updated. Decide before **2026-12-22**; final gate check **2027-01-04**.
-2. **The latest release is v1.5.0, not v1.3.0.** The live site and GitHub `/releases/latest` resolve to v1.5.0 (tag created 2026-12-20). All links here use `/releases/latest` or the v1.5.0 tag. Features match v1.5.0.
-3. **The locally checked-out `feature/community-links` branch is unmerged and not in v1.5.0.** Its in-app community links and Copy diagnostics are not announced. `docs/screenshots/dark-menu-rtl.png` and `light-about.png` show that unreleased UI (the menu also shows a local drive path) and are **not** used in the launch gallery.
+2. **The latest release is v1.6.0, not v1.3.0.** The live site and GitHub `/releases/latest` resolve to v1.6.0 (tag created 2026-12-20). All links here use `/releases/latest` or the v1.6.0 tag. Features match v1.6.0.
+3. **Community links and Copy diagnostics are now released in v1.6.0.** The former `feature/community-links` work is merged into `dev`/`main` and included in v1.6.0. The title-bar menu and About dialog link to GitHub Discussions, bug reports and feature requests and include **Copy diagnostics**; `docs/screenshots/dark-menu-rtl.png` and `light-about.png` were refreshed from the v1.6.0 build. The seven-card launch gallery still focuses on the core writing story.
 4. **There is no custom font picker.** Eddora bundles Vazirmatn, Cormorant Garamond and JetBrains Mono, with 11–24 px text zoom. Copy says “bundled typography”, never “custom fonts”.
 5. **Installers are unsigned / not notarized.** The FAQ, maker comment and checklist handle the Windows SmartScreen / macOS Gatekeeper prompts honestly. Linux Flatpak is the smoothest install.
 6. **The website has no analytics.** Website traffic is not measurable unless privacy-friendly analytics are added in a separate approved change. App telemetry is intentionally absent and stays absent. See [`launch/success-metrics.md`](launch/success-metrics.md).
@@ -44,7 +44,7 @@ Also verified: platform scope is Windows x64, macOS arm64/x64, Linux x86_64 (no 
 **Strategy in five moves**
 
 1. **Lead with a clear category and one sharp difference.** “A calm Markdown editor for RTL and LTR writing” tells a newcomer what Eddora is and why it exists. The visual story leads with a real Arabic RTL split-view screenshot, then proves the detail: RTL prose, LTR code, tasks, tables and diagrams in one real document.
-2. **Show the real app, not mockups.** All seven 1270×760 gallery cards are built from authentic v1.5.0 captures (one new Write-mode capture was made with the app’s own `--screenshot` flag). A 48-second demo film is scripted to show real interactions: typing/split preview, RTL direction control, LTR code, offline Mermaid, tabs/themes/Read mode, end card.
+2. **Show the real app, not mockups.** All seven 1270×760 gallery cards are built from authentic v1.6.0 captures (one new Write-mode capture was made with the app’s own `--screenshot` flag). A 48-second demo film is scripted to show real interactions: typing/split preview, RTL direction control, LTR code, offline Mermaid, tabs/themes/Read mode, end card.
 3. **Make Mimora a quiet signature.** Eddora is always the headline. Mimora appears as “A product of Mimora Team” in gallery card 07, a top-right micro-label, the maker comment, the video end card and the final boilerplate — using the official wordmark, never redrawn.
 4. **Launch on a prepared weekday and earn attention honestly.** Recommended date **Tue Jan 12, 2027** (live 12:01 AM PT), after resolving gates and the New Year holiday. Schedule on Jan 5. Warm up by participating genuinely on Product Hunt for 15–20 minutes a day before launch. On launch day, answer every comment, ask for feedback never upvotes, and split coverage across PT/US/EU/Tehran-friendly hours.
 5. **Extend with a few relevant channels, then turn interest into use.** X runs five posts (teaser → tomorrow → live → RTL follow-up → thank-you/feedback); Reddit is discussion-first and only where rules and genuine participation allow; Show HN runs the day after launch; Peerlist/Uneed/MicroLaunch and AlternativeTo extend discovery. Measure downloads by OS, GitHub activity, X clicks and opt-in feedback — and label every estimate honestly because there is no app telemetry.
@@ -149,18 +149,18 @@ Also verified: platform scope is Windows x64, macOS arm64/x64, Linux x86_64 (no 
 1. **Decide Gate 1 today or tomorrow:** keep the current licence and use this package as-is, or commit to an OSI licence release plan before scheduling. Do not blur the two.
 2. **Confirm Jan 12, 2027** and block launch-day coverage (especially 00:00–02:00 and 06:00–14:00 PT).
 3. **Review the three taglines** in [`research/positioning.md`](research/positioning.md) and approve “A calm Markdown editor for RTL and LTR writing.” + “Write your own saga.” as the brand line.
-4. **Smoke-test the v1.5.0 downloads** on clean Windows/macOS/Linux environments; fix only real blockers through the normal dev workflow.
+4. **Smoke-test the v1.6.0 downloads** on clean Windows/macOS/Linux environments; fix only real blockers through the normal dev workflow.
 5. **Respond to reviewers on this package** (especially the licence decision and copy tone), then schedule the Product Hunt page and video recording slots.
 
 ---
 
 ## 8. Verification notes
 
-- **Claims:** every feature in the primary copy was checked against `README.md`, `CHANGELOG.md`, `qml/Theme.qml`, `qrc`/sources, v1.5.0 release notes/assets and live website; unverified/mismatched claims were removed or flagged in [`research/product-audit.md`](research/product-audit.md).
+- **Claims:** every feature in the primary copy was checked against `README.md`, `CHANGELOG.md`, `qml/Theme.qml`, `qrc`/sources, v1.6.0 release notes/assets and live website; unverified/mismatched claims were removed or flagged in [`research/product-audit.md`](research/product-audit.md).
 - **Product Hunt rules (verified 2026-12-20):** name ≤40, tagline ≤60, description ≤500, maker comment ≤5,000, logo 240×240 recommended / 2 MB, gallery 1270×760 recommended / 1 minimum / 3+ encouraged, up to 3 launch tags/categories, schedule 1–30 days ahead, go-live 12:01 AM PT, personal accounts only, no vote asks/incentives/bots.
 - **Character counts:** tagline 47/60; description 414/500; maker comment 2,210/5,000; all five X posts under 280 weighted characters (counts in [`social/x-campaign.md`](social/x-campaign.md)).
 - **Gallery assets:** all seven are exactly 1270×760 PNG, 159–288 KB (headers use the board-faithful dark app icon from `resources/icons/eddora-512.png`); thumbnail is 240×240 PNG, 29 KB; the icon master is copied from the board-faithful repository icon and the official Mimora wordmark is used at preserved aspect ratio.
-- **Scope:** launch package files live under `marketing/producthunt/`. A follow-up brand-icon alignment updated `resources/icons/` (SVG masters plus PNG/ICO/ICNS rasters), `site/assets/` icons/screenshots/OG image, `docs/screenshots/`, `docs/landing-preview/` and `packaging/linux/dev.mimora.eddora.png`; no application C++/QML logic was changed. Existing product screenshots and site media were refreshed from the rebuilt v1.5.0 app with the new icon. No tags or commits were created.
+- **Scope:** launch package files live under `marketing/producthunt/`. A follow-up brand-icon alignment updated `resources/icons/` (SVG masters plus PNG/ICO/ICNS rasters), `site/assets/` icons/screenshots/OG image, `docs/screenshots/`, `docs/landing-preview/` and `packaging/linux/dev.mimora.eddora.png`; no application C++/QML logic was changed. Existing product screenshots and site media were refreshed from the rebuilt v1.6.0 app with the new icon. The package was committed and released as part of Eddora v1.6.0.
 - **Research limitations:** Product Hunt product pages and Reddit rule pages could not be fetched programmatically on 2026-12-20; related links are marked for manual verification and no unverified votes/launch outcomes/rule guarantees were stated.
 
 ### Primary external sources
@@ -170,5 +170,5 @@ Also verified: platform scope is Windows x64, macOS arm64/x64, Linux x86_64 (no 
 - Product Hunt “Can I ask my community to upvote?”: https://help.producthunt.com/en/articles/484935-can-i-ask-my-community-friends-family-to-upvote-a-product
 - Product Hunt YouTube troubleshooting: https://help.producthunt.com/en/articles/11869741-youtube-link-troubleshooting
 - Hacker News Show HN guidelines: https://news.ycombinator.com/showhn.html
-- Eddora website: https://eddora.mimora.dev/ · GitHub: https://github.com/mimora-team/eddora · v1.5.0: https://github.com/mimora-team/eddora/releases/tag/v1.5.0
+- Eddora website: https://eddora.mimora.dev/ · GitHub: https://github.com/mimora-team/eddora · v1.6.0: https://github.com/mimora-team/eddora/releases/tag/v1.6.0
 - Mimora: https://mimora.dev/ · official brand assets: https://github.com/mimora-team/website

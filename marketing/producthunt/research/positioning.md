@@ -1,6 +1,6 @@
 # Positioning and messaging strategy
 
-**Prepared:** 2026-12-20 · **Launch baseline:** Eddora v1.5.0
+**Prepared:** 2026-12-20 · **Launch baseline:** Eddora v1.6.0
 **Related:** [`product-audit.md`](product-audit.md) · [`competitors.md`](competitors.md) · [`mimora-brand.md`](mimora-brand.md)
 
 ---
@@ -43,7 +43,7 @@ Desktop Markdown editor.
 
 Write Markdown calmly in either direction, see the page take shape beside it, and keep working offline. Eddora handles the messy parts — mixed RTL/LTR blocks, code that must stay LTR, list continuation, checklists, diagrams, sessions and exports — so the writer can stay with the words.
 
-### Reasons to believe (all verified in v1.5.0)
+### Reasons to believe (all verified in v1.6.0)
 
 - Per-block automatic preview direction + manual editor direction control.
 - Code blocks stay LTR and left-aligned in both panes, even inside RTL text.
@@ -75,7 +75,7 @@ Product Hunt’s own guidance is blunt: if someone reads only the name and tagli
 - **Differentiator:** RTL and LTR writing, stated without jargon.
 - **Personality:** “calm” carries Eddora’s Nordic, distraction-free promise instead of hype.
 - **Breadth:** it does not say “Arabic editor” or “Persian editor”; it invites anyone who writes right-to-left, left-to-right or both.
-- **Room to grow:** it is accurate for Eddora v1.5.0 and does not box the product into a single language, platform or feature.
+- **Room to grow:** it is accurate for Eddora v1.6.0 and does not box the product into a single language, platform or feature.
 
 The official brand line **“Write your own saga.”** stays as the emotional signature in the maker comment, final gallery card, video end card and social posts. Do not replace the Product Hunt tagline field with the brand line alone.
 

@@ -3,7 +3,7 @@
 **Prepared:** 2026-12-20 (Sunday)
 **Recommended launch:** **Tuesday, 2027-01-12**, live at **12:01 AM Pacific Time** on Product Hunt
 **Fallback date:** Tuesday, 2027-01-19 (only if launch gates slip)
-**Platform baseline:** Eddora v1.5.0, released 2026-12-20
+**Platform baseline:** Eddora v1.6.0, released 2026-12-20
 
 ---
 
@@ -43,7 +43,7 @@ Product Hunt’s current guidance (Launch Guide, updated November 2026):
 | Date | Action | Owner | Output |
 | :--- | :--- | :--- | :--- |
 | **Sun Dec 20** | Read this package; decide Gate 1: keep current licence (use licence-safe copy) or adopt an OSI licence first. Decide launch date **Jan 12** or fallback **Jan 19**. | Mimora/Maker | Decision recorded in README/checklist. Do not schedule or announce until Gate 1 is decided. |
-| Dec 20–21 | Confirm launch baseline is **v1.5.0** (not v1.3.0). Smoke-test the v1.5.0 downloads on clean Windows, macOS and Linux environments. | Maker | Download verification notes; any blocker logged. |
+| Dec 20–21 | Confirm launch baseline is **v1.6.0** (not v1.3.0). Smoke-test the v1.6.0 downloads on clean Windows, macOS and Linux environments. | Maker | Download verification notes; any blocker logged. |
 | Dec 21 | Create/refresh the maker’s **personal** Product Hunt account (real name, photo, bio, verified email). If co-makers exist, ask them to do the same. Do not use a company account. | Maker | Product Hunt profile ready. |
 | Dec 21–22 | Set up a simple tracking sheet with baseline metrics (see [`success-metrics.md`](success-metrics.md)). Add UTM link conventions. | Maker | Baseline snapshot saved. |
 | Dec 22 | If keeping licence: confirm all launch materials use licence-safe copy (this package does). If changing licence: open separate repository/site work and do not proceed to scheduling until merged and released. | Mimora | Gate 1 closed. |
@@ -57,10 +57,10 @@ Product Hunt’s current guidance (Launch Guide, updated November 2026):
 | Window | Action | Notes |
 | :--- | :--- | :--- |
 | Dec 23–27 | **Light social warm-up only.** Spend 15–20 minutes on Product Hunt commenting genuinely on other launches and reading Forums. Do not pitch Eddora in other people’s launches. | Relationships before launch are the main “growth hack” Product Hunt recommends. |
-| Dec 28–31 | **Polish launch surfaces.** Verify the website loads fast and all download buttons resolve to v1.5.0. Add repository topics on GitHub. Check README/docs for claims; do not use unreleased branch screenshots. Finalise demo document and capture scenes for the video. | No app source/site edits in this marketing task; any real fixes go through the normal dev-qa-release workflow. |
+| Dec 28–31 | **Polish launch surfaces.** Verify the website loads fast and all download buttons resolve to v1.6.0. Add repository topics on GitHub. Check README/docs for claims; use only v1.6.0 released-UI screenshots. Finalise demo document and capture scenes for the video. | No app source/site edits in this marketing task; any real fixes go through the normal dev-qa-release workflow. |
 | Jan 2–3 | **Record the demo video** per [`../video/storyboard.md`](../video/storyboard.md). Export 1080p. Upload to YouTube (public/unlisted embeddable) by **Jan 8** so processing completes. | Manual task. Use temporary `EDDORA_TEST_SETTINGS`; no personal data. |
 | Jan 3–4 | **Draft the Product Hunt page** using [`../submission/product-hunt.md`](../submission/product-hunt.md). Upload logo (`thumbnail-240.png`) and gallery images 01–07. Paste the maker comment draft. Add makers. Do **not** schedule until required fields are complete and QA’d. | Save as draft. |
-| Jan 4 | **Go/no-go review.** Verify Gate 1 decision, v1.5.0 assets live, video uploaded/processing, copy character counts, gallery order, no personal info. If all green, schedule for Jan 12. If not, choose Jan 19. | If green, proceed to Phase 2. |
+| Jan 4 | **Go/no-go review.** Verify Gate 1 decision, v1.6.0 assets live, video uploaded/processing, copy character counts, gallery order, no personal info. If all green, schedule for Jan 12. If not, choose Jan 19. | If green, proceed to Phase 2. |
 
 **Community warm-up (daily, 15–20 minutes from now until launch):** follow Product Hunt’s advice to “get involved early.” Upvote launches you genuinely like, leave specific useful comments, browse Forums. Do not mention Eddora unless directly relevant and allowed; never drop links on other launches. This builds a real profile and a sense of the community’s norms.
 
@@ -114,7 +114,7 @@ Product Hunt goes live at **12:01 AM PT**. It runs all day until midnight PT. Fu
 
 **Converting attention into actual users**
 
-1. **One-click path:** the Product Hunt product link goes to the website where the hero CTA and download grid are visible; verify the top-of-page “Download Eddora” button works on mobile and desktop and that release buttons resolve to v1.5.0 assets.
+1. **One-click path:** the Product Hunt product link goes to the website where the hero CTA and download grid are visible; verify the top-of-page “Download Eddora” button works on mobile and desktop and that release buttons resolve to v1.6.0 assets.
 2. **Reduce install friction:** reply to every “how do I install?” comment with the exact asset for their OS and the Flatpak command for Linux; warn about Windows SmartScreen/macOS Gatekeeper before they hit it, not after.
 3. **Ask for the next action, not a vote:** “If you try it, tell me what you write in Markdown and what felt awkward.” Specific questions produce useful feedback and keep threads alive.
 4. **Close the loop:** when a piece of feedback changes something or becomes an issue, reply and say what you did. Publicly visible follow-through turns a launch-day visitor into a user and advocate.

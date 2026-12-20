@@ -1,6 +1,6 @@
 # Success metrics and measurement plan
 
-**Prepared:** 2026-12-20 · **Launch:** 2027-01-12 · **Baseline:** v1.5.0 release day
+**Prepared:** 2026-12-20 · **Launch:** 2027-01-12 · **Baseline:** v1.6.0 release day
 
 The point of this launch is **first international users, honest feedback and visibility for Eddora (and Mimora as its maker)** — not a vanity badge. Rank and upvotes are inputs we watch, not the definition of success.
 
@@ -13,7 +13,7 @@ The point of this launch is **first international users, honest feedback and vis
 | Metric | Baseline | Source / note |
 | :--- | ---: | :--- |
 | GitHub stars / forks / watchers / open issues | 0 / 0 / 0 / 0 | GitHub API |
-| v1.5.0 app-asset downloads | 6 (AppImage 1, Flatpak 2, macOS arm64 1, macOS x64 1, Windows 1) + 1 checksum file | GitHub release API; cumulative downloads, not unique users |
+| v1.6.0 app-asset downloads | Record after the v1.6.0 release publishes (prior v1.5.0 snapshot: 6 app assets + 1 checksum file) | GitHub release API; cumulative downloads, not unique users |
 | GitHub repository views / clones | Owner must read Insights → Traffic; not public before launch | Record manually on Jan 11 as Day 0 |
 | Website sessions / referrals | Not measurable yet | No analytics in `site/`; do not guess |
 | Product Hunt page | Not created / not verified | Create before launch; baseline 0 |
@@ -114,7 +114,7 @@ Optionally ask a single opt-in question in the GitHub welcome/launch Discussion:
 
 | Metric | Baseline (Jan 11) | Day 1 | Day 7 | Day 30 | Goal (Commit) | Status | Notes |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| App downloads (all OS) | 6 *(pre-existing v1.5.0)* | | | | 100 (7d) | | |
+| App downloads (all OS) | Record after v1.6.0 release *(v1.5.0 prior: 6)* | | | | 100 (7d) | | |
 | — Windows x64 | 1 | | | | — | | |
 | — macOS arm64 + x64 | 2 | | | | — | | |
 | — Linux Flatpak + AppImage | 3 | | | | — | | |
