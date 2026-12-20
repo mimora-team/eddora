@@ -126,7 +126,7 @@ Every card uses the same rail: the board-faithful dark app icon (`assets/source/
 | **Dimensions** | 1270 × 760 px (159 KB) |
 | **Production instructions** | Delivered. Use only the official Mimora wordmark; do not redraw, crop or recolor. If Mimora updates its brand asset, copy the approved derivative from `mimora-team/website` and update `build_gallery.py`. |
 | **Alt text** | “Eddora light theme in Write mode with a clean Markdown document, and a footer reading ‘A product of Mimora’ beside the Mimora wordmark.” |
-| **Conditional open-source variant** | Not produced. If Gate 1 is resolved before launch, card 07 can be regenerated with a GitHub community line and “Open source, open to feedback”; until then keep this version. |
+| **Open-source variant** | Not produced. Once the GPL-licensed release is live, card 07 can be regenerated with a GitHub community line and “Open source, open to feedback”; current assets remain usable either way. |
 
 ---
 
@@ -138,7 +138,7 @@ Every card uses the same rail: the board-faithful dark app icon (`assets/source/
 - [ ] Copy each alt/caption line above into Product Hunt’s image alt/caption fields if present.
 - [ ] Keep source files (`assets/source/`, `build_gallery.py`) with the campaign, not in the Product Hunt gallery.
 - [ ] Do not upload `dark-menu-rtl.png`, `light-about.png`, personal screenshots or images showing local file paths.
-- [ ] Ensure media does not imply open source, custom font controls, LaTeX, sync, mobile or other unverified features.
+- [ ] Ensure media does not imply custom font controls, LaTeX, sync, mobile or other unverified features; keep open-source claims tied to the GPL-3.0-or-later release.
 
 ## 2. Rebuild instructions
 

@@ -60,7 +60,7 @@ Targets are planning hypotheses for a brand-new product with near-zero baseline 
 | Impressions / follower count | Reach is not attention or adoption. | X link clicks, reply quality, GitHub referrals, direct downloads. |
 | Total downloads without source/platform | One download can be a re-download, a mirror/bot, or an OS mismatch; download counts are cumulative and not unique users. | Per-OS download deltas, correlation with launch-day referral traffic, and people saying what they installed. |
 | GitHub stars | Easy to accumulate without use (friends, bookmarking). | Quality of issues/Discussions, contributors, downloads, users describing workflows. |
-| “Open source” praise | Not true under current licence; chasing applause for an inaccurate label damages trust. | Honest engagement with the actual licence; licensing questions answered clearly. |
+| Calling v1.6.0 “open source” | v1.6.0 binaries predate the GPL-3.0-or-later licence; an inaccurate licence claim damages trust. | Honest engagement after the GPL-licensed release ships: state GPL-3.0-or-later for code and the separate brand policy clearly. |
 | Raw comment count filled with “Congrats!” | Generic comments don’t help the product. | Count only substantive comments (specific feature, bug or workflow). |
 | Page views without conversion | Traffic that bounces is noise. | Downloads per session (if analytics exists), click-through from PH launch page to site, feedback rate. |
 
@@ -95,7 +95,7 @@ Because there is no telemetry, **installed-and-active users cannot be directly m
 
 Optionally ask a single opt-in question in the GitHub welcome/launch Discussion: “If you tried Eddora, which OS, and what did you write?” Do not require an account to download; do not add an in-app survey/telemetry pop-up. If a simple external feedback form is used, it must be clearly optional and separate from the app.
 
-**What we will not claim:** “we have X active users,” “thousands of writers,” “open-source community” (while proprietary), or any number not directly observed. If a testimonial mentions a specific use, ask permission before quoting.
+**What we will not claim:** "we have X active users," "thousands of writers," "open-source community" before the GPL-licensed release actually ships, or any number not directly observed. After that release, open source under GPL-3.0-or-later is a factual claim we can make — while keeping the brand-asset carve-out clear. If a testimonial mentions a specific use, ask permission before quoting.
 
 ---
 

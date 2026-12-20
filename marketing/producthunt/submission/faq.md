@@ -2,7 +2,7 @@
 
 Ready-to-use answers for Product Hunt comments, the maker comment, Reddit threads and support replies. Every answer is based on the v1.6.0 audit in [`../research/product-audit.md`](../research/product-audit.md).
 
-> **Licence note:** the current [`LICENSE`](https://github.com/mimora-team/eddora/blob/main/LICENSE) is “All rights reserved”; Eddora is **not** open source today. The open-source answers below are marked **conditional** and must only be used after an OSI-approved licence is published. See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md).
+> **Licence status and release gate:** the repository now licenses Eddora application code under **GPL-3.0-or-later** (`LICENSE`) with brand assets covered separately by `TRADEMARK.md`. The already-published v1.6.0 binaries predate this change - publish the next tagged release (e.g. v1.7.0) before using the open-source answers below publicly.
 
 ---
 
@@ -18,9 +18,9 @@ Yes. The v1.6.0 downloads are free: Windows installer, macOS DMGs (Apple silicon
 
 ### Is Eddora open source?
 
-**Current answer (accurate today):** Not under an OSI-approved licence. The repository is public on GitHub and issues/Discussions are open, but the current licence is “All rights reserved”; see [`LICENSE`](https://github.com/mimora-team/eddora/blob/main/LICENSE). Please don’t call it open source until that changes.
+Yes - Eddora's application code is free software under the **GNU General Public License, version 3 or later** (`GPL-3.0-or-later`). The source is on GitHub at https://github.com/mimora-team/eddora; issues, Discussions and pull requests are welcome. The Eddora name, logo and visual identity are Mimora Team brand assets covered separately by [`TRADEMARK.md`](https://github.com/mimora-team/eddora/blob/main/TRADEMARK.md), not by the GPL.
 
-**Conditional answer (only after Gate 1 is resolved):** Yes — Eddora is open source under [LICENCE NAME]. Source, issues and Discussions are on GitHub: https://github.com/mimora-team/eddora
+**Release timing:** v1.6.0 predates the licence change; the next tagged release from the GPL branch (for example v1.7.0) carries GPL-3.0-or-later. Do not describe the existing v1.6.0 binaries as GPL-licensed.
 
 ### What platforms are supported?
 
@@ -39,7 +39,7 @@ No account is required, and there is no hosted web app. Eddora is a desktop appl
 
 ### What is new in v1.6.0?
 
-v1.6.0 adds community links in the title-bar menu and About dialog for GitHub Discussions, bug reports and feature requests, plus a **Copy diagnostics** action that copies version, OS, architecture, Qt, theme, view mode and editor direction without document content or file paths. It also introduces the refreshed board-faithful Eddora app icon and updated icon, screenshot and social assets, while retaining the multi-tab sessions, list continuation, clickable checklists and offline Mermaid diagrams introduced in 1.5.0. Full list: https://github.com/mimora-team/eddora/blob/main/CHANGELOG.md
+v1.6.0 adds community links in the title-bar menu and About dialog for GitHub Discussions, bug reports and feature requests, plus a **Copy diagnostics** action that copies version, OS, architecture, Qt, theme, view mode and editor direction without document content or file paths. It also introduces the refreshed board-faithful Eddora app icon and updated icon, screenshot and social assets, while retaining the multi-tab sessions, list continuation, clickable checklists and offline Mermaid diagrams introduced in 1.5.0. The next release from the current development branch adds GPL-3.0-or-later licensing and a separate brand policy. Full list: https://github.com/mimora-team/eddora/blob/main/CHANGELOG.md
 
 ---
 

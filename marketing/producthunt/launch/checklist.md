@@ -7,10 +7,10 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 
 ## A. Launch gates (must be resolved first)
 
-- [ ] **GATE 1 — Licence decision made.** Either (a) keep the current “All rights reserved” licence and use the primary, licence-safe copy in this package (no “open source” anywhere), or (b) publish an OSI-approved licence before launch and complete all licence follow-ups (README, website, package metadata, GitHub detection, store listings). Gate owner: Mimora/maker. Due: **2026-12-22**, final check **2027-01-04**.
+- [ ] **GATE 1 – Publish the GPL-licensed release.** The repository now carries GPL-3.0-or-later (`LICENSE`) and the separate brand policy (`TRADEMARK.md`), but the published v1.6.0 binaries predate the licence change. Tag and publish the next release from the GPL branch (for example v1.7.0), then confirm GitHub licence detection, README, site footer, About dialog, installer/AppStream metadata and release notes all show GPL-3.0-or-later and that the brand-asset carve-out is clear. Gate owner: Mimora/maker. Final check **2027-01-04**.
 - [ ] **GATE 2 — Baseline confirmed as v1.6.0.** Do not link v1.3.0. All download links use `/releases/latest` or the v1.6.0 tag. `CMakeLists.txt`, `src/main.cpp`, packaging metadata and website agree on 1.6.0.
 - [ ] **GATE 3 - Released v1.6.0 UI only (resolved).** `feature/community-links` is merged and released in v1.6.0; `dark-menu-rtl.png` and `light-about.png` were refreshed from the v1.6.0 build. The 7 gallery images in `visuals/assets/gallery/` are the approved upload set and keep the focus on the writing workspace.
-- [ ] **GATE 4 — Copy avoids unsupported claims.** No “open source” (unless Gate 1 changes it), no “custom fonts/font picker”, no LaTeX/sync/mobile/plugins/AI, no “best/fastest/replaces Obsidian”, no claim of full CommonMark/GFM compliance. Qt/QML is not a headline.
+- [ ] **GATE 4 – Copy avoids unsupported claims.** Use the GPL-3.0-or-later open-source positioning only once the GPL-licensed release is live; keep brand assets separate under TRADEMARK.md; no “custom fonts/font picker”; no LaTeX/sync/mobile/plugins/AI; no “best/fastest/replaces Obsidian”; no claim of full CommonMark/GFM compliance. Qt/QML is not a headline.
 - [ ] **GATE 5 — Date chosen.** Primary **Jan 12, 2027**; fallback **Jan 19** only if gates slip. No public announcement of a date until the launch page and downloads are verified.
 
 ---
@@ -35,8 +35,8 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 - [ ] Description: the 500-character field copy in `submission/product-hunt.md`; recount in the form (measured 414 characters; limit 500).
 - [ ] Product link: `https://eddora.mimora.dev/` (no link shortener).
 - [ ] Pricing: `Free`.
-- [ ] Launch tags/categories selected: Writing · Productivity · Developer Tools (max 3; choose nearest actual labels; **do not** select Open Source unless Gate 1 changed).
-- [ ] “Company info → open source” left unchecked unless Gate 1 changed. X handle added: `@MimoraDev` (and maker `@r_amajd` if a separate field exists).
+- [ ] Launch tags/categories selected: Writing · Productivity · Open Source (max 3; choose nearest actual labels; select Open Source once the GPL-licensed release is live).
+- [ ] "Company info → open source" checked once the GPL-licensed release is live; link https://github.com/mimora-team/eddora. X handle added: `@MimoraDev` (and maker `@r_amajd` if a separate field exists).
 - [ ] Logo uploaded: `visuals/assets/thumbnail-240.png` (240×240, 29 KB, board-faithful vector-derived app icon). Looks sharp on both light and dark leaderboard backgrounds.
 - [ ] Gallery uploaded in order 01 → 07 from `visuals/assets/gallery/`. Check crop/order on desktop and mobile.
 - [ ] Alt text/captions entered if the form supports them (copy from `gallery-storyboard.md`).
@@ -52,7 +52,7 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 - [ ] Video recorded/edited using only v1.6.0 UI; no unreleased menu items, no personal tabs/notifications, no unlicensed music; captions legible on mobile.
 - [ ] Video uploaded by **Jan 8**; visibility public or embeddable unlisted; processed by Jan 10.
 - [ ] X drafts prepared (5 posts in `social/x-campaign.md`) with alt text and UTM links; character counts checked after adding real links.
-- [ ] Reddit drafts prepared; mod rules read manually in browser (rules could not be fetched automatically); only post where allowed and where you have genuine participation. No open-source posts unless Gate 1 changed.
+- [ ] Reddit drafts prepared; mod rules read manually in browser (rules could not be fetched automatically); only post where allowed and where you have genuine participation. Open-source communities (r/opensource, r/coolgithubprojects) are eligible only after the GPL-licensed release is live and their rules allow it.
 - [ ] Show HN draft and first comment prepared; title under 80 chars; no upvote/comment ask.
 - [ ] GitHub repository topics added (`markdown`, `markdown-editor`, `rtl`, `desktop-app`, `mermaid`, `writing`, etc.); About website uses https; welcome Discussion pinned.
 - [ ] Tracking sheet created with baseline metrics from `launch/success-metrics.md`.
@@ -129,7 +129,7 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 - [ ] Reply to every Product Hunt comment on Jan 13–15 even after the leaderboard day ends.
 - [ ] **Jan 15:** 72-hour metrics checkpoint; write down actuals vs targets.
 - [ ] Triage GitHub feedback into issues/labels; answer Discussions; fix only verified, safe problems with normal testing and release flow.
-- [ ] Create AlternativeTo listing (mark licence accurately: proprietary/freeware while unchanged; never open source).
+- [ ] Create AlternativeTo listing (mark licence accurately: GPL-3.0-or-later for the application code; brand assets under TRADEMARK.md).
 - [ ] Send individual follow-ups to engaged users (only those who opted into conversation).
 - [ ] Review whether any copy needs correction (e.g., if a repeated question reveals a confusing claim); update Product Page/site only through proper change process.
 

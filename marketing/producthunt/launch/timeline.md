@@ -16,7 +16,7 @@ Product Hunt’s current guidance (Launch Guide, updated November 2026):
 - “There’s no magic weekday that guarantees a top spot.” Weekdays usually bring more traffic and more competition; weekends are quieter on both fronts. Pick a day you are fully prepared and present.
 - Launching is free; a personal account with a verified email is required; company/brand accounts cannot post. Featuring is an editorial decision, not a checklist.
 
-**Recommendation:** **Tuesday, January 12, 2027**. It is the first clean, non-holiday Tuesday far enough after the New Year for B2B/consumer attention to return, and it gives three full weeks to fix the launch gates (especially the licence decision), test downloads and produce the demo video. Avoid launching on Dec 22–Jan 5 while offices are closed and New Year campaigns compete; avoid launching on a Friday or weekend if you can staff a weekday launch.
+**Recommendation:** **Tuesday, January 12, 2027**. It is the first clean, non-holiday Tuesday far enough after the New Year for B2B/consumer attention to return, and it gives three full weeks to fix the launch gates (especially publishing the GPL-licensed release), test downloads and produce the demo video. Avoid launching on Dec 22–Jan 5 while offices are closed and New Year campaigns compete; avoid launching on a Friday or weekend if you can staff a weekday launch.
 
 ### Time zones for go-live
 
@@ -42,13 +42,13 @@ Product Hunt’s current guidance (Launch Guide, updated November 2026):
 
 | Date | Action | Owner | Output |
 | :--- | :--- | :--- | :--- |
-| **Sun Dec 20** | Read this package; decide Gate 1: keep current licence (use licence-safe copy) or adopt an OSI licence first. Decide launch date **Jan 12** or fallback **Jan 19**. | Mimora/Maker | Decision recorded in README/checklist. Do not schedule or announce until Gate 1 is decided. |
+| **Sun Dec 20** | Read this package; confirm the GPL-3.0-or-later licence and `TRADEMARK.md` branch is ready to release. Decide launch date **Jan 12** or fallback **Jan 19**. | Mimora/Maker | Decision recorded in README/checklist. Do not schedule or announce open-source copy until the GPL-licensed release is published. |
 | Dec 20–21 | Confirm launch baseline is **v1.6.0** (not v1.3.0). Smoke-test the v1.6.0 downloads on clean Windows, macOS and Linux environments. | Maker | Download verification notes; any blocker logged. |
 | Dec 21 | Create/refresh the maker’s **personal** Product Hunt account (real name, photo, bio, verified email). If co-makers exist, ask them to do the same. Do not use a company account. | Maker | Product Hunt profile ready. |
 | Dec 21–22 | Set up a simple tracking sheet with baseline metrics (see [`success-metrics.md`](success-metrics.md)). Add UTM link conventions. | Maker | Baseline snapshot saved. |
-| Dec 22 | If keeping licence: confirm all launch materials use licence-safe copy (this package does). If changing licence: open separate repository/site work and do not proceed to scheduling until merged and released. | Mimora | Gate 1 closed. |
+| Dec 22 | Review the GPL licence/brand-policy work, merge/publish the next tagged release (for example v1.7.0) from the GPL branch, and verify README, site, About dialog, installer/AppStream metadata and GitHub licence detection. Keep the v1.6.0 binaries clearly distinguished as pre-GPL. | Mimora | Gate 1 closed. |
 
-**Go/no-go check for Phase 0:** if Gate 1 is unresolved by **Jan 4**, move launch to **Jan 19** and keep working. Never publish contradictory licence claims.
+**Go/no-go check for Phase 0:** the GPL-licensed release must be live before scheduling or using open-source copy. If it is not published by **Jan 4**, move the launch to **Jan 19** and keep working. Never publish contradictory licence claims.
 
 ---
 
@@ -60,7 +60,7 @@ Product Hunt’s current guidance (Launch Guide, updated November 2026):
 | Dec 28–31 | **Polish launch surfaces.** Verify the website loads fast and all download buttons resolve to v1.6.0. Add repository topics on GitHub. Check README/docs for claims; use only v1.6.0 released-UI screenshots. Finalise demo document and capture scenes for the video. | No app source/site edits in this marketing task; any real fixes go through the normal dev-qa-release workflow. |
 | Jan 2–3 | **Record the demo video** per [`../video/storyboard.md`](../video/storyboard.md). Export 1080p. Upload to YouTube (public/unlisted embeddable) by **Jan 8** so processing completes. | Manual task. Use temporary `EDDORA_TEST_SETTINGS`; no personal data. |
 | Jan 3–4 | **Draft the Product Hunt page** using [`../submission/product-hunt.md`](../submission/product-hunt.md). Upload logo (`thumbnail-240.png`) and gallery images 01–07. Paste the maker comment draft. Add makers. Do **not** schedule until required fields are complete and QA’d. | Save as draft. |
-| Jan 4 | **Go/no-go review.** Verify Gate 1 decision, v1.6.0 assets live, video uploaded/processing, copy character counts, gallery order, no personal info. If all green, schedule for Jan 12. If not, choose Jan 19. | If green, proceed to Phase 2. |
+| Jan 4 | **Go/no-go review.** Verify the GPL-licensed release assets are live, GitHub/website licence metadata show GPL-3.0-or-later, video is uploaded/processing, copy character counts/gallery order are correct and there is no personal info. If all green, schedule for Jan 12. If not, choose Jan 19. | If green, proceed to Phase 2. |
 
 **Community warm-up (daily, 15–20 minutes from now until launch):** follow Product Hunt’s advice to “get involved early.” Upvote launches you genuinely like, leave specific useful comments, browse Forums. Do not mention Eddora unless directly relevant and allowed; never drop links on other launches. This builds a real profile and a sense of the community’s norms.
 

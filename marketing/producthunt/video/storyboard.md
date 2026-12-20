@@ -13,7 +13,7 @@ Show the **real application doing real work**. No fake interface, no promo-only 
 
 - **Audience:** Product Hunt makers and early adopters, many of whom skim with sound off. On-screen text must carry the story; voiceover and music are support.
 - **Tone:** quiet confidence, clear English, no hype, no hard-sell. The UI is the star.
-- **Product facts only:** every action in the storyboard exists in v1.6.0. Do not show or mention open source, custom font pickers, sync, mobile apps, LaTeX, AI or auto-update.
+- **Product facts only:** every action in the storyboard exists in Eddora. Do not show or mention custom font pickers, sync, mobile apps, LaTeX, AI or auto-update. You may mention “open source under GPL-3.0-or-later” once the GPL-licensed release is live (optional end-card line).
 - **Mimora:** small signature on the end card only.
 - **Captions:** burn in short on-screen text (or add a clean SRT) and keep it above the lower-third UI so it never covers the editor content. Do not auto-generate sloppy captions. Use American English spelling consistent with the website/PH page.
 

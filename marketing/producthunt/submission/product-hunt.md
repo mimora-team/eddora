@@ -1,9 +1,9 @@
 # Product Hunt submission
 
-**Product:** Eddora · **Release:** v1.6.0 · **Prepared:** 2026-12-20
+**Product:** Eddora · **Release baseline:** v1.6.0 · **Licence:** GPL-3.0-or-later (application code); brand assets under TRADEMARK.md · **Prepared:** 2026-12-20
 **Rules verified against the Product Hunt Help Center Launch Guide (updated Nov–Dec 2026):** name up to 40 characters, tagline up to 60, description up to 500, logo up to 2 MB (recommended 240×240), at least one gallery image (recommended 1270×760; 3+ images strongly encouraged), up to 3 launch tags/categories, maker comment up to 5,000 characters, schedule from tomorrow up to 30 days ahead.
 
-> **Read before submitting:** the primary copy below is licence-safe (no “open source” claim). See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md) for the licence mismatch. If Mimora adopts an OSI-approved licence before launch, use the conditional blocks in this file and in [`faq.md`](faq.md).
+> **Release gate before publishing:** the repository now carries **GPL-3.0-or-later** and a separate brand policy in `TRADEMARK.md`. The already-published v1.6.0 binaries predate that change, so publish the next tagged release from the GPL branch (for example **v1.7.0**) before using the open-source copy below or describing downloadable builds as open source. See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md).
 
 ---
 
@@ -28,16 +28,16 @@
 
 ## 3. Short product description (the Product Hunt description field)
 
-**Eddora is a free, calm desktop Markdown editor for Windows, macOS, and Linux. Write in RTL or LTR with a live preview that detects each block's direction, while code stays left-to-right. Enjoy multi-tab sessions that reopen where you left off, smart list continuation, clickable checklists, offline Mermaid diagrams, light and dark themes, and HTML/PDF export. No account, no telemetry, and no connection required.**
+**Eddora is a free, open-source desktop Markdown editor for Windows, macOS, and Linux. Write in RTL or LTR with a live preview that detects each block's direction, while code stays left-to-right. Enjoy multi-tab sessions that reopen where you left off, smart list continuation, clickable checklists, offline Mermaid diagrams, light and dark themes, and HTML/PDF export. No account, no telemetry, and no connection required.**
 
-- 414 characters including spaces (limit 500).
+- 421 characters including spaces (limit 500).
 - Every claim is verified in [`../research/product-audit.md`](../research/product-audit.md).
 
 ## 4. Full product description (long form — use on the Product Page, press kit, directory listings, or as a longer maker note; do not paste into the 500-character field)
 
 ### Write Markdown in every direction.
 
-Eddora is a calm desktop Markdown editor for Windows, macOS, and Linux, built for people whose writing moves between right-to-left and left-to-right. It keeps Markdown source on one side and a live rendered page on the other, so you can write, check the reading experience and keep moving without leaving the document.
+Eddora is a calm, open-source desktop Markdown editor for Windows, macOS, and Linux, built for people whose writing moves between right-to-left and left-to-right. It keeps Markdown source on one side and a live rendered page on the other, so you can write, check the reading experience and keep moving without leaving the document.
 
 Most editors feel natural in English until an Arabic, Persian or Hebrew paragraph arrives. In Eddora, direction is part of the editor:
 
@@ -68,7 +68,7 @@ Download Eddora v1.6.0:
 
 The Windows installer and macOS builds are not commercially code-signed/notarized yet, so SmartScreen or Gatekeeper may ask for confirmation; release notes and the website explain this plainly.
 
-No account is needed to write. Eddora is free to download and use; see [`LICENSE`](https://github.com/mimora-team/eddora/blob/main/LICENSE) for the current licence terms. Source code, issue tracker and Discussions live on GitHub.
+No account is needed to write. Eddora is free software under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`); see [`LICENSE`](https://github.com/mimora-team/eddora/blob/main/LICENSE). The Eddora name, logo and visual identity are brand assets covered by [`TRADEMARK.md`](https://github.com/mimora-team/eddora/blob/main/TRADEMARK.md). Source code, issue tracker and Discussions live on GitHub.
 
 **Links:** Website https://eddora.mimora.dev/ · GitHub https://github.com/mimora-team/eddora · Discussions https://github.com/mimora-team/eddora/discussions · Changelog https://github.com/mimora-team/eddora/blob/main/CHANGELOG.md
 
@@ -84,9 +84,9 @@ Product Hunt currently allows **up to 3 launch tags/categories per launch** (Hel
 | :---: | :--- | :--- | :--- |
 | 1 | **Writing** | The core job: drafting and reading Markdown documents. | Yes |
 | 2 | **Productivity** | Desktop writing tool; lists, tabs, checklists, export. | Yes |
-| 3 | **Developer Tools** | Markdown with code blocks, LTR code, Mermaid diagrams, technical writers. | Yes |
-| 4 | **Desktop Apps** | Native-style desktop app for Windows, macOS and Linux. Use if available and if one of the above is not offered. | Alternate |
-| 5 | **Open Source** | Relevant only if the licence is changed to an OSI-approved licence before launch (Gate 1). Otherwise **do not select**; choose “Design Tools” only if a third tag beyond 1–3 is needed and the name exists. | Conditional — not now |
+| 3 | **Open Source** | Application code is GPL-3.0-or-later (publish the GPL-licensed release first); fits the community and source-available positioning. | Yes |
+| 4 | **Developer Tools** | Markdown with code blocks, LTR code, Mermaid diagrams, technical writers. | Alternate |
+| 5 | **Desktop Apps** | Native-style desktop app for Windows, macOS and Linux. Use if available and if one of the above is not offered. | Alternate |
 
 In the live submission form, search the exact tag labels as they exist on Product Hunt and keep the three most accurate. Do not add AI, No-Code, or Web3 tags.
 
@@ -141,12 +141,12 @@ In the live submission form, search the exact tag labels as they exist on Produc
 | Pricing | **Free** |
 | Promo code | None (no paid plan to discount; leave empty) |
 | Video / demo | Paste the demo video link once recorded and processed (see [`../video/storyboard.md`](../video/storyboard.md)). YouTube must be public or embeddable; allow ~12 hours after upload for processing. Loom, Arcade and Supademo are accepted alternatives if YouTube fails. |
-| Launch tags | Writing · Productivity · Developer Tools (up to 3; see section 5) |
+| Launch tags | Writing · Productivity · Open Source (up to 3; see section 5) |
 | Gallery images | Upload in order from [`../visuals/assets/gallery/`](../visuals/assets/gallery/). Use all seven if the form allows; if the form enforces a lower cap, keep **01, 03, 05, 07** first, then 02, 04, 06. |
 | Logo | [`../visuals/assets/thumbnail-240.png`](../visuals/assets/thumbnail-240.png) (240×240 PNG, ~29 KB, board-faithful app icon) |
 | Role | **I made this** (maker) |
 | Makers | Reza Alizadeh Majd (@ramajd) + any actual co-makers |
-| Company info — open source | **Do not check** unless the repository has an OSI-approved licence at launch time. If checked, link only the official GitHub repository. |
+| Company info — open source | **Check** once the GPL-licensed release is published; link https://github.com/mimora-team/eddora. |
 | Company info — X | @MimoraDev (studio) and the maker’s personal handle if a field allows it |
 | Shoutouts | Optional; only honest ones for tools actually used and permitted by Product Hunt’s format. Do not mention Qt/Qt/QML as a shoutout unless there is a suitable Product Hunt product page and it adds value. |
 | First comment | Paste from [`maker-comment.md`](maker-comment.md) |
@@ -160,8 +160,8 @@ In the live submission form, search the exact tag labels as they exist on Produc
 | :--- | :--- | ---: | ---: | :--- |
 | Name | Eddora | 6 | 40 | OK |
 | Tagline | A calm Markdown editor for RTL and LTR writing. | 47 | 60 | OK |
-| Description | Full short description in section 3 | 414 | 500 | OK |
-| Maker comment | Primary version in [`maker-comment.md`](maker-comment.md) | 2,210 | 5,000 | OK |
+| Description | Full short description in section 3 | 421 | 500 | OK |
+| Maker comment | Primary version in [`maker-comment.md`](maker-comment.md) | Recount after GPL paragraph | 5,000 | OK |
 | Launch tags | 3 tags + 2 alternates/conditional | 3 selected | 3 | OK |
 | Gallery | 7 images, 1270×760 each | 7 | at least 1, 3+ encouraged | OK |
 
@@ -169,17 +169,14 @@ Re-check these in the live Product Hunt form; limits can change.
 
 ---
 
-## 10. Conditional open-source variant (ONLY if Gate 1 is resolved first)
+## 10. Open-source status and release gate
 
-If and only if Mimora publishes an OSI-approved licence and updates README, website, package metadata and GitHub licence detection **before** launch:
+The repository now carries the GNU GPL v3.0 or later in `LICENSE` and the separate brand policy in `TRADEMARK.md`. The primary copy above already uses the open-source positioning.
 
-**Description variant (check length in the live form):**
-> Eddora is a free, open-source desktop Markdown editor for Windows, macOS, and Linux. Write in RTL or LTR with a live preview that detects each block's direction, while code stays left-to-right. Enjoy multi-tab sessions that reopen where you left off, smart list continuation, clickable checklists, offline Mermaid diagrams, light and dark themes, and HTML/PDF export. No account, no telemetry, and no connection required.
+**Before using that copy publicly:** publish the next tagged release from this branch (for example **v1.7.0**). The existing v1.6.0 release binaries predate the licence change and must not be described as GPL-licensed. Once the GPL release is live:
 
-**Then you may also:**
 - Check the “open source” box in Company info and link https://github.com/mimora-team/eddora.
-- Select the **Open Source** launch tag (replacing Developer Tools or as the third tag).
-- Use the swap-in lines in [`faq.md`](faq.md), [`maker-comment.md`](maker-comment.md), [`../social/reddit-campaign.md`](../social/reddit-campaign.md) and [`../social/other-channels.md`](../social/other-channels.md).
-- Add gallery card 07 alternative headline “Open source, open to feedback” and include a GitHub mark only if you regenerate the card (current assets remain licence-safe and usable either way).
-
-Until then, **do not** use the words “open source”, “FOSS” or “OSI” in any public launch material.
+- Select the **Open Source** launch tag alongside Writing and Productivity.
+- Keep the Eddora name, logo and visual identity framed as Mimora Team brand assets under `TRADEMARK.md`; the GPL covers the application code, not the brand.
+- Use the open-source answer in [`faq.md`](faq.md), the GPL paragraph in [`maker-comment.md`](maker-comment.md), the Show HN text in [`../social/other-channels.md`](../social/other-channels.md), and the open-source Reddit drafts after verifying each community’s rules.
+- Mention **GPL-3.0-or-later**, not MIT/Apache/public domain, and do not imply the brand assets are relicensed.

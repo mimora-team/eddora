@@ -1,6 +1,6 @@
 # Eddora — Product Hunt launch package
 
-**Prepared:** 2026-12-20 · **Launch baseline:** Eddora **v1.6.0** (released 2026-12-20)
+**Prepared:** 2026-12-20 · **Launch baseline:** Eddora **v1.6.0** (released 2026-12-20) · **Licence:** application code **GPL-3.0-or-later** (`LICENSE`), brand assets under `TRADEMARK.md` — publish the next GPL-licensed release before using the open-source copy publicly
 **Recommended launch:** **Tuesday, January 12, 2027**, live at **12:01 AM Pacific Time** on Product Hunt
 **Product:** [Eddora](https://eddora.mimora.dev/) · **Maker:** [Mimora Team](https://mimora.dev/) · **Repository:** [mimora-team/eddora](https://github.com/mimora-team/eddora)
 
@@ -13,8 +13,8 @@
 | **Selected positioning** | *The calm, bidirectional Markdown editor for the desktop.* Built for multilingual writers, students and technical authors who move between RTL and LTR text. |
 | **Final Product Hunt tagline** | **A calm Markdown editor for RTL and LTR writing.** (47/60 characters) |
 | **Brand tagline (unchanged)** | Write your own saga. |
-| **Short description** | 414/500 characters — see [`submission/product-hunt.md`](submission/product-hunt.md). |
-| **Product Hunt topics/tags** | Writing · Productivity · Developer Tools (5 candidates ranked; PH allows up to 3). |
+| **Short description** | 421/500 characters — see [`submission/product-hunt.md`](submission/product-hunt.md). |
+| **Product Hunt topics/tags** | Writing · Productivity · Open Source (5 candidates ranked; PH allows up to 3). |
 | **Launch day / time** | Tuesday, 2027-01-12 at 12:01 AM PT (08:01 UTC / 09:01 CET / 11:31 Tehran). Fallback: 2027-01-19. |
 | **Visuals** | 1 product thumbnail (240×240) + **7 gallery images** (1270×760) built from real app captures. **Ready to upload.** |
 | **Demo video** | 48-second storyboard + voiceover script + recording spec. **Not recorded — manual task.** |
@@ -26,10 +26,10 @@
 
 Full evidence is in [`research/product-audit.md`](research/product-audit.md). These are the findings that changed the brief, and every one of them matters.
 
-1. **Eddora is not open source under the current licence.** `LICENSE` says “All rights reserved”; GitHub reports `Other / NOASSERTION`. The primary package therefore avoids “open source” and uses licence-safe wording (“free to download”, “public GitHub repository”, “issue tracker and Discussions”). Open-source variants are clearly marked **conditional** and may be used only after an OSI-approved licence is published and all metadata/website/package references are updated. Decide before **2026-12-22**; final gate check **2027-01-04**.
+1. **Open source under GPL-3.0-or-later — release gate pending.** The repository now carries the GNU GPL v3.0 or later in `LICENSE`, with Eddora name/logo/visual identity kept as Mimora Team brand assets under `TRADEMARK.md`. Primary copy in this package already uses the open-source positioning and GPL-3.0-or-later. **Publish the next tagged release from the GPL branch (for example v1.7.0) before scheduling or announcing that copy:** the already-published v1.6.0 binaries predate the licence change and must not be described as GPL-licensed.
 2. **The latest release is v1.6.0, not v1.3.0.** The live site and GitHub `/releases/latest` resolve to v1.6.0 (tag created 2026-12-20). All links here use `/releases/latest` or the v1.6.0 tag. Features match v1.6.0.
 3. **Community links and Copy diagnostics are now released in v1.6.0.** The former `feature/community-links` work is merged into `dev`/`main` and included in v1.6.0. The title-bar menu and About dialog link to GitHub Discussions, bug reports and feature requests and include **Copy diagnostics**; `docs/screenshots/dark-menu-rtl.png` and `light-about.png` were refreshed from the v1.6.0 build. The seven-card launch gallery still focuses on the core writing story.
-4. **There is no custom font picker.** Eddora bundles Vazirmatn, Cormorant Garamond and JetBrains Mono, with 11–24 px text zoom. Copy says “bundled typography”, never “custom fonts”.
+4. **Typography claims are accurate (resolved).** Eddora bundles Vazirmatn, Cormorant Garamond and JetBrains Mono, with 11–24 px text zoom and no font picker. Copy says “bundled typography” / “bundled fonts”, never “custom typography” or “custom fonts”.
 5. **Installers are unsigned / not notarized.** The FAQ, maker comment and checklist handle the Windows SmartScreen / macOS Gatekeeper prompts honestly. Linux Flatpak is the smoothest install.
 6. **The website has no analytics.** Website traffic is not measurable unless privacy-friendly analytics are added in a separate approved change. App telemetry is intentionally absent and stays absent. See [`launch/success-metrics.md`](launch/success-metrics.md).
 
@@ -62,8 +62,8 @@ Also verified: platform scope is Windows x64, macOS arm64/x64, Linux x86_64 (no 
 - [`research/mimora-brand.md`](research/mimora-brand.md) — Mimora introductions, relationship, placement plan, visual relationship, reusable boilerplate.
 
 ### Product Hunt submission
-- [`submission/product-hunt.md`](submission/product-hunt.md) — name, tagline, short description (500-char field), long description, five topics with three selected, maker introduction, links/CTAs, field-by-field instructions, character verification, conditional open-source variant.
-- [`submission/maker-comment.md`](submission/maker-comment.md) — primary 2,210-character pinned comment, shorter alternative, reply bank, conditional open-source paragraph.
+- [`submission/product-hunt.md`](submission/product-hunt.md) — name, tagline, short description (500-char field), long description, five topics with three selected, maker introduction, links/CTAs, field-by-field instructions, character verification and GPL open-source activation notes.
+- [`submission/maker-comment.md`](submission/maker-comment.md) — primary pinned comment with the GPL open-source paragraph, shorter alternative, reply bank and release-gate note.
 - [`submission/faq.md`](submission/faq.md) — 20+ ready answers covering licence, platforms, RTL, fonts, Markdown scope, Mermaid, export, install warnings, support and Mimora.
 
 ### Visuals
@@ -90,7 +90,7 @@ Also verified: platform scope is Windows x64, macOS arm64/x64, Linux x86_64 (no 
 
 ### Social and communities
 - [`social/x-campaign.md`](social/x-campaign.md) — five ready posts with character counts, alt text, UTM links, account roles, timing, reply bank, measurement.
-- [`social/reddit-campaign.md`](social/reddit-campaign.md) — community shortlist with rule-check warnings, ready discussion/launch drafts, conditional open-source drafts, safety notes.
+- [`social/reddit-campaign.md`](social/reddit-campaign.md) — community shortlist with rule-check warnings, ready discussion/launch drafts, GPL open-source drafts (verify rules and publish the GPL release first) and safety notes.
 - [`social/other-channels.md`](social/other-channels.md) — Show HN post + first comment, GitHub repo topics/Discussions, Peerlist, Indie Hackers, Uneed, MicroLaunch, AlternativeTo, technical content ideas, packaging channels, Mimora network, hard no list.
 
 ### Launch operations
@@ -114,9 +114,9 @@ Also verified: platform scope is Windows x64, macOS arm64/x64, Linux x86_64 (no 
 - Launch timeline, daily/hourly checklist, success metrics and scorecard.
 
 ### Remaining manual tasks (cannot be completed from the repository alone)
-1. **Resolve Gate 1 (licence)** — decide keep current licence or publish an OSI licence; if changing, perform the repo/website/package updates first. Until then use licence-safe copy only.
+1. **Publish the GPL-licensed release (Gate 1 release gate)** — the repository branch now carries GPL-3.0-or-later and `TRADEMARK.md`; tag and publish the next release (for example v1.7.0) before using the open-source copy on Product Hunt or social channels. v1.6.0 binaries predate the change.
 2. **Decide the launch date and schedule it** — recommend Jan 12, 2027; schedule in Product Hunt on Jan 5 (personal account with verified email).
-3. **Create/complete Product Hunt account and page** — upload logo, 7 gallery images, paste copy/comment, add makers, pricing Free, tags (Writing, Productivity, Developer Tools), check page on desktop/mobile. Open source box unchecked unless Gate 1 changes.
+3. **Create/complete Product Hunt account and page** — upload logo, 7 gallery images, paste copy/comment, add makers, pricing Free, tags (Writing, Productivity, Open Source), check page on desktop/mobile. Open source box checked once the GPL-licensed release is live; link the repository.
 4. **Record, edit and upload the demo video** — storyboard is ready; upload by Jan 8, allow ~12h processing, add URL to Product Hunt.
 5. **Manual verification in browsers** — Product Hunt product pages for competitor metrics and Reddit subreddit rules were blocked from automated fetching on 2026-12-20. Verify those links/rules manually before relying on them. Also verify the scheduled page, download links, and X character counts with the real links inserted.
 6. **Optional but recommended: test on clean OS environments** — confirm Windows/macOS/Linux installs and note exact prompts. Sign/notarize only if desired and feasible before launch.
@@ -146,19 +146,19 @@ Also verified: platform scope is Windows x64, macOS arm64/x64, Linux x86_64 (no 
 
 ## 7. Recommended next steps (this week)
 
-1. **Decide Gate 1 today or tomorrow:** keep the current licence and use this package as-is, or commit to an OSI licence release plan before scheduling. Do not blur the two.
+1. **Ship the GPL-licensed release:** the licence and brand policy are applied in the repository; tag/publish the next release before scheduling or using the open-source copy. Do not describe v1.6.0 binaries as GPL-licensed.
 2. **Confirm Jan 12, 2027** and block launch-day coverage (especially 00:00–02:00 and 06:00–14:00 PT).
 3. **Review the three taglines** in [`research/positioning.md`](research/positioning.md) and approve “A calm Markdown editor for RTL and LTR writing.” + “Write your own saga.” as the brand line.
-4. **Smoke-test the v1.6.0 downloads** on clean Windows/macOS/Linux environments; fix only real blockers through the normal dev workflow.
-5. **Respond to reviewers on this package** (especially the licence decision and copy tone), then schedule the Product Hunt page and video recording slots.
+4. **Smoke-test the next release downloads** (after the GPL release is published) on clean Windows/macOS/Linux environments; fix only real blockers through the normal dev workflow.
+5. **Review this GPL-updated package** (licence copy, tags and tone), then schedule the Product Hunt page and video recording slots.
 
 ---
 
 ## 8. Verification notes
 
-- **Claims:** every feature in the primary copy was checked against `README.md`, `CHANGELOG.md`, `qml/Theme.qml`, `qrc`/sources, v1.6.0 release notes/assets and live website; unverified/mismatched claims were removed or flagged in [`research/product-audit.md`](research/product-audit.md).
+- **Claims:** every feature in the primary copy was checked against `README.md`, `CHANGELOG.md`, `qml/Theme.qml`, `qrc`/sources, v1.6.0 release notes/assets and live website; the GPL-3.0-or-later licence and `TRADEMARK.md` brand policy are verified in the repository and require the next tagged release before public open-source claims. Unverified/mismatched claims were removed or flagged in [`research/product-audit.md`](research/product-audit.md).
 - **Product Hunt rules (verified 2026-12-20):** name ≤40, tagline ≤60, description ≤500, maker comment ≤5,000, logo 240×240 recommended / 2 MB, gallery 1270×760 recommended / 1 minimum / 3+ encouraged, up to 3 launch tags/categories, schedule 1–30 days ahead, go-live 12:01 AM PT, personal accounts only, no vote asks/incentives/bots.
-- **Character counts:** tagline 47/60; description 414/500; maker comment 2,210/5,000; all five X posts under 280 weighted characters (counts in [`social/x-campaign.md`](social/x-campaign.md)).
+- **Character counts:** tagline 47/60; description 421/500; maker comment 2,526/5,000; all five X posts under 280 weighted characters (counts in [`social/x-campaign.md`](social/x-campaign.md)).
 - **Gallery assets:** all seven are exactly 1270×760 PNG, 159–288 KB (headers use the board-faithful dark app icon from `resources/icons/eddora-512.png`); thumbnail is 240×240 PNG, 29 KB; the icon master is copied from the board-faithful repository icon and the official Mimora wordmark is used at preserved aspect ratio.
 - **Scope:** launch package files live under `marketing/producthunt/`. A follow-up brand-icon alignment updated `resources/icons/` (SVG masters plus PNG/ICO/ICNS rasters), `site/assets/` icons/screenshots/OG image, `docs/screenshots/`, `docs/landing-preview/` and `packaging/linux/dev.mimora.eddora.png`; no application C++/QML logic was changed. Existing product screenshots and site media were refreshed from the rebuilt v1.6.0 app with the new icon. The package was committed and released as part of Eddora v1.6.0.
 - **Research limitations:** Product Hunt product pages and Reddit rule pages could not be fetched programmatically on 2026-12-20; related links are marked for manual verification and no unverified votes/launch outcomes/rule guarantees were stated.

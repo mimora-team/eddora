@@ -52,6 +52,7 @@ Write Markdown calmly in either direction, see the page take shape beside it, an
 - Multi-tab editing with session/draft restore, smart list continuation, clickable task checklists.
 - Self-contained HTML and A4 PDF export.
 - Light and dark Nordic themes; bundled fonts, icons and examples; no account, no telemetry, no network required.
+- Free and open-source application code under GPL-3.0-or-later, with the Eddora name and visual identity kept under Mimora Team's separate brand policy (`TRADEMARK.md`).
 - Windows, macOS (Intel and Apple silicon) and Linux (Flatpak, AppImage) builds from one release.
 - Made by Mimora Team, a studio whose stated craft is thoughtful engineering.
 
@@ -142,7 +143,7 @@ A free desktop Markdown editor with live preview, RTL/LTR support and offline di
 | Objection | Honest answer |
 | :--- | :--- |
 | “Why another Markdown editor?” | Most editors treat bidirectional writing as an edge case. Eddora is built around it while remaining a small, focused split-pane editor. If RTL or mixed-direction writing is part of your day, the difference is immediate. |
-| “Is it open source?” | Not under the current licence — the code is public on GitHub, but the licence is all rights reserved. Use the conditional answer in `submission/faq.md` only if the licence changes before launch. |
+| “Is it open source?” | Yes — Eddora’s application code is free software under GPL-3.0-or-later, with brand assets covered by `TRADEMARK.md`. Mention that v1.6.0 binaries predate the licence change and the next GPL-licensed release is the one to download. |
 | “Does it sync / have mobile apps?” | No. Eddora is a local desktop editor: files stay where you put them; there is no account or cloud sync. |
 | “Does it support LaTeX / plugins / backlinks?” | No. Those are not the job Eddora is built for. If you need a research workbench or PKM system, Zettlr or Obsidian may fit better. |
 | “Mac/Windows warns about the installer.” | The builds are not commercially code-signed/notarized yet. The Windows installer and macOS DMGs are from the official GitHub release; install notes explain the prompt. Linux users can use the Flatpak bundle. |
@@ -156,5 +157,5 @@ A free desktop Markdown editor with live preview, RTL/LTR support and offline di
 1. **Lead with the editor, not the implementation.** Qt/QML is a “how it is built” fact for maker comments and technical audiences; it is never the headline benefit.
 2. **RTL is a strength for a broad audience, not a language label.** Say “RTL and LTR writing”, not “the Arabic editor”. Arabic is the reference example language in demos, not the total market.
 3. **Mimora is the signature, not the pitch.** “A product of Mimora Team” appears in the footer, About, end card and maker comment. The headline is always Eddora.
-4. **Licence-safe by default.** Primary copy is usable today. Conditional open-source variants are separate and clearly labeled.
+4. **Open source, stated accurately.** Lead with “free and open source under GPL-3.0-or-later” once the GPL-licensed release is live, and keep the Eddora name/logo/visual identity clearly separate as Mimora Team brand assets under `TRADEMARK.md`. Do not call the brand assets open source.
 5. **Never compare by putting others down.** Point out the job Eddora chose to do; let users decide whether a vault, WYSIWYG or citation manager matters more to them.
