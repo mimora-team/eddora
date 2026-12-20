@@ -21,6 +21,16 @@ Eddora is a calm, focused Markdown editor built with **Qt and QML**, shaped by N
 - [ ] Drag the splitter to make room for the preview
 - [ ] Write something worth keeping
 
+## Diagrams with Mermaid
+
+```mermaid
+flowchart LR
+  Write[Write] --> Preview[Preview]
+  Preview --> Share{Share?}
+  Share -->|HTML| Web[HTML]
+  Share -->|PDF| Print[PDF]
+```
+
 ## Code stays LTR
 
 ```typescript

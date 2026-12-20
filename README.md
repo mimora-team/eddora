@@ -33,36 +33,44 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - A clickable **RTL** / **LTR** pill in the editor header switches only the editor pane direction without changing the rest of the application. The preview always follows the document's automatically detected direction and is not manually overridable.
   - Preview direction is detected per block/paragraph from its first strong directional letter, so an Arabic heading or paragraph can render right-to-left next to an English paragraph or list item in the same document. Lists, quotes, and tables follow their own detected direction while code blocks stay left-to-right.
   - RTL editor paragraphs are right-aligned and LTR editor paragraphs are left-aligned; `EditorBridge` applies the chosen base direction and alignment to every paragraph block as well as the document default so sentence direction, punctuation placement, and cursor movement follow the selected mode immediately.
-  - Only the editor and preview panes follow the document direction; the surrounding window chrome, toolbar, menus, and dialogs stay fixed and readable.
+  - Only the editor and preview panes follow the document direction; the surrounding window chrome, toolbar, menus, dialogs, empty states and formatting placeholders stay fixed in English and remain readable.
   - Code blocks stay left-to-right and left-aligned in both panes, including inside a right-to-left editor pane.
-- **Arabic-first RTL samples and typography**
-  - Vazirmatn (Regular through ExtraBold) is bundled for the UI and RTL prose, so Arabic and Persian typography is available offline.
-  - The bundled RTL sample (`--sample ar`) is written in Modern Standard Arabic and is the default welcome document.
+- **RTL typography and example documents**
+  - Vazirmatn (Regular through ExtraBold) is bundled for UI and RTL prose, so Arabic and Persian typography is available offline.
+  - Arabic and English example documents are no longer compiled into the binary; installers place them in an `examples` folder beside the executable. `--sample ar|en` loads them from there when present, and startup restores the previous session tabs (or a blank untitled tab on a fresh launch).
+  - All UI chrome, placeholders, dialogs, tooltips and formatting snippets are English-only, regardless of document direction.
   - Cormorant Garamond (Regular through Bold) drives the Eddora wordmark and display headings in LTR previews; JetBrains Mono is bundled for code.
 - **Code blocks that remain LTR**
   - In the preview, every fenced or indented code block is forced left-to-right and left-aligned with its own horizontal scroll area, even when its comments and strings are Arabic.
   - Fenced code blocks get lightweight syntax highlighting for common languages (QML, C-family, Python, JavaScript/TypeScript, JSON, YAML, Bash, SQL, HTML/XML, CSS, and more) and a click-to-copy button.
 - **Live preview**
-  - Headings, paragraphs, emphasis, strikethrough, inline code, links, nested block quotes, ordered/unordered/task lists, horizontal rules, GFM pipe tables, standalone images, and fenced/indented code.
+  - Headings, paragraphs, emphasis, strikethrough, inline code, links, nested block quotes, ordered/unordered/task lists, horizontal rules, GFM pipe tables, standalone images, Mermaid diagrams, and fenced/indented code.
   - Reading mode is view-only: the editor is hidden, unfocused, and read-only so typing cannot alter the document while reading.
   - Links are restricted to safe schemes (`http`, `https`, `mailto`, `ftp`, `tel`); raw HTML in Markdown is escaped.
+- **Mermaid diagrams**
+  - Fenced ```` ```mermaid ```` blocks render offline to crisp SVG with a bundled JavaScript engine on Qt's QJSEngine — no browser, WebView or network access.
+  - Supports Mermaid flowcharts, sequence diagrams, state diagrams, class diagrams, ER diagrams and XY charts, including Arabic labels in RTL documents.
+  - Diagrams keep their own left-to-right card with a copy-source action; invalid or unsupported diagrams keep the source visible with a clear error message, and diagrams are embedded in HTML and PDF exports.
 - **Nordic dark and light themes**
   - Two complete hand-tuned palettes with persisted preferences; the preview always uses the ivory-paper tokens.
 - **A comfortable editor**
   - Live Markdown styling in both Write and Split modes: Markdown markers stay visible while headings scale to their preview hierarchy, bold/italic/strikethrough render inline, links and inline code are styled, and fenced code blocks appear on dark Nordic code cards.
   - Formatting toolbar with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, and Redo.
+  - Markdown lists continue naturally on Enter: bullet, numbered and task items start the next line at the same indentation and level (numbered items increment, tasks start unchecked); pressing Enter on an empty list item removes its marker and returns to a normal line.
+  - Task checkboxes in the preview are clickable and toggle the matching `- [ ]` / `- [x]` marker in the Markdown source.
   - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
   - Toggleable scroll sync in the editor and preview headers keeps both panes at the same relative scroll position while you scroll either one; the preference is remembered between sessions.
   - A **Keyboard shortcuts** reference in the title-bar menu (also opened with `F1` or `Ctrl+/`) lists every shortcut by document, view, heading and formatting group.
   - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
   - Tooltips are aligned to the centre of their controls and flip above controls near the bottom edge.
 - **Export to HTML and PDF**
-  - Export the current document as a self-contained HTML page with inline Nordic paper styling and local images embedded as base64 data URIs.
-  - Export as an A4 PDF with per-block RTL/LTR direction, Arabic shaping, syntax-highlighted code blocks and resolved local images.
+  - Export the current document as a self-contained HTML page with inline Nordic paper styling, embedded Mermaid SVG diagrams and local images embedded as base64 data URIs.
+  - Export as an A4 PDF with per-block RTL/LTR direction, Arabic shaping, syntax-highlighted code blocks, Mermaid diagrams and resolved local images.
 - **Desktop integration**
   - Frameless window with custom caption buttons, edge resizing, drag-to-move, and double-click to maximize. Window size and maximized state are remembered between sessions.
-  - Open, save, save as, recent files, drag-and-drop a Markdown file onto the window, and an unsaved-changes guard with Save / Don't save / Cancel. The bundled Arabic and English samples remain available from the `--sample` command-line option.
-  - Everything works offline; fonts, icons, logos, and samples are compiled into the executable.
+  - Multi-tab editing: `Ctrl+N` opens a new tab, `Ctrl+O`, recents and drag-and-drop reuse a pristine tab or open a new one, and clicking an already-open file focuses its tab. Each tab keeps its own text, file path, dirty state and direction, switches with `Ctrl+Tab` / `Ctrl+Shift+Tab`, and closes with `Ctrl+W` or its hover close button. The last session's tabs (including unsaved drafts) reopen on the next launch, with clean file tabs reloaded from disk.
+  - Save, save as, recent files, and an unsaved-changes guard with Save / Don't save / Cancel that also walks through every dirty tab before the window closes.
+  - Everything works offline; fonts, icons and logos are compiled into the executable, while example documents are installed beside it in an `examples` folder by the installers.
 
 ## Screenshots
 
@@ -78,13 +86,17 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
 | :---: | :---: |
 | ![Dark theme RTL features](docs/screenshots/dark-features-rtl.png) | ![English document forced to RTL](docs/screenshots/forced-rtl-english.png) |
 
+| Mermaid diagrams rendered offline |
+| :---: |
+| ![Light theme Mermaid diagrams](docs/screenshots/light-mermaid.png) |
+
 More screenshots (about dialog, unsaved-changes dialog) are in [`docs/screenshots`](docs/screenshots).
 
 ## Building
 
 Requirements:
 
-- Qt **6.5 or newer** with `Core`, `Gui`, `Quick`, `QuickControls2`, `Svg`, and `Test` development modules; `QtQuick.Dialogs` is loaded from the Qt installation at runtime.
+- Qt **6.5 or newer** with `Core`, `Gui`, `Qml`, `Quick`, `QuickControls2`, `Svg`, and `Test` development modules; `QtQuick.Dialogs` is loaded from the Qt installation at runtime.
 - CMake 3.21+
 - A C++17 compiler
 
@@ -113,19 +125,25 @@ cmake --build build
 
 For a standalone Windows folder, run `windeployqt build\eddora.exe` once. Runtime outputs are pinned to the build root for both single- and multi-config generators, so `build\eddora.exe` and `build\tst_markdown.exe` stay in stable paths.
 
+Example documents are not compiled into the binary. Installers place `resources/samples/*.md` in an `examples` folder beside the executable; for local development copy them there before using `--sample`:
+
+```powershell
+Copy-Item -Recurse resources\samples build\examples -Force
+```
+
 ### Tests
 
 ```bash
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt Test suite covers Markdown block/inline parsing, HTML escaping, URL sanitization, code-block LTR output and syntax highlighting, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, Arabic and English sample loading, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
+The Qt Test suite covers multi-tab document state and switching, last-session tab persistence/restore, Markdown block/inline parsing, HTML escaping, URL sanitization, editor list continuation and checklist toggling, code-block LTR output and syntax highlighting, offline Mermaid SVG rendering and fallback, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, example document loading from files, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
 ```text
 eddora [file]
-  --sample ar|en       Load the bundled Arabic or English sample
+  --sample ar|en       Load an example document from examples/ beside the executable
   --theme dark|light   Start with a specific theme
   --direction auto|rtl|ltr   Override editor pane direction
   --view edit|split|preview
@@ -135,7 +153,7 @@ eddora [file]
                        (developer utility; combine with --screenshot to capture a state)
 ```
 
-For example, this captures the opened title-bar menu with the Arabic sample:
+Starting `eddora` without a file restores the tabs from the last session. For example, this captures the opened title-bar menu with the Arabic example (after copying the local `examples` folder as above):
 
 ```bash
 ./build/eddora --sample ar --theme dark --eval "openBrandMenu()" --screenshot menu.png
@@ -145,8 +163,10 @@ For example, this captures the opened title-bar menu with the Arabic sample:
 
 | Action | Shortcut |
 | :--- | :--- |
-| New document | `Ctrl+N` |
-| Open file | `Ctrl+O` |
+| New tab | `Ctrl+N` |
+| Open file (reuses a pristine tab or opens a new one) | `Ctrl+O` |
+| Close tab | `Ctrl+W` |
+| Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
 | Save / Save as | `Ctrl+S` / `Ctrl+Shift+S` |
 | Export HTML / PDF | `Ctrl+Shift+H` / `Ctrl+Shift+P` |
 | Quit | `Ctrl+Q` |
@@ -185,6 +205,11 @@ def greet(name: str) -> str:
     return f"مرحبًا، {name}!"
 ```
 
+```mermaid
+flowchart LR
+  Write[اكتب] --> Preview[عاين]
+```
+
 | الميزة | الحالة |
 | :--- | :---: |
 | من اليمين إلى اليسار | ✅ |
@@ -200,19 +225,23 @@ LICENSE                    Copyright (c) 2026 Mimora Team. All rights reserved.
 src/
   main.cpp                 App bootstrap, font loading, window icon, CLI, QML engine
   appcontroller.*          Persisted preferences, clipboard, URL opening
-  documentcontroller.*     Document state, file I/O, recents, stats, auto-RTL
+  documentcontroller.*     Multi-tab document state, session persistence, file I/O, recents, stats, auto-RTL
   documentexporter.*       Self-contained HTML and PDF export
+  markdownediting.*        List Enter continuation and task toggle helpers
   markdownparser.*         Markdown block/inline parser + code syntax highlighter
+  mermaidrenderer.*        Offline Mermaid-to-SVG renderer on QJSEngine
   markdownhighlighter.*    Editor QSyntaxHighlighter
   editorbridge.*           Attaches the highlighter and direction to the QML TextArea
 qml/
   Main.qml                 Frameless window, header, toolbar, workspace, dialogs
+  DocumentTabs.qml         Document tab strip with dirty markers and close actions
   Theme.qml                Nordic light/dark palettes, paper and code tokens
   EditorPane.qml           Source editor, direction switch and formatting commands
   PreviewPane.qml          Live preview host and vertical Flickable scrolling
   BlockView.qml            Renders parsed blocks (recursive block quotes)
   NordicRule.qml           Gold diamond H1 ornament
   CodeBlock.qml            Always-LTR code block with copy button
+  MermaidBlock.qml         Mermaid diagram card with copy and error fallback
   TableBlock.qml           GFM table renderer
   Icon.qml, IconButton.qml, WindowButton.qml, AppButton.qml,
   AppScrollBar.qml, Segmented.qml, MenuRow.qml, AppToolTip.qml
@@ -221,7 +250,7 @@ tests/
 resources/
   fonts/                   Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
   icons/                   Eddora logo/ico/icns/png + Windows RC + Lucide + Mimora
-  samples/                 welcome-ar.md and welcome-en.md
+  samples/                 Example docs installed to examples/ beside the executable (not compiled in)
 packaging/
   windows/eddora.iss       Inno Setup installer definition
   linux/                   Desktop entry and launcher icon
@@ -237,6 +266,7 @@ docs/
   Eddora Nordic App Branding Board.png
   mimora-agents-template.md Reusable Mimora Team app AGENTS.md baseline
   screenshots/             Curated release screenshots
+resources/vendor/          Bundled Mermaid JavaScript renderer + third-party licenses
   landing-preview/         Desktop and mobile captures of the landing page
 ```
 
@@ -253,10 +283,10 @@ Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/
 | Linux (x86_64) | `Eddora-<version>-linux-x86_64.flatpak` |
 | Checksums | `SHA256SUMS.txt` |
 
-- **Windows:** `windeployqt --compiler-runtime` stages the Qt runtime, then `packaging/windows/eddora.iss` creates a per-user-capable installer with Start Menu/optional desktop shortcuts, license page and Eddora setup icon. `eddora.exe` embeds the multi-size `resources/icons/eddora.ico` and Mimora Team VERSIONINFO from `resources/icons/eddora.rc`.
-- **macOS:** the app bundle is built as `Eddora.app` with `eddora.icns`, deployed with `macdeployqt -qmldir=qml`, ad-hoc signed, and packed into a drag-to-Applications DMG. Both Intel (`x86_64`) and Apple-silicon (`arm64`) slices are cross-built on Intel runners from Qt's universal macOS package, which avoids waiting for constrained GitHub-hosted arm64 runners; tests run on the Intel slice. The app is not notarized unless Apple signing secrets are added. [`.github/workflows/release-retry.yml`](.github/workflows/release-retry.yml) automatically reruns failed release jobs up to three attempts for transient runner issues.
-- **Linux AppImage:** built on Ubuntu 22.04 with `linuxdeploy` and `linuxdeploy-plugin-qt`, using `packaging/linux/dev.mimora.eddora.desktop` and its 256px launcher icon.
-- **Linux Flatpak:** built from `dev.mimora.eddora.yml` on `org.kde.Sdk//6.9`; the CMake install rules ship the desktop entry, AppStream metainfo, hicolor icons and `LICENSE`.
+- **Windows:** `windeployqt --compiler-runtime` stages the Qt runtime plus the `examples` folder, then `packaging/windows/eddora.iss` creates a per-user-capable installer with Start Menu/optional desktop shortcuts, license page and Eddora setup icon. `eddora.exe` embeds the multi-size `resources/icons/eddora.ico` and Mimora Team VERSIONINFO from `resources/icons/eddora.rc`.
+- **macOS:** the app bundle is built as `Eddora.app` with `eddora.icns`, `Contents/MacOS/examples`, deployed with `macdeployqt -qmldir=qml`, ad-hoc signed, and packed into a drag-to-Applications DMG. Both Intel (`x86_64`) and Apple-silicon (`arm64`) slices are cross-built on Intel runners from Qt's universal macOS package, which avoids waiting for constrained GitHub-hosted arm64 runners; tests run on the Intel slice. The app is not notarized unless Apple signing secrets are added. [`.github/workflows/release-retry.yml`](.github/workflows/release-retry.yml) automatically reruns failed release jobs up to three attempts for transient runner issues.
+- **Linux AppImage:** built on Ubuntu 22.04 with `linuxdeploy` and `linuxdeploy-plugin-qt`, using `packaging/linux/dev.mimora.eddora.desktop`, its 256px launcher icon, and `usr/bin/examples`.
+- **Linux Flatpak:** built from `dev.mimora.eddora.yml` on `org.kde.Sdk//6.9`; the CMake install rules ship the desktop entry, AppStream metainfo, hicolor icons, `LICENSE` and `bin/examples`.
 - Installer, DMG and AppImage artifacts are not commercially code-signed; Windows SmartScreen or Gatekeeper may ask for confirmation.
 
 ## Landing page (GitHub Pages)
@@ -283,6 +313,7 @@ python -m http.server 8000 --directory site
 - **Parsing:** The C++ parser produces a list of block objects. Inline Markdown is converted to a small, safe subset of rich-text HTML with colors supplied by the palette. The QML preview renders blocks with native items, which allows real rounded code cards, tables, task checkboxes, gold ornaments and mirrored list markers that a single rich-text document could not provide.
 - **RTL in the preview:** The parser tags every heading, paragraph, list item, quote, and table with its own `rtl` direction derived from its first strong directional letter. `PreviewPane` does not mirror the whole document; each `BlockView` (and each list row) enables `LayoutMirroring` from its own block direction, while code and table cells explicitly opt out where literal direction or alignment is required. This lets mixed RTL/LTR paragraphs coexist in one preview.
 - **Code blocks:** Code HTML gets a left-to-right mark (`U+200E`) at the start of every line, uses non-breaking spaces to preserve indentation, and disables layout mirroring on the code text and its flickable, so no RTL document can flip or right-align it.
+- **Mermaid diagrams:** `MarkdownParser` turns ```` ```mermaid ```` fences into `mermaid` blocks by rendering the source through `MermaidRenderer` on a single lazily created `QJSEngine` running the bundled `beautiful-mermaid`/ELK JavaScript. The generated SVG is stripped of web-font imports and CSS variables, inlined with concrete Nordic paper colors, and stored on the block for the QML card, HTML export and PDF export. Invalid diagrams keep the raw source with an error message instead of failing the document.
 - **Ivory paper preview:** Preview tokens live in `Theme.paperPalette`, independent of the dark/light chrome palette, so the document sheet and its typography stay consistent while the surrounding workspace changes theme.
 - **Editor highlighting and code blocks:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. It also applies left-to-right block formatting to fenced code lines so they render LTR and left-aligned even inside an RTL editor paragraph. Formatting commands operate on plain text ranges and keep the Markdown source portable.
 - **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and derives each block's direction from the parser output while its empty state follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction and explicit block-level direction/alignment to every paragraph, and overrides fenced code block lines to LTR/left-aligned block formats; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport. Scroll sync is a persisted `App.syncScroll` preference; scrolling either pane emits `userScrolled()` and the other pane applies the same normalized scroll ratio.
@@ -300,7 +331,10 @@ Eddora is designed and maintained by [Mimora Team](https://mimora.dev). See [`LI
 - **Vazirmatn** by Saber Rastikerdar — SIL Open Font License 1.1. See `resources/fonts/Vazirmatn-OFL.txt`.
 - **Cormorant Garamond** by Christian Thalmann — SIL Open Font License 1.1. See `resources/fonts/CormorantGaramond-OFL.txt`.
 - **JetBrains Mono** by JetBrains — SIL Open Font License 1.1. See `resources/fonts/JetBrainsMono-OFL.txt`.
-- **Lucide icons** — ISC License. See `resources/icons/LICENSE`.
-- **Eddora name, logo and Nordic branding** — see `docs/Eddora Nordic App Branding Board.png`.
+- **Lucide icons** - ISC License. See `resources/icons/LICENSE`.
+- **beautiful-mermaid** (Craft Docs) - MIT License. See `resources/vendor/beautiful-mermaid.LICENSE.txt`.
+- **elkjs** (Kieler project) - Eclipse Public License 2.0. See `resources/vendor/elkjs.LICENSE.md`.
+- **entities** (Felix Böhm) - BSD 2-Clause License. See `resources/vendor/entities.LICENSE.txt`.
+- **Eddora name, logo and Nordic branding** - see `docs/Eddora Nordic App Branding Board.png`.
 
 The fonts, icons and logos are compiled as Qt resources so Eddora does not require network access or system-installed fonts.

@@ -1,5 +1,7 @@
 #include "markdownparser.h"
 
+#include "mermaidrenderer.h"
+
 #include <QHash>
 #include <QRegularExpression>
 #include <QSet>
@@ -32,6 +34,14 @@ struct Palette
     QString hlFunction;
     QString hlTag;
     QString hlProperty;
+    QString mermaidBg = QStringLiteral("#FFFDF9");
+    QString mermaidFg = QStringLiteral("#0B2239");
+    QString mermaidLine = QStringLiteral("#7C8B98");
+    QString mermaidAccent = QStringLiteral("#B18A24");
+    QString mermaidMuted = QStringLiteral("#536273");
+    QString mermaidSurface = QStringLiteral("#F4F1E8");
+    QString mermaidBorder = QStringLiteral("#C6BEAD");
+    QString mermaidFont = QStringLiteral("Vazirmatn");
 };
 
 Palette paletteFromMap(const QVariantMap &m)
@@ -53,6 +63,14 @@ Palette paletteFromMap(const QVariantMap &m)
     p.hlFunction = m.value(QStringLiteral("hlFunction"), QStringLiteral("#88B8F0")).toString();
     p.hlTag = m.value(QStringLiteral("hlTag"), QStringLiteral("#E58AA8")).toString();
     p.hlProperty = m.value(QStringLiteral("hlProperty"), QStringLiteral("#F0C27A")).toString();
+    p.mermaidBg = m.value(QStringLiteral("mermaidBg"), p.mermaidBg).toString();
+    p.mermaidFg = m.value(QStringLiteral("mermaidFg"), p.mermaidFg).toString();
+    p.mermaidLine = m.value(QStringLiteral("mermaidLine"), p.mermaidLine).toString();
+    p.mermaidAccent = m.value(QStringLiteral("mermaidAccent"), p.mermaidAccent).toString();
+    p.mermaidMuted = m.value(QStringLiteral("mermaidMuted"), p.mermaidMuted).toString();
+    p.mermaidSurface = m.value(QStringLiteral("mermaidSurface"), p.mermaidSurface).toString();
+    p.mermaidBorder = m.value(QStringLiteral("mermaidBorder"), p.mermaidBorder).toString();
+    p.mermaidFont = m.value(QStringLiteral("mermaidFont"), p.mermaidFont).toString();
     return p;
 }
 
@@ -149,17 +167,35 @@ bool isLatinLetter(QChar ch)
            || (u >= 0x00C0 && u <= 0x024F);
 }
 
-// Detects the base direction of a single block from its first strong
-// directional letter, mirroring Unicode paragraph direction rules.
+// Detects the base direction of a single block from the balance of RTL and
+// Latin letters, falling back to the first strong directional letter on a tie.
+// This keeps mixed sentences whose first word is Latin but whose body is
+// Arabic in RTL, matching the document-level auto direction.
 bool detectTextRtl(const QString &text)
 {
+    int rtlLetters = 0;
+    int latinLetters = 0;
+    bool firstStrongKnown = false;
+    bool firstStrongRtl = false;
     for (const QChar ch : text) {
-        if (isRtlLetter(ch))
-            return true;
-        if (isLatinLetter(ch))
-            return false;
+        if (isRtlLetter(ch)) {
+            ++rtlLetters;
+            if (!firstStrongKnown) {
+                firstStrongKnown = true;
+                firstStrongRtl = true;
+            }
+        } else if (isLatinLetter(ch)) {
+            ++latinLetters;
+            if (!firstStrongKnown) {
+                firstStrongKnown = true;
+                firstStrongRtl = false;
+            }
+        }
     }
-    return false;
+    if (rtlLetters == 0 && latinLetters == 0)
+        return false;
+    return rtlLetters > latinLetters
+           || (rtlLetters == latinLetters && firstStrongRtl);
 }
 
 // ---------------------------------------------------------------------------
@@ -960,6 +996,35 @@ private:
         if (code.endsWith(QLatin1Char('\n')))
             code.chop(1);
 
+        if (lang == QLatin1String("mermaid")) {
+            QVariantMap theme;
+            theme.insert(QStringLiteral("mermaidBg"), p.mermaidBg);
+            theme.insert(QStringLiteral("mermaidFg"), p.mermaidFg);
+            theme.insert(QStringLiteral("mermaidLine"), p.mermaidLine);
+            theme.insert(QStringLiteral("mermaidAccent"), p.mermaidAccent);
+            theme.insert(QStringLiteral("mermaidMuted"), p.mermaidMuted);
+            theme.insert(QStringLiteral("mermaidSurface"), p.mermaidSurface);
+            theme.insert(QStringLiteral("mermaidBorder"), p.mermaidBorder);
+            theme.insert(QStringLiteral("mermaidFont"), p.mermaidFont);
+            const MermaidRenderResult rendered = MermaidRenderer::render(code, theme);
+            QVariantMap block;
+            block.insert(QStringLiteral("type"), QStringLiteral("mermaid"));
+            block.insert(QStringLiteral("lang"), lang);
+            block.insert(QStringLiteral("code"), code);
+            block.insert(QStringLiteral("html"), highlightCodeHtml(code, lang));
+            block.insert(QStringLiteral("rtl"), false);
+            block.insert(QStringLiteral("svg"), rendered.svg);
+            block.insert(QStringLiteral("error"), rendered.error);
+            block.insert(QStringLiteral("svgWidth"), rendered.width);
+            block.insert(QStringLiteral("svgHeight"), rendered.height);
+            if (!rendered.svg.isEmpty()) {
+                block.insert(QStringLiteral("svgUrl"),
+                             QStringLiteral("data:image/svg+xml;base64,%1")
+                                 .arg(QString::fromLatin1(rendered.svg.toUtf8().toBase64())));
+            }
+            return block;
+        }
+
         QVariantMap block;
         block.insert(QStringLiteral("type"), QStringLiteral("code"));
         block.insert(QStringLiteral("lang"), lang);
@@ -969,7 +1034,7 @@ private:
         return block;
     }
 
-    QVariantList parseBlocks(const QStringList &lines, int depth)
+    QVariantList parseBlocks(const QStringList &lines, int depth, int baseLine = 0)
     {
         QVariantList blocks;
         if (depth > 16)
@@ -979,6 +1044,12 @@ private:
 
         while (i < n) {
             const QString &line = lines.at(i);
+            const int startLine = i;
+            auto appendBlock = [&](QVariantMap block) {
+                if (depth == 0)
+                    block.insert(QStringLiteral("line"), startLine);
+                blocks.append(block);
+            };
 
             if (isBlankLine(line)) {
                 ++i;
@@ -991,7 +1062,7 @@ private:
                 QChar fenceChar;
                 QString info;
                 if (matchFenceOpen(line, indent, fenceChar, run, info)) {
-                    blocks.append(parseCodeBlock(lines, i, depth));
+                    appendBlock(parseCodeBlock(lines, i, depth));
                     continue;
                 }
             }
@@ -1006,7 +1077,7 @@ private:
                     block.insert(QStringLiteral("level"), level);
                     block.insert(QStringLiteral("html"), m_inline.render(content.trimmed()));
                     block.insert(QStringLiteral("rtl"), detectTextRtl(content));
-                    blocks.append(block);
+                    appendBlock(block);
                     ++i;
                     continue;
                 }
@@ -1016,7 +1087,7 @@ private:
             if (isThematicBreak(line)) {
                 QVariantMap block;
                 block.insert(QStringLiteral("type"), QStringLiteral("hr"));
-                blocks.append(block);
+                appendBlock(block);
                 ++i;
                 continue;
             }
@@ -1056,9 +1127,10 @@ private:
                     }
                     QVariantMap block;
                     block.insert(QStringLiteral("type"), QStringLiteral("quote"));
-                    block.insert(QStringLiteral("blocks"), parseBlocks(quoteLines, depth + 1));
+                    block.insert(QStringLiteral("blocks"),
+                                 parseBlocks(quoteLines, depth + 1, baseLine + startLine));
                     block.insert(QStringLiteral("rtl"), detectTextRtl(quoteLines.join(QLatin1Char('\n'))));
-                    blocks.append(block);
+                    appendBlock(block);
                     continue;
                 }
             }
@@ -1088,7 +1160,7 @@ private:
                     block.insert(QStringLiteral("code"), code);
                     block.insert(QStringLiteral("html"), highlightCodeHtml(code, QString()));
                     block.insert(QStringLiteral("rtl"), false);
-                    blocks.append(block);
+                    appendBlock(block);
                     continue;
                 }
             }
@@ -1099,13 +1171,13 @@ private:
                 bool ordered = false;
                 QString rest;
                 if (matchListMarker(line, indent, ordered, number, rest)) {
-                    QVariantList items = parseList(lines, i, depth);
+                    QVariantList items = parseList(lines, i, depth, baseLine);
                     if (!items.isEmpty()) {
                         QVariantMap block;
                         block.insert(QStringLiteral("type"), QStringLiteral("list"));
                         block.insert(QStringLiteral("items"), items);
                         block.insert(QStringLiteral("rtl"), items.first().toMap().value(QStringLiteral("rtl")).toBool());
-                        blocks.append(block);
+                        appendBlock(block);
                         continue;
                     }
                 }
@@ -1119,7 +1191,7 @@ private:
                     const QStringList headerCells = splitTableRow(line);
                     if (headerCells.size() == aligns.size() && !headerCells.isEmpty()) {
                         QVariantMap block = parseTable(lines, i, headerCells, aligns, depth);
-                        blocks.append(block);
+                        appendBlock(block);
                         continue;
                     }
                 }
@@ -1134,7 +1206,7 @@ private:
                 block.insert(QStringLiteral("level"), level);
                 block.insert(QStringLiteral("html"), m_inline.render(line.trimmed()));
                 block.insert(QStringLiteral("rtl"), detectTextRtl(line));
-                blocks.append(block);
+                appendBlock(block);
                 i += 2;
                 continue;
             }
@@ -1155,13 +1227,13 @@ private:
                 const QString raw = paraLines.join(QLatin1Char('\n'));
                 const QVariantMap image = imageBlockOrEmpty(raw);
                 if (!image.isEmpty()) {
-                    blocks.append(image);
+                    appendBlock(image);
                 } else {
                     QVariantMap block;
                     block.insert(QStringLiteral("type"), QStringLiteral("paragraph"));
                     block.insert(QStringLiteral("html"), m_inline.render(raw));
                     block.insert(QStringLiteral("rtl"), detectTextRtl(raw));
-                    blocks.append(block);
+                    appendBlock(block);
                 }
                 continue;
             }
@@ -1170,11 +1242,12 @@ private:
         return blocks;
     }
 
-    QVariantList parseList(const QStringList &lines, int &i, int depth)
+    QVariantList parseList(const QStringList &lines, int &i, int depth, int baseLine)
     {
         Q_UNUSED(depth)
         struct RawItem {
             int indent = 0;
+            int sourceLine = -1;
             bool ordered = false;
             int number = 0;
             QStringList lines;
@@ -1224,6 +1297,7 @@ private:
                 }
                 RawItem item;
                 item.indent = indent;
+                item.sourceLine = baseLine + i;
                 item.ordered = ordered;
                 item.number = number;
                 item.lines.append(rest);
@@ -1300,6 +1374,7 @@ private:
 
             QVariantMap item;
             item.insert(QStringLiteral("level"), level);
+            item.insert(QStringLiteral("line"), raw.sourceLine);
             item.insert(QStringLiteral("ordered"), raw.ordered);
             item.insert(QStringLiteral("marker"), marker);
             item.insert(QStringLiteral("task"), raw.task);

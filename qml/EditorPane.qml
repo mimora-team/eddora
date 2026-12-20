@@ -12,6 +12,7 @@ Rectangle {
     readonly property bool paneRtl: Theme.editorRtl
     readonly property bool readingMode: App.viewMode === "preview"
     property bool applyingScroll: false
+    property bool prepared: false
     property int cursorLine: 1
     property int cursorColumn: 1
 
@@ -76,13 +77,29 @@ Rectangle {
             editor.focus = false;
     }
 
+    function topLine() {
+        if (!scroll || !editor)
+            return 1;
+        const p = editor.mapFromItem(scroll, Math.max(1, scroll.width / 2), 1);
+        const pos = editor.positionAt(p.x, p.y);
+        if (pos < 0)
+            return 1;
+        return Editor.cursorLineColumn(pos).x;
+    }
+
     function scrollRatio() {
         if (!scroll.contentItem || scroll.contentItem.height <= 0)
             return 0;
         const maxY = scroll.contentItem.contentHeight - scroll.contentItem.height;
         if (maxY <= 0)
             return 0;
-        return Math.max(0, Math.min(1, scroll.contentItem.contentY / maxY));
+        const contentY = scroll.contentItem.contentY;
+        if (contentY <= 0.5)
+            return 0;
+        if (contentY >= maxY - 0.5)
+            return 1;
+        const totalLines = Math.max(2, Doc.lineCount);
+        return Math.max(0, Math.min(1, (topLine() - 1) / (totalLines - 1)));
     }
 
     function setScrollRatio(ratio) {
@@ -90,8 +107,15 @@ Rectangle {
             return;
         const maxY = Math.max(0, scroll.contentItem.contentHeight - scroll.contentItem.height);
         const clamped = Math.max(0, Math.min(1, ratio));
+        let targetY = clamped * maxY;
+        if (clamped > 0 && clamped < 1) {
+            const totalLines = Math.max(2, Doc.lineCount);
+            const line = Math.round(clamped * (totalLines - 1)) + 1;
+            const rect = editor.positionToRectangle(Editor.positionForLine(line));
+            targetY = Math.max(0, Math.min(maxY, rect.y - editor.topPadding));
+        }
         applyingScroll = true;
-        scroll.contentItem.contentY = clamped * maxY;
+        scroll.contentItem.contentY = targetY;
         applyingScroll = false;
     }
 
@@ -121,20 +145,61 @@ Rectangle {
     }
 
     function updateCursorInfo() {
+        const info = Editor.cursorLineColumn(editor.cursorPosition);
+        cursorLine = info.x;
+        cursorColumn = info.y;
+    }
+
+    function handleListEnter() {
+        if (editor.selectionStart !== editor.selectionEnd)
+            return false;
         const pos = editor.cursorPosition;
-        const before = editor.text.substring(0, pos);
-        const lines = before.split("\n");
-        cursorLine = lines.length;
-        cursorColumn = lines[lines.length - 1].length + 1;
+        const text = editor.text;
+        const lineStart = pos === 0 ? 0 : text.lastIndexOf("\n", pos - 1) + 1;
+        let lineEnd = text.indexOf("\n", pos);
+        if (lineEnd === -1)
+            lineEnd = text.length;
+        const line = text.substring(lineStart, lineEnd);
+        const action = Editor.listEnterAction(line, pos - lineStart);
+        if (!action.handled)
+            return false;
+        if (action.clearLine) {
+            replaceRange(lineStart, lineEnd, "", 0, 0);
+            return true;
+        }
+        replaceRange(pos, pos, action.insertText,
+                     action.cursorOffset, action.cursorOffset);
+        return true;
+    }
+
+    function toggleTaskLine(lineNumber) {
+        if (lineNumber < 0)
+            return;
+        const text = editor.text;
+        let start = 0;
+        for (let line = 0; line < lineNumber; ++line) {
+            const next = text.indexOf("\n", start);
+            if (next === -1)
+                return;
+            start = next + 1;
+        }
+        let end = text.indexOf("\n", start);
+        if (end === -1)
+            end = text.length;
+        const line = text.substring(start, end);
+        const updated = Editor.toggleTaskInLine(line);
+        if (updated === line)
+            return;
+        const savedCursor = editor.cursorPosition;
+        editor.remove(start, end);
+        editor.insert(start, updated);
+        editor.cursorPosition = Math.min(savedCursor, editor.text.length);
+        updateCursorInfo();
     }
 
     // -----------------------------------------------------------------------
     // Formatting commands
     // -----------------------------------------------------------------------
-
-    function t(english, arabic) {
-        return paneRtl ? arabic : english;
-    }
 
     function replaceRange(start, end, replacement, selectFrom, selectTo) {
         editor.remove(start, end);
@@ -272,7 +337,7 @@ Rectangle {
         const range = lineRange();
         const text = editor.text;
         const block = text.substring(range.start, range.end);
-        const placeholder = t("code", "كود");
+        const placeholder = "code";
         const wasEmptyLine = !range.hasSelection && block.trim().length === 0;
 
         if (wasEmptyLine) {
@@ -298,7 +363,7 @@ Rectangle {
         const selected = editor.text.substring(start, end);
         const url = "https://";
         if (start === end) {
-            const label = t("link text", "نص الرابط");
+            const label = "link text";
             const snippet = "[" + label + "](" + url + ")";
             replaceRange(start, end, snippet, 1, 1 + label.length);
         } else {
@@ -311,9 +376,8 @@ Rectangle {
     function tableCommand() {
         const range = lineRange();
         const block = editor.text.substring(range.start, range.end);
-        const firstHeader = t("Header 1", "العنوان 1");
-        const header = t("| Header 1 | Header 2 | Header 3 |",
-                         "| العنوان 1 | العنوان 2 | العنوان 3 |");
+        const firstHeader = "Header 1";
+        const header = "| Header 1 | Header 2 | Header 3 |";
         const separator = "| --- | --- | --- |";
         const row = "|  |  |  |";
         const snippet = header + "\n" + separator + "\n" + row + "\n" + row;
@@ -332,20 +396,20 @@ Rectangle {
     function applyCommand(command) {
         switch (command) {
         case "bold":
-            wrapInline("**", "**", t("bold text", "نص عريض"));
+            wrapInline("**", "**", "bold text");
             break;
         case "italic":
-            wrapInline("*", "*", t("italic text", "نص مائل"));
+            wrapInline("*", "*", "italic text");
             break;
         case "strike":
-            wrapInline("~~", "~~", t("strikethrough", "نص مشطوب"));
+            wrapInline("~~", "~~", "strikethrough");
             break;
         case "inlineCode": {
             const start = Math.min(editor.selectionStart, editor.selectionEnd);
             const end = Math.max(editor.selectionStart, editor.selectionEnd);
             const selected = editor.text.substring(start, end);
             const fence = selected.indexOf("`") >= 0 ? "``" : "`";
-            wrapInline(fence, fence, t("code", "كود"));
+            wrapInline(fence, fence, "code");
             break;
         }
         case "codeblock":
@@ -392,12 +456,20 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: {
+    function prepare() {
+        if (prepared)
+            return;
+        prepared = true;
+        const wasLoading = loading;
+        loading = true;
         Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
         Editor.setBasePixelSize(fontPx);
         Editor.setRtl(paneRtl);
+        loading = wasLoading;
         updateCursorInfo();
     }
+
+    Component.onCompleted: prepare()
 
     // -----------------------------------------------------------------------
     // Pane header
@@ -584,7 +656,7 @@ Rectangle {
             selectionColor: Theme.selection
             selectedTextColor: Theme.selectionText
             horizontalAlignment: root.paneRtl ? TextEdit.AlignRight : TextEdit.AlignLeft
-            placeholderText: root.paneRtl ? "ابدأ كتابة Markdown…" : "Start writing Markdown…"
+            placeholderText: "Start writing Markdown…"
             placeholderTextColor: Theme.textMuted
             tabStopDistance: font.pixelSize * 2.4
 
@@ -593,7 +665,21 @@ Rectangle {
                 height: Math.round(editor.font.pixelSize * 1.45)
                 radius: 1
                 color: Theme.accent
+                // QQuickTextEdit hides its cursor item when scrolling moves
+                // the caret outside the viewport, but does not restore it when
+                // a click later moves the caret back into view. Recompute the
+                // intersection from the cursor rectangle and the viewport so
+                // the caret always reappears after scrolling and clicking.
                 visible: editor.cursorVisible
+                         && scroll.contentItem !== null
+                         && editor.cursorRectangle.x + editor.cursorRectangle.width
+                            > scroll.contentItem.contentX
+                         && editor.cursorRectangle.x
+                            < scroll.contentItem.contentX + scroll.width
+                         && editor.cursorRectangle.y + editor.cursorRectangle.height
+                            > scroll.contentItem.contentY
+                         && editor.cursorRectangle.y
+                            < scroll.contentItem.contentY + scroll.height
             }
 
             onTextChanged: {
@@ -610,6 +696,11 @@ Rectangle {
                 } else if (event.key === Qt.Key_PageUp) {
                     root.pageScroll(-1);
                     event.accepted = true;
+                } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                           && !(event.modifiers & Qt.ShiftModifier)
+                           && !(event.modifiers & Qt.ControlModifier)) {
+                    if (root.handleListEnter())
+                        event.accepted = true;
                 }
             }
         }

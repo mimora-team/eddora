@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Eddora VERSION 1.4.0 LANGUAGES CXX)
+project(Eddora VERSION 1.5.0 LANGUAGES CXX)
 
 if(WIN32)
     enable_language(RC)
@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Svg)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -43,10 +43,12 @@ set(QML_FILES
     "${QML_DIR}/PreviewPane.qml"
     "${QML_DIR}/BlockView.qml"
     "${QML_DIR}/CodeBlock.qml"
+    "${QML_DIR}/MermaidBlock.qml"
     "${QML_DIR}/TableBlock.qml"
     "${QML_DIR}/MenuRow.qml"
     "${QML_DIR}/AppToolTip.qml"
     "${QML_DIR}/NordicRule.qml"
+    "${QML_DIR}/DocumentTabs.qml"
 )
 
 foreach(qml_file IN LISTS QML_FILES)
@@ -63,8 +65,14 @@ qt_add_executable(eddora WIN32
     src/documentcontroller.cpp
     src/documentexporter.h
     src/documentexporter.cpp
+    src/markdownediting.h
+    src/markdownediting.cpp
     src/markdownparser.h
     src/markdownparser.cpp
+    src/mermaidrenderer.h
+    src/mermaidrenderer.cpp
+    src/previewmodel.h
+    src/previewmodel.cpp
     src/markdownhighlighter.h
     src/markdownhighlighter.cpp
     src/editorbridge.h
@@ -81,6 +89,7 @@ qt_add_qml_module(eddora
 target_link_libraries(eddora PRIVATE
     Qt6::Core
     Qt6::Gui
+    Qt6::Qml
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::Svg
@@ -116,6 +125,10 @@ install(TARGETS eddora
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+install(DIRECTORY resources/samples/
+    DESTINATION ${CMAKE_INSTALL_BINDIR}/examples
+    FILES_MATCHING PATTERN "*.md"
+)
 if(UNIX AND NOT APPLE)
     # Flatpak packaging installs into /app; regular distro installs also pick
     # these up via CMAKE_INSTALL_PREFIX.
@@ -148,12 +161,20 @@ if(BUILD_TESTING)
         src/documentcontroller.cpp
         src/documentexporter.h
         src/documentexporter.cpp
+        src/markdownediting.h
+        src/markdownediting.cpp
         src/markdownparser.h
         src/markdownparser.cpp
+        src/mermaidrenderer.h
+        src/mermaidrenderer.cpp
+        src/previewmodel.h
+        src/previewmodel.cpp
         resources.qrc
     )
     target_include_directories(tst_markdown PRIVATE src)
-    target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Test Qt6::Svg)
+    target_compile_definitions(tst_markdown PRIVATE
+        EDDORA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test Qt6::Svg)
     eddora_set_output_dir(tst_markdown)
     add_test(NAME markdown COMMAND tst_markdown)
 endif()

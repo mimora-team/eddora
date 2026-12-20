@@ -7,6 +7,54 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-20
+
+### Added
+
+- Markdown list continuation in the editor: Enter continues bullet, numbered
+  and task items at the same indentation and level (numbered items increment,
+  tasks start unchecked), while Enter on an empty list item removes the marker
+  into a normal line.
+- Clickable task checkboxes in the preview that toggle the matching `- [ ]` /
+  `- [x]` marker in the Markdown source.
+- Last-session tab restore on startup, including unsaved drafts and the active
+  tab; clean file tabs reload their latest content from disk.
+- Mermaid diagrams: fenced ```` ```mermaid ```` blocks render offline to inline
+  SVG with bundled beautiful-mermaid/ELK on QJSEngine, supporting flowcharts,
+  sequence, state, class, ER and XY charts without a browser, WebView or
+  network access.
+- Mermaid diagram cards with Copy-source action and a clear error/source
+  fallback for invalid or unsupported diagrams, plus inline SVG in self-contained
+  HTML exports and rendered diagram images in PDF exports.
+- Multi-tab editing: each tab keeps its own document text, file path, dirty
+  state and detected direction, with a Nordic tab strip for switching,
+  closing, dirty markers and opening new tabs.
+- `Ctrl+W` closes the active tab, `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle tabs,
+  opening an already-open file focuses its existing tab, and the
+  unsaved-changes guard walks through every dirty tab before closing the
+  window.
+
+### Changed
+
+- The Arabic and English example documents now include a Mermaid diagram
+  section; packaging installs them in an `examples` folder beside the
+  executable and `--sample ar|en` loads them from there.
+- UI chrome, empty states, formatting placeholders and editor snippets are
+  English-only regardless of document direction.
+- `Ctrl+N` opens a new tab; opening files, recents and dropped files reuse a
+  pristine tab or open a new tab instead of replacing the active document.
+
+### Removed
+
+- Welcome example documents are no longer compiled into `resources.qrc` or
+  loaded automatically on launch; fresh launches open a blank tab.
+
+### Fixed
+
+- Mermaid arrowheads now expand into explicit oriented SVG shapes instead of
+  `<marker>` references that Qt's SVG engine drew sideways, so flowchart
+  arrows point along their edges in the preview and exports.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added
