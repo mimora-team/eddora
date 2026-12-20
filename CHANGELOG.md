@@ -9,6 +9,14 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Markdown list continuation in the editor: Enter continues bullet, numbered
+  and task items at the same indentation and level (numbered items increment,
+  tasks start unchecked), while Enter on an empty list item removes the marker
+  into a normal line.
+- Clickable task checkboxes in the preview that toggle the matching `- [ ]` /
+  `- [x]` marker in the Markdown source.
+- Last-session tab restore on startup, including unsaved drafts and the active
+  tab; clean file tabs reload their latest content from disk.
 - Mermaid diagrams: fenced ```` ```mermaid ```` blocks render offline to inline
   SVG with bundled beautiful-mermaid/ELK on QJSEngine, supporting flowcharts,
   sequence, state, class, ER and XY charts without a browser, WebView or
@@ -26,10 +34,18 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- The bundled Arabic and English welcome documents now include a Mermaid
-  diagram section.
+- The Arabic and English example documents now include a Mermaid diagram
+  section; packaging installs them in an `examples` folder beside the
+  executable and `--sample ar|en` loads them from there.
+- UI chrome, empty states, formatting placeholders and editor snippets are
+  English-only regardless of document direction.
 - `Ctrl+N` opens a new tab; opening files, recents and dropped files reuse a
   pristine tab or open a new tab instead of replacing the active document.
+
+### Removed
+
+- Welcome example documents are no longer compiled into `resources.qrc` or
+  loaded automatically on launch; fresh launches open a blank tab.
 
 ### Fixed
 
