@@ -4,12 +4,17 @@
 
 #include <QBuffer>
 #include <QDir>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QFont>
+#include <QHash>
 #include <QImage>
 #include <QMarginsF>
 #include <QMimeDatabase>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPainter>
@@ -18,6 +23,7 @@
 #include <QSaveFile>
 #include <QSvgRenderer>
 #include <QTextDocument>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 #include <QVector>
@@ -28,6 +34,9 @@
 namespace {
 
 constexpr int kPdfImageMaxWidth = 620;
+constexpr qint64 kMaxRemoteImageBytes = 25 * 1024 * 1024;
+constexpr int kRemoteImageTimeoutMs = 12000;
+constexpr int kMaxRemoteImageRedirects = 5;
 
 QString escapeHtml(const QString &s)
 {
@@ -422,11 +431,11 @@ public:
     }
 
     // ----- Shared image helpers -------------------------------------------
-    QString imagePath(const QString &rawUrl) const
+    QUrl resolveImageUrl(const QString &rawUrl) const
     {
         const QString value = htmlDecode(rawUrl.trimmed());
         if (value.isEmpty() || value.startsWith(QLatin1String("data:"), Qt::CaseInsensitive))
-            return QString();
+            return QUrl();
         QUrl url(value);
         if (url.scheme().isEmpty()) {
             if (QDir::isAbsolutePath(value))
@@ -434,6 +443,14 @@ public:
             else if (baseUrl.isValid() && !baseUrl.isEmpty())
                 url = baseUrl.resolved(QUrl(value));
         }
+        return url;
+    }
+
+    QString imagePath(const QString &rawUrl) const
+    {
+        const QUrl url = resolveImageUrl(rawUrl);
+        if (url.isEmpty())
+            return QString();
         if (url.isLocalFile()) {
             const QString path = QDir::cleanPath(url.toLocalFile());
             if (QFileInfo::exists(path) && QFileInfo(path).isFile())
@@ -459,36 +476,115 @@ public:
         return QString();
     }
 
+    QByteArray fetchRemoteImage(const QUrl &startUrl) const
+    {
+        QUrl current = startUrl;
+        for (int redirect = 0; redirect <= kMaxRemoteImageRedirects; ++redirect) {
+            const QString scheme = current.scheme().toLower();
+            if (scheme != QLatin1String("http") && scheme != QLatin1String("https"))
+                return QByteArray();
+            const QString cacheKey = current.toString();
+            const auto cached = m_remoteImageCache.constFind(cacheKey);
+            if (cached != m_remoteImageCache.constEnd())
+                return cached.value();
+
+            QNetworkRequest request(current);
+            request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                                 QNetworkRequest::ManualRedirectPolicy);
+            request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Eddora/1.6"));
+            request.setRawHeader("Accept", "image/*,*/*;q=0.8");
+
+            QNetworkReply *reply = m_network.get(request);
+            QEventLoop loop;
+            QTimer timeout;
+            timeout.setSingleShot(true);
+            QObject::connect(&timeout, &QTimer::timeout, reply, &QNetworkReply::abort);
+            QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+            QObject::connect(reply, &QNetworkReply::downloadProgress, reply,
+                             [reply](qint64 received, qint64 total) {
+                                 if (received > kMaxRemoteImageBytes
+                                         || (total > 0 && total > kMaxRemoteImageBytes)) {
+                                     reply->abort();
+                                 }
+                             });
+            timeout.start(kRemoteImageTimeoutMs);
+            loop.exec();
+            timeout.stop();
+
+            const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            const QUrl redirectUrl =
+                reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
+            const QNetworkReply::NetworkError error = reply->error();
+            const QByteArray body = reply->readAll();
+            reply->deleteLater();
+
+            if (status >= 300 && status < 400 && redirectUrl.isValid()) {
+                if (redirect == kMaxRemoteImageRedirects)
+                    return QByteArray();
+                current = current.resolved(redirectUrl);
+                continue;
+            }
+            if (error != QNetworkReply::NoError || status < 200 || status >= 300
+                    || body.isEmpty() || body.size() > kMaxRemoteImageBytes) {
+                m_remoteImageCache.insert(cacheKey, QByteArray());
+                return QByteArray();
+            }
+            m_remoteImageCache.insert(cacheKey, body);
+            return body;
+        }
+        return QByteArray();
+    }
+
+    QByteArray imageBytes(const QString &rawUrl, QString *mimeName = nullptr) const
+    {
+        const QUrl url = resolveImageUrl(rawUrl);
+        if (url.isEmpty())
+            return QByteArray();
+        QByteArray data;
+        QString path;
+        if (url.isLocalFile() || url.scheme() == QLatin1String("qrc")) {
+            path = imagePath(rawUrl);
+            if (path.isEmpty())
+                return QByteArray();
+            QFile file(path);
+            if (!file.open(QIODevice::ReadOnly))
+                return QByteArray();
+            data = file.readAll();
+        } else if (url.scheme() == QLatin1String("http")
+                   || url.scheme() == QLatin1String("https")) {
+            data = fetchRemoteImage(url);
+        }
+        if (data.isEmpty())
+            return QByteArray();
+
+        if (mimeName) {
+            QMimeDatabase db;
+            QMimeType type;
+            if (!path.isEmpty())
+                type = db.mimeTypeForFile(path, QMimeDatabase::MatchExtension);
+            if (!type.isValid() || !type.name().startsWith(QLatin1String("image/")))
+                type = db.mimeTypeForData(data);
+            *mimeName = type.name().startsWith(QLatin1String("image/"))
+                            ? type.name()
+                            : QStringLiteral("image/png");
+        }
+        return data;
+    }
+
     QString imageDataUri(const QString &rawUrl) const
     {
-        const QString path = imagePath(rawUrl);
-        if (path.isEmpty())
-            return QString();
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly))
-            return QString();
-        const QByteArray data = file.readAll();
+        QString mime;
+        const QByteArray data = imageBytes(rawUrl, &mime);
         if (data.isEmpty())
             return QString();
-        QMimeDatabase db;
-        QMimeType type = db.mimeTypeForFile(path, QMimeDatabase::MatchExtension);
-        if (!type.name().startsWith(QLatin1String("image/")))
-            type = db.mimeTypeForData(data);
-        const QString mime = type.name().startsWith(QLatin1String("image/"))
-                                 ? type.name()
-                                 : QStringLiteral("image/png");
+        if (mime.isEmpty())
+            mime = QStringLiteral("image/png");
         return QStringLiteral("data:%1;base64,%2")
             .arg(mime, QString::fromLatin1(data.toBase64()));
     }
 
-    QImage loadImageFile(const QString &path) const
+    QImage loadImageData(const QByteArray &data) const
     {
-        if (path.isEmpty())
-            return QImage();
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly))
-            return QImage();
-        const QByteArray data = file.readAll();
         if (data.isEmpty())
             return QImage();
         QImage image;
@@ -535,10 +631,10 @@ public:
 
     QString registerPdfImage(const QString &rawUrl, PdfContext &ctx, int *outW, int *outH) const
     {
-        const QString path = imagePath(rawUrl);
-        if (path.isEmpty())
+        const QByteArray data = imageBytes(rawUrl);
+        if (data.isEmpty())
             return QString();
-        const QImage image = loadImageFile(path);
+        const QImage image = loadImageData(data);
         if (image.isNull())
             return QString();
         int width = image.width();
@@ -1066,6 +1162,8 @@ private:
     Palette p;
     QUrl baseUrl;
     int m_pdfImageMaxWidth = kPdfImageMaxWidth;
+    mutable QNetworkAccessManager m_network;
+    mutable QHash<QString, QByteArray> m_remoteImageCache;
 };
 
 } // namespace
