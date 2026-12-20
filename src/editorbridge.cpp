@@ -12,6 +12,8 @@
 #include <QTextOption>
 #include <QVector>
 
+#include <algorithm>
+
 namespace {
 
 int leadingSpaces(const QString &text)
@@ -239,6 +241,78 @@ QVariantMap EditorBridge::listEnterAction(const QString &line, int cursorColumn)
 QString EditorBridge::toggleTaskInLine(const QString &line) const
 {
     return MarkdownEditing::toggleTaskInLine(line);
+}
+
+QVariantMap EditorBridge::findMatches(const QString &text,
+                                      const QString &query,
+                                      const QString &replacement,
+                                      bool caseSensitive,
+                                      bool wholeWord,
+                                      bool regex) const
+{
+    MarkdownEditing::FindOptions options;
+    options.caseSensitive = caseSensitive;
+    options.wholeWord = wholeWord;
+    options.regex = regex;
+    const MarkdownEditing::FindResult result =
+        MarkdownEditing::findMatches(text, query, replacement, options);
+    QVariantList matches;
+    matches.reserve(result.matches.size());
+    for (const MarkdownEditing::FindMatch &match : result.matches) {
+        QVariantMap entry;
+        entry.insert(QStringLiteral("start"), match.start);
+        entry.insert(QStringLiteral("length"), match.length);
+        entry.insert(QStringLiteral("replacement"), match.replacement);
+        matches.append(entry);
+    }
+    QVariantMap output;
+    output.insert(QStringLiteral("matches"), matches);
+    output.insert(QStringLiteral("error"), result.error);
+    return output;
+}
+
+int EditorBridge::applyReplacements(const QVariantList &replacements)
+{
+    if (!m_document || replacements.isEmpty())
+        return 0;
+    const int documentLength = qMax(0, m_document->characterCount() - 1);
+    struct Edit {
+        int start = 0;
+        int length = 0;
+        QString text;
+    };
+    QVector<Edit> edits;
+    edits.reserve(replacements.size());
+    for (const QVariant &value : replacements) {
+        const QVariantMap map = value.toMap();
+        const int start = map.value(QStringLiteral("start")).toInt();
+        const int length = map.value(QStringLiteral("length")).toInt();
+        if (start < 0 || length < 0 || start + length > documentLength)
+            continue;
+        edits.append({ start, length, map.value(QStringLiteral("text")).toString() });
+    }
+    if (edits.isEmpty())
+        return 0;
+    std::sort(edits.begin(), edits.end(), [](const Edit &left, const Edit &right) {
+        return left.start > right.start;
+    });
+    QTextCursor cursor(m_document);
+    cursor.beginEditBlock();
+    int applied = 0;
+    int lastStart = documentLength + 1;
+    for (const Edit &edit : edits) {
+        // Skip overlapping ranges (searches are non-overlapping, but guard
+        // against callers passing arbitrary ranges).
+        if (edit.start + edit.length > lastStart)
+            continue;
+        cursor.setPosition(edit.start);
+        cursor.setPosition(edit.start + edit.length, QTextCursor::KeepAnchor);
+        cursor.insertText(edit.text);
+        lastStart = edit.start;
+        ++applied;
+    }
+    cursor.endEditBlock();
+    return applied;
 }
 
 bool EditorBridge::eventFilter(QObject *watched, QEvent *event)

@@ -32,6 +32,13 @@ public:
     Q_INVOKABLE int positionForLine(int line) const;
     Q_INVOKABLE QVariantMap listEnterAction(const QString &line, int cursorColumn) const;
     Q_INVOKABLE QString toggleTaskInLine(const QString &line) const;
+    Q_INVOKABLE QVariantMap findMatches(const QString &text,
+                                        const QString &query,
+                                        const QString &replacement,
+                                        bool caseSensitive,
+                                        bool wholeWord,
+                                        bool regex) const;
+    Q_INVOKABLE int applyReplacements(const QVariantList &replacements);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

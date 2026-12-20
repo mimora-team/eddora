@@ -15,6 +15,27 @@ Rectangle {
     property bool prepared: false
     property int cursorLine: 1
     property int cursorColumn: 1
+    property bool findOpen: false
+    property string findQuery: ""
+    property string replaceQuery: ""
+    property bool findCaseSensitive: false
+    property bool findWholeWord: false
+    property bool findRegex: false
+    property var findMatches: []
+    property int findIndex: -1
+    property string findError: ""
+    property bool findSuppressRefresh: false
+    readonly property string findStatus: {
+        if (!findOpen)
+            return "";
+        if (findError.length > 0)
+            return "Invalid regex";
+        if (findQuery.length === 0)
+            return "";
+        if (findMatches.length === 0)
+            return "No matches";
+        return (findIndex >= 0 ? findIndex + 1 : 1) + " of " + findMatches.length;
+    }
 
     readonly property alias editorText: editor.text
     readonly property alias canUndo: editor.canUndo
@@ -36,12 +57,16 @@ Rectangle {
     onFontPxChanged: Editor.setBasePixelSize(fontPx)
     onPaneRtlChanged: Editor.setRtl(paneRtl)
     onVisibleChanged: {
-        if (!visible)
+        if (!visible) {
             releaseFocus();
+            closeFind(false);
+        }
     }
     onReadingModeChanged: {
-        if (readingMode)
+        if (readingMode) {
             releaseFocus();
+            closeFind(false);
+        }
     }
     onLoadingChanged: {
         if (!loading)
@@ -50,6 +75,16 @@ Rectangle {
 
     function loadText(value) {
         loading = true;
+        findOpen = false;
+        findQuery = "";
+        replaceQuery = "";
+        findMatches = [];
+        findIndex = -1;
+        findError = "";
+        if (findField)
+            findField.text = "";
+        if (replaceField)
+            replaceField.text = "";
         editor.text = value;
         editor.cursorPosition = 0;
         editor.deselect();
@@ -148,6 +183,187 @@ Rectangle {
         const info = Editor.cursorLineColumn(editor.cursorPosition);
         cursorLine = info.x;
         cursorColumn = info.y;
+    }
+
+    // -----------------------------------------------------------------------
+    // Find and replace
+    // -----------------------------------------------------------------------
+
+    function revealRange(start) {
+        if (!scroll || !scroll.contentItem)
+            return;
+        const flick = scroll.contentItem;
+        const rect = editor.positionToRectangle(start);
+        const margin = 36;
+        let target = flick.contentY;
+        if (rect.y < flick.contentY + margin)
+            target = rect.y - margin;
+        else if (rect.y + rect.height > flick.contentY + scroll.height - margin)
+            target = rect.y + rect.height - scroll.height + margin;
+        const maxY = Math.max(0, flick.contentHeight - flick.height);
+        target = Math.max(0, Math.min(maxY, target));
+        if (Math.abs(target - flick.contentY) > 0.5) {
+            applyingScroll = true;
+            flick.contentY = target;
+            applyingScroll = false;
+        }
+    }
+
+    function refreshFind(keepSelection, anchor) {
+        if (!findOpen) {
+            findMatches = [];
+            findIndex = -1;
+            findError = "";
+            return;
+        }
+        const result = Editor.findMatches(editor.text, findQuery, replaceQuery,
+                                          findCaseSensitive, findWholeWord, findRegex);
+        findError = result.error || "";
+        findMatches = result.matches || [];
+        if (findMatches.length === 0) {
+            findIndex = -1;
+            return;
+        }
+        if (keepSelection) {
+            const selStart = Math.min(editor.selectionStart, editor.selectionEnd);
+            const selEnd = Math.max(editor.selectionStart, editor.selectionEnd);
+            for (let i = 0; i < findMatches.length; ++i) {
+                const m = findMatches[i];
+                if (m.start === selStart && m.start + m.length === selEnd) {
+                    findIndex = i;
+                    return;
+                }
+            }
+        }
+        const cursor = (anchor !== undefined && anchor !== null) ? anchor : editor.cursorPosition;
+        let index = 0;
+        for (let i = 0; i < findMatches.length; ++i) {
+            if (findMatches[i].start >= cursor) {
+                index = i;
+                break;
+            }
+        }
+        if (findMatches[findMatches.length - 1].start < cursor)
+            index = 0;
+        selectMatch(index);
+    }
+
+    function selectMatch(index) {
+        if (index < 0 || index >= findMatches.length)
+            return;
+        findIndex = index;
+        const m = findMatches[index];
+        editor.select(m.start, m.start + m.length);
+        revealRange(m.start);
+    }
+
+    function openFind(focusReplace) {
+        if (readingMode)
+            return;
+        const selStart = Math.min(editor.selectionStart, editor.selectionEnd);
+        const selEnd = Math.max(editor.selectionStart, editor.selectionEnd);
+        if (selEnd > selStart && selEnd - selStart <= 200) {
+            const selected = editor.text.substring(selStart, selEnd);
+            if (selected.indexOf("\n") < 0) {
+                findQuery = selected;
+                findField.text = selected;
+            }
+        }
+        if (!findOpen) {
+            findOpen = true;
+            findIndex = -1;
+        }
+        refreshFind(true);
+        Qt.callLater(function() {
+            if (focusReplace) {
+                replaceField.forceActiveFocus();
+                replaceField.selectAll();
+            } else {
+                findField.forceActiveFocus();
+                findField.selectAll();
+            }
+        });
+    }
+
+    function closeFind(refocus) {
+        if (!findOpen && findMatches.length === 0)
+            return;
+        findOpen = false;
+        findMatches = [];
+        findIndex = -1;
+        findError = "";
+        if (refocus !== false && !readingMode)
+            Qt.callLater(function() { editor.forceActiveFocus(); });
+    }
+
+    function stepFind(direction) {
+        if (!findOpen) {
+            openFind(false);
+            return;
+        }
+        if (findMatches.length === 0) {
+            refreshFind(false);
+            return;
+        }
+        if (findIndex < 0) {
+            selectMatch(direction >= 0 ? 0 : findMatches.length - 1);
+            return;
+        }
+        const next = (findIndex + direction + findMatches.length) % findMatches.length;
+        selectMatch(next);
+    }
+
+    function findNext() { stepFind(1); }
+    function findPrevious() { stepFind(-1); }
+
+    function toggleFindOption(key) {
+        if (key === "case")
+            findCaseSensitive = !findCaseSensitive;
+        else if (key === "word")
+            findWholeWord = !findWholeWord;
+        else if (key === "regex")
+            findRegex = !findRegex;
+        refreshFind(true);
+    }
+
+    function replaceCurrent() {
+        if (!findOpen || findError.length > 0)
+            return;
+        if (findMatches.length === 0) {
+            refreshFind(false);
+            return;
+        }
+        if (findIndex < 0) {
+            findNext();
+            return;
+        }
+        const m = findMatches[findIndex];
+        const insertAt = m.start + m.replacement.length;
+        findSuppressRefresh = true;
+        Editor.applyReplacements([{ start: m.start, length: m.length, text: m.replacement }]);
+        findSuppressRefresh = false;
+        updateCursorInfo();
+        refreshFind(false, insertAt);
+    }
+
+    function replaceAll() {
+        if (!findOpen || findError.length > 0 || findMatches.length === 0)
+            return;
+        const replacements = [];
+        for (let i = 0; i < findMatches.length; ++i) {
+            const m = findMatches[i];
+            replacements.push({ start: m.start, length: m.length, text: m.replacement });
+        }
+        findSuppressRefresh = true;
+        const applied = Editor.applyReplacements(replacements);
+        findSuppressRefresh = false;
+        updateCursorInfo();
+        refreshFind(false, 0);
+        if (applied > 0) {
+            const win = root.Window.window;
+            if (win && win.showToast !== undefined)
+                win.showToast("Replaced " + applied + (applied === 1 ? " match" : " matches"));
+        }
     }
 
     function handleListEnter() {
@@ -647,7 +863,7 @@ Rectangle {
             persistentSelection: true
             leftPadding: 30
             rightPadding: 30
-            topPadding: 22
+            topPadding: 22 + (root.findOpen ? findPanel.height + 10 : 0)
             bottomPadding: 72
             background: null
             font.family: Theme.proseFont
@@ -683,9 +899,14 @@ Rectangle {
             }
 
             onTextChanged: {
-                if (!root.loading) {
+                // QQuickTextEdit also emits textChanged for selection-only
+                // changes such as find-match highlighting; ignore those so
+                // they never mark the document dirty or recurse into find.
+                if (!root.loading && text !== Doc.text) {
                     Doc.updateText(text);
                     root.textEdited();
+                    if (root.findOpen && !root.findSuppressRefresh)
+                        root.refreshFind(true);
                 }
             }
             onCursorPositionChanged: root.updateCursorInfo()
@@ -701,6 +922,280 @@ Rectangle {
                            && !(event.modifiers & Qt.ControlModifier)) {
                     if (root.handleListEnter())
                         event.accepted = true;
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Find and replace panel
+    // -----------------------------------------------------------------------
+    Rectangle {
+        id: findPanel
+        visible: root.findOpen
+        z: 20
+        anchors.top: scroll.top
+        anchors.right: parent.right
+        anchors.topMargin: 8
+        anchors.rightMargin: 14
+        width: Math.min(560, root.width - 28)
+        height: findColumn.implicitHeight + 20
+        radius: 10
+        color: Theme.surface
+        border.width: 1
+        border.color: Theme.borderStrong
+
+        ColumnLayout {
+            id: findColumn
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 10
+            spacing: 6
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 5
+
+                Icon {
+                    Layout.alignment: Qt.AlignVCenter
+                    name: "search"
+                    size: 14
+                    color: Theme.textMuted
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 60
+                    Layout.preferredHeight: 30
+                    radius: 7
+                    color: Theme.surfaceAlt
+                    border.width: 1
+                    border.color: findField.activeFocus ? Theme.accent : Theme.border
+
+                    Text {
+                        anchors.fill: parent
+                        anchors.leftMargin: 9
+                        anchors.rightMargin: 9
+                        visible: findField.text.length === 0
+                        text: "Find"
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignLeft
+                        LayoutMirroring.enabled: false
+                        font.family: Theme.proseFont
+                        font.pixelSize: 13
+                        color: Theme.textMuted
+                    }
+
+                    TextInput {
+                        id: findField
+                        objectName: "findField"
+                        anchors.fill: parent
+                        anchors.leftMargin: 9
+                        anchors.rightMargin: 9
+                        verticalAlignment: TextInput.AlignVCenter
+                        LayoutMirroring.enabled: false
+                        horizontalAlignment: TextInput.AlignLeft
+                        selectByMouse: true
+                        clip: true
+                        font.family: Theme.proseFont
+                        font.pixelSize: 13
+                        color: Theme.text
+                        selectionColor: Theme.selection
+                        selectedTextColor: Theme.selectionText
+                        onTextEdited: {
+                            root.findQuery = text;
+                            root.refreshFind(false);
+                        }
+                        Keys.onPressed: function(event) {
+                            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                if (event.modifiers & Qt.ShiftModifier)
+                                    root.findPrevious();
+                                else
+                                    root.findNext();
+                                event.accepted = true;
+                            } else if (event.key === Qt.Key_Escape) {
+                                root.closeFind();
+                                event.accepted = true;
+                            }
+                        }
+                    }
+                }
+
+                Repeater {
+                    model: [
+                        { key: "case", label: "Aa", tooltip: "Match case" },
+                        { key: "word", label: "ab", tooltip: "Whole word" },
+                        { key: "regex", label: ".*", tooltip: "Regular expression" }
+                    ]
+                    delegate: Rectangle {
+                        id: findOption
+                        required property var modelData
+                        readonly property bool active: modelData.key === "case" ? root.findCaseSensitive
+                                                      : modelData.key === "word" ? root.findWholeWord
+                                                      : root.findRegex
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: 26
+                        Layout.preferredHeight: 26
+                        radius: 6
+                        color: active ? Theme.accentSoft
+                                      : (optionMouse.containsMouse ? Theme.hover : "transparent")
+                        border.width: active ? 1 : 0
+                        border.color: Theme.accentBorder
+                        Behavior on color { ColorAnimation { duration: 100 } }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: findOption.modelData.label
+                            font.family: Theme.proseFont
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            color: findOption.active ? Theme.accent : Theme.textSecondary
+                        }
+
+                        MouseArea {
+                            id: optionMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.toggleFindOption(findOption.modelData.key)
+                        }
+
+                        AppToolTip {
+                            anchorItem: findOption
+                            hovered: optionMouse.containsMouse
+                            text: findOption.modelData.tooltip
+                            delay: 500
+                        }
+                    }
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: findPanel.width >= 400
+                    Layout.preferredWidth: 62
+                    text: root.findStatus
+                    elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignRight
+                    LayoutMirroring.enabled: false
+                    font.family: Theme.proseFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: root.findError.length > 0 ? Theme.danger : Theme.textMuted
+                }
+
+                IconButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 6
+                    icon: "chevron-down"
+                    iconRotation: 180
+                    enabled: root.findMatches.length > 0 && root.findError.length === 0
+                    tooltip: "Previous match  ·  Shift+Enter"
+                    onClicked: root.findPrevious()
+                }
+                IconButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 6
+                    icon: "chevron-down"
+                    enabled: root.findMatches.length > 0 && root.findError.length === 0
+                    tooltip: "Next match  ·  Enter"
+                    onClicked: root.findNext()
+                }
+                IconButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 6
+                    icon: "x"
+                    tooltip: "Close find  ·  Esc"
+                    onClicked: root.closeFind()
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 5
+
+                Icon {
+                    Layout.alignment: Qt.AlignVCenter
+                    name: "arrow-right-left"
+                    size: 14
+                    color: Theme.textMuted
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 60
+                    Layout.preferredHeight: 30
+                    radius: 7
+                    color: Theme.surfaceAlt
+                    border.width: 1
+                    border.color: replaceField.activeFocus ? Theme.accent : Theme.border
+
+                    Text {
+                        anchors.fill: parent
+                        anchors.leftMargin: 9
+                        anchors.rightMargin: 9
+                        visible: replaceField.text.length === 0
+                        text: "Replace"
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignLeft
+                        LayoutMirroring.enabled: false
+                        font.family: Theme.proseFont
+                        font.pixelSize: 13
+                        color: Theme.textMuted
+                    }
+
+                    TextInput {
+                        id: replaceField
+                        objectName: "replaceField"
+                        anchors.fill: parent
+                        anchors.leftMargin: 9
+                        anchors.rightMargin: 9
+                        verticalAlignment: TextInput.AlignVCenter
+                        LayoutMirroring.enabled: false
+                        horizontalAlignment: TextInput.AlignLeft
+                        selectByMouse: true
+                        clip: true
+                        font.family: Theme.proseFont
+                        font.pixelSize: 13
+                        color: Theme.text
+                        selectionColor: Theme.selection
+                        selectedTextColor: Theme.selectionText
+                        onTextEdited: {
+                            root.replaceQuery = text;
+                            if (root.findOpen)
+                                root.refreshFind(true);
+                        }
+                        Keys.onPressed: function(event) {
+                            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                root.replaceCurrent();
+                                event.accepted = true;
+                            } else if (event.key === Qt.Key_Escape) {
+                                root.closeFind();
+                                event.accepted = true;
+                            }
+                        }
+                    }
+                }
+
+                AppButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    label: "Replace"
+                    implicitHeight: 28
+                    enabled: root.findMatches.length > 0 && root.findError.length === 0
+                    onClicked: root.replaceCurrent()
+                }
+                AppButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    label: "Replace all"
+                    implicitHeight: 28
+                    enabled: root.findMatches.length > 0 && root.findError.length === 0
+                    onClicked: root.replaceAll()
                 }
             }
         }

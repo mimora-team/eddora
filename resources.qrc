@@ -44,6 +44,7 @@
     <file alias="icons/restore.svg">resources/icons/restore.svg</file>
     <file alias="icons/rotate-ccw.svg">resources/icons/rotate-ccw.svg</file>
     <file alias="icons/save.svg">resources/icons/save.svg</file>
+    <file alias="icons/search.svg">resources/icons/search.svg</file>
     <file alias="icons/sparkles.svg">resources/icons/sparkles.svg</file>
     <file alias="icons/square-code.svg">resources/icons/square-code.svg</file>
     <file alias="icons/square-pen.svg">resources/icons/square-pen.svg</file>
