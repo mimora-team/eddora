@@ -10,13 +10,18 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextLayout>
 
 #include "appcontroller.h"
 #include "documentcontroller.h"
 #include "documentexporter.h"
 #include "markdownediting.h"
+#include "markdownhighlighter.h"
 #include "markdownparser.h"
 #include "previewmodel.h"
+#include "spellchecker.h"
 
 namespace {
 
@@ -1090,6 +1095,73 @@ private slots:
         QVERIFY(pdf.contains("startxref"));
         QVERIFY(pdf.size() > 2000);
         QVERIFY(pdf.contains("/Subtype /Image"));
+    }
+
+    void spellingDictionaryAndProtectedRanges()
+    {
+        SpellChecker checker;
+        QVERIFY(checker.isCorrect(QStringLiteral("hello")));
+        QVERIFY(checker.isCorrect(QStringLiteral("Markdown")));
+        QVERIFY(checker.isCorrect(QStringLiteral("don't")));
+        QVERIFY(checker.isCorrect(QStringLiteral("Eddora")));
+        QVERIFY(!checker.isCorrect(QStringLiteral("tset")));
+        QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
+
+        const QString sample =
+            QStringLiteral("A tset in `tset` and [link](https://tset.example) and قلم.");
+        const int codeStart = sample.indexOf(QStringLiteral("`tset`")) + 1;
+        const int linkStart = sample.indexOf(QStringLiteral("https://tset.example"));
+        const int linkLength = int(QStringLiteral("https://tset.example").size());
+        const QVector<SpellChecker::Issue> issues = checker.findIssues(
+            sample, 0, -1,
+            { { codeStart, codeStart + 4 },
+              { linkStart, linkStart + linkLength } });
+        QStringList issueWords;
+        for (const SpellChecker::Issue &issue : issues)
+            issueWords.append(issue.word);
+        QVERIFY2(issues.size() == 1, qPrintable(issueWords.join(QStringLiteral(","))));
+        QCOMPARE(issues.first().word, QStringLiteral("tset"));
+
+        QTextDocument document;
+        MarkdownHighlighter highlighter(&document);
+        document.setPlainText(QStringLiteral(
+            "# Good heading\n\n"
+            "A tset with `wrongg` and [link](https://exmple.com/bad) and **boldd**.\n\n"
+            "```js\n"
+            "const wrongg = 1;\n"
+            "```\n"));
+        highlighter.rehighlight();
+        QCOMPARE(highlighter.spellingIssueCount(), 2);
+
+        highlighter.setSpellCheckEnabled(false);
+        highlighter.rehighlight();
+        QCOMPARE(highlighter.spellingIssueCount(), 0);
+    }
+
+    void sampleDocumentsAreSpellClean()
+    {
+        for (const QString &name : { QStringLiteral("welcome-en.md"),
+                                     QStringLiteral("welcome-ar.md") }) {
+            QFile file(examplePath(name));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QTextDocument document;
+            MarkdownHighlighter highlighter(&document);
+            document.setPlainText(QString::fromUtf8(file.readAll()));
+            highlighter.rehighlight();
+            if (highlighter.spellingIssueCount() != 0) {
+                // Report where the unexpected flags are for quick diagnosis.
+                QStringList flagged;
+                for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
+                    for (const QTextLayout::FormatRange &range : block.layout()->formats()) {
+                        if (range.format.boolProperty(QTextFormat::UserProperty + 1))
+                            flagged.append(block.text().mid(range.start, range.length));
+                    }
+                }
+                QVERIFY2(false, qPrintable(name + QStringLiteral(": ")
+                                           + QString::fromLatin1(
+                                               flagged.join(QStringLiteral(",")).toUtf8().toHex())));
+            }
+        }
     }
 
     void exportPdfFetchesExternalImages()

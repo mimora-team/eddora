@@ -1,7 +1,11 @@
 #include "markdownhighlighter.h"
 
 #include <QRegularExpression>
+#include <QTextBlock>
 #include <QTextDocument>
+#include <QTextFormat>
+#include <QTextLayout>
+#include <QTimer>
 
 namespace {
 
@@ -151,6 +155,48 @@ void MarkdownHighlighter::setBasePixelSize(int pixelSize)
     rehighlight();
 }
 
+void MarkdownHighlighter::setSpellCheckEnabled(bool enabled)
+{
+    if (m_spellCheckEnabled == enabled)
+        return;
+    m_spellCheckEnabled = enabled;
+    rehighlight();
+    queueSpellingCount();
+}
+
+int MarkdownHighlighter::spellingIssueCount() const
+{
+    if (!m_spellCheckEnabled || !document())
+        return 0;
+    int count = 0;
+    for (QTextBlock block = document()->begin(); block.isValid(); block = block.next()) {
+        const QTextLayout *layout = block.layout();
+        if (!layout)
+            continue;
+        const QList<QTextLayout::FormatRange> ranges = layout->formats();
+        for (const QTextLayout::FormatRange &range : ranges) {
+            if (range.format.boolProperty(QTextFormat::UserProperty + 1))
+                ++count;
+        }
+    }
+    return count;
+}
+
+void MarkdownHighlighter::queueSpellingCount()
+{
+    if (m_spellingNotifyScheduled)
+        return;
+    m_spellingNotifyScheduled = true;
+    QTimer::singleShot(0, this, [this]() {
+        m_spellingNotifyScheduled = false;
+        const int count = spellingIssueCount();
+        if (count != m_lastSpellingCount) {
+            m_lastSpellingCount = count;
+            emit spellingCountChanged(count);
+        }
+    });
+}
+
 void MarkdownHighlighter::setPixelSize(QTextCharFormat &format, qreal pixelSize) const
 {
     format.setProperty(QTextFormat::FontPixelSize, pixelSize);
@@ -170,6 +216,7 @@ void MarkdownHighlighter::applyPalette()
     const QColor codeBlockText = colorFrom(m_palette, QStringLiteral("codeBlockText"), QStringLiteral("#F3F0E7"));
     const QColor codeBlockMuted = colorFrom(m_palette, QStringLiteral("codeBlockMuted"), QStringLiteral("#8FA7BA"));
     const QColor codeBlockGold = colorFrom(m_palette, QStringLiteral("codeBlockGold"), QStringLiteral("#D4AF37"));
+    const QColor danger = colorFrom(m_palette, QStringLiteral("danger"), QStringLiteral("#F08A85"));
 
     static const qreal headingScale[6] = { 1.68, 1.42, 1.24, 1.12, 1.04, 1.0 };
     static const int headingWeight[6] = {
@@ -244,16 +291,70 @@ void MarkdownHighlighter::applyPalette()
     m_task = QTextCharFormat();
     m_task.setForeground(marker);
     m_task.setFontWeight(QFont::Bold);
+
+    m_spelling = QTextCharFormat();
+    m_spelling.setFontUnderline(true);
+    m_spelling.setUnderlineColor(danger);
+    m_spelling.setProperty(QTextFormat::UserProperty + 1, true);
 }
 
 void MarkdownHighlighter::formatRange(int start, int length, const QTextCharFormat &format)
 {
+    if (start < 0 || length <= 0 || m_pendingFormats.isEmpty())
+        return;
+    const int end = qMin(start + length, m_pendingFormats.size());
+    for (int i = qMax(0, start); i < end; ++i)
+        m_pendingFormats[i].merge(format);
+}
+
+void MarkdownHighlighter::protectRange(int start, int length)
+{
     if (start < 0 || length <= 0)
         return;
-    setFormat(start, length, format);
+    m_protectedRanges.append({ start, start + length });
+}
+
+void MarkdownHighlighter::flushFormats()
+{
+    const int n = m_pendingFormats.size();
+    int i = 0;
+    while (i < n) {
+        const QTextCharFormat format = m_pendingFormats.at(i);
+        if (format.properties().isEmpty()) {
+            ++i;
+            continue;
+        }
+        int j = i + 1;
+        while (j < n && m_pendingFormats.at(j) == format)
+            ++j;
+        setFormat(i, j - i, format);
+        i = j;
+    }
+}
+
+void MarkdownHighlighter::applySpelling(const QString &text)
+{
+    if (!m_spellCheckEnabled || text.isEmpty())
+        return;
+    const QVector<SpellChecker::Issue> issues =
+        m_spellChecker.findIssues(text, 0, text.size(), m_protectedRanges);
+    for (const SpellChecker::Issue &issue : issues)
+        formatRange(issue.start, issue.length, m_spelling);
 }
 
 void MarkdownHighlighter::highlightBlock(const QString &text)
+{
+    m_pendingFormats = QVector<QTextCharFormat>(text.size());
+    m_protectedRanges.clear();
+    m_blockIsCode = false;
+    highlightBlockContent(text);
+    if (!m_blockIsCode && m_spellCheckEnabled)
+        applySpelling(text);
+    flushFormats();
+    queueSpellingCount();
+}
+
+void MarkdownHighlighter::highlightBlockContent(const QString &text)
 {
     const int n = text.size();
     const int previous = previousBlockState();
@@ -265,6 +366,7 @@ void MarkdownHighlighter::highlightBlock(const QString &text)
 
     // Inside a fenced code block.
     if (previous == 1 || previous == 2) {
+        m_blockIsCode = true;
         const QChar fenceChar = previous == 1 ? QLatin1Char('`') : QLatin1Char('~');
         if (isClosingFence(text, fenceChar)) {
             formatRange(0, n, m_fenceLine);
@@ -284,6 +386,7 @@ void MarkdownHighlighter::highlightBlock(const QString &text)
             const QString info = text.mid(runStart + runLength).trimmed();
             const bool looksLikeOpening = fenceChar != QLatin1Char('`') || !info.contains(QLatin1Char('`'));
             if (looksLikeOpening) {
+                m_blockIsCode = true;
                 formatRange(0, runStart + runLength, m_fenceLine);
                 if (runStart + runLength < n)
                     formatRange(runStart + runLength, n - (runStart + runLength), m_fenceInfo);
@@ -396,8 +499,10 @@ void MarkdownHighlighter::highlightInline(const QString &text, int start)
             if (close >= 0) {
                 formatRange(i + run, close - (i + run), m_inlineCode);
                 formatRange(close, run, m_syntax);
+                protectRange(i, close + run - i);
                 i = close + run;
             } else {
+                protectRange(i, n - i);
                 i += run;
             }
             continue;
@@ -418,6 +523,7 @@ void MarkdownHighlighter::highlightInline(const QString &text, int start)
                 formatRange(labelStart + labelLen + 1, 1, m_syntax); // '('
                 const int urlStart = base + m.capturedStart(2);
                 formatRange(urlStart, m.capturedLength(2), m_link);
+                protectRange(urlStart, m.capturedLength(2));
                 const int total = (isImage ? 1 : 0) + m.capturedLength();
                 formatRange(i + total - 1, 1, m_syntax);          // ')'
                 i += total;

@@ -681,6 +681,7 @@ Rectangle {
         Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
         Editor.setBasePixelSize(fontPx);
         Editor.setRtl(paneRtl);
+        Editor.setSpellCheck(App.spellCheck);
         loading = wasLoading;
         updateCursorInfo();
     }
@@ -1058,6 +1059,30 @@ Rectangle {
                     enabled: root.canRedo
                     tooltip: "Redo  ·  Ctrl+Y"
                     onClicked: root.applyCommand("redo")
+                }
+
+                Item {
+                    width: 7
+                    height: 26
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 1
+                        height: 17
+                        color: Theme.border
+                    }
+                }
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "spell-check"
+                    active: App.spellCheck
+                    showActive: App.spellCheck
+                    tooltip: App.spellCheck ? "Spell check is on (click to turn off)"
+                                            : "Spell check is off (click to turn on)"
+                    onClicked: App.toggleSpellCheck()
                 }
             }
         }
@@ -1453,6 +1478,13 @@ Rectangle {
         function onContentYChanged() {
             if (!root.applyingScroll && !root.loading)
                 root.userScrolled();
+        }
+    }
+
+    Connections {
+        target: App
+        function onSpellCheckChanged() {
+            Editor.setSpellCheck(App.spellCheck);
         }
     }
 }

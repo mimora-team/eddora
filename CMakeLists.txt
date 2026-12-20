@@ -77,6 +77,8 @@ qt_add_executable(eddora WIN32
     src/markdownhighlighter.cpp
     src/editorbridge.h
     src/editorbridge.cpp
+    src/spellchecker.h
+    src/spellchecker.cpp
     resources.qrc
 )
 
@@ -170,6 +172,10 @@ if(BUILD_TESTING)
         src/mermaidrenderer.cpp
         src/previewmodel.h
         src/previewmodel.cpp
+        src/markdownhighlighter.h
+        src/markdownhighlighter.cpp
+        src/spellchecker.h
+        src/spellchecker.cpp
         resources.qrc
     )
     target_include_directories(tst_markdown PRIVATE src)

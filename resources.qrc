@@ -46,6 +46,7 @@
     <file alias="icons/save.svg">resources/icons/save.svg</file>
     <file alias="icons/search.svg">resources/icons/search.svg</file>
     <file alias="icons/sparkles.svg">resources/icons/sparkles.svg</file>
+    <file alias="icons/spell-check.svg">resources/icons/spell-check.svg</file>
     <file alias="icons/square-code.svg">resources/icons/square-code.svg</file>
     <file alias="icons/square-pen.svg">resources/icons/square-pen.svg</file>
     <file alias="icons/square.svg">resources/icons/square.svg</file>
@@ -81,6 +82,11 @@
     <file alias="licenses/beautiful-mermaid-MIT.txt">resources/vendor/beautiful-mermaid.LICENSE.txt</file>
     <file alias="licenses/elkjs-EPL-2.0.md">resources/vendor/elkjs.LICENSE.md</file>
     <file alias="licenses/entities-BSD-2-Clause.txt">resources/vendor/entities.LICENSE.txt</file>
+    <file alias="dictionaries/en.txt">resources/dictionaries/en.txt</file>
+    <file alias="dictionaries/ar.txt">resources/dictionaries/ar.txt</file>
+    <file alias="licenses/spellcheck-en-UNLICENSE.txt">resources/dictionaries/en-UNLICENSE.txt</file>
+    <file alias="licenses/spellcheck-ar-COPYING.txt">resources/dictionaries/ar-COPYING.txt</file>
+    <file alias="licenses/spellcheck-ar-AUTHORS.txt">resources/dictionaries/ar-AUTHORS.txt</file>
   </qresource>
 </RCC>
 

@@ -950,6 +950,16 @@ Window {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter
+                    visible: App.viewMode !== "preview" && App.spellCheck && Editor.spellingCount > 0
+                    text: "·  " + Editor.spellingCount + (Editor.spellingCount === 1 ? " typo" : " typos")
+                    font.family: Theme.proseFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Theme.danger
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignVCenter
                     text: "·"
                     font.family: Theme.proseFont
                     font.pixelSize: 12
@@ -1569,7 +1579,7 @@ Window {
 
                     Text {
                         width: parent.width
-                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0)."
+                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0). Spell checking uses the public-domain english-words list and the Hunspell Arabic dictionary (GPL-2.0 / LGPL-2.1 / MPL-1.1)."
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false

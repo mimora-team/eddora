@@ -121,8 +121,10 @@ void EditorBridge::attach(QQuickTextDocument *quickDocument, const QVariantMap &
     }
     if (m_document)
         disconnect(m_document, nullptr, this, nullptr);
-    if (m_highlighter)
+    if (m_highlighter) {
+        disconnect(m_highlighter.data(), nullptr, this, nullptr);
         delete m_highlighter.data();
+    }
     m_directionTimer.stop();
     m_document = quickDocument ? quickDocument->textDocument() : nullptr;
     m_hasPendingChange = false;
@@ -162,6 +164,18 @@ void EditorBridge::attach(QQuickTextDocument *quickDocument, const QVariantMap &
     m_highlighter = new MarkdownHighlighter(m_document);
     m_highlighter->setMonoFamily(monoFamily);
     m_highlighter->setPalette(palette);
+    m_highlighter->setSpellCheckEnabled(m_spellCheckEnabled);
+    connect(m_highlighter.data(), &MarkdownHighlighter::spellingCountChanged,
+            this, [this](int count) {
+                if (m_spellingCount == count)
+                    return;
+                m_spellingCount = count;
+                emit spellingCountChanged();
+            });
+    if (m_spellingCount != 0) {
+        m_spellingCount = 0;
+        emit spellingCountChanged();
+    }
     applyDirection();
     queueDirectionUpdate(true);
 }
@@ -188,6 +202,13 @@ void EditorBridge::setBasePixelSize(int pixelSize)
 {
     if (m_highlighter)
         m_highlighter->setBasePixelSize(pixelSize);
+}
+
+void EditorBridge::setSpellCheck(bool enabled)
+{
+    m_spellCheckEnabled = enabled;
+    if (m_highlighter)
+        m_highlighter->setSpellCheckEnabled(enabled);
 }
 
 void EditorBridge::refreshLayout()

@@ -45,6 +45,7 @@ AppController::AppController(QObject *parent)
     m_fontSize = qBound(kMinFontSize, settings->value(QStringLiteral("fontSize"), 15).toInt(), kMaxFontSize);
     m_editorWrap = settings->value(QStringLiteral("editorWrap"), true).toBool();
     m_syncScroll = settings->value(QStringLiteral("syncScroll"), false).toBool();
+    m_spellCheck = settings->value(QStringLiteral("spellCheck"), true).toBool();
 }
 
 void AppController::setDark(bool value)
@@ -106,6 +107,15 @@ void AppController::setSyncScroll(bool sync)
     emit syncScrollChanged();
 }
 
+void AppController::setSpellCheck(bool enabled)
+{
+    if (m_spellCheck == enabled)
+        return;
+    m_spellCheck = enabled;
+    makeSettings()->setValue(QStringLiteral("spellCheck"), m_spellCheck);
+    emit spellCheckChanged();
+}
+
 void AppController::toggleTheme()
 {
     setDark(!m_dark);
@@ -134,6 +144,11 @@ void AppController::toggleWrap()
 void AppController::toggleSyncScroll()
 {
     setSyncScroll(!m_syncScroll);
+}
+
+void AppController::toggleSpellCheck()
+{
+    setSpellCheck(!m_spellCheck);
 }
 
 QString AppController::iconSource(const QString &name, const QColor &color) const
