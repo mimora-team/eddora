@@ -56,11 +56,12 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
 - **A comfortable editor**
   - Live Markdown styling in both Write and Split modes: Markdown markers stay visible while headings scale to their preview hierarchy, bold/italic/strikethrough render inline, links and inline code are styled, and fenced code blocks appear on dark Nordic code cards.
   - Formatting toolbar with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, and Redo.
+  - Advanced find and replace (`Ctrl+F`, `Ctrl+H`): match case, whole word and regular-expression toggles, live match count, previous/next navigation with wrap-around, replace current, replace all, regex capture replacements (`$1`, `${name}`, `$&`, `$$`) and `Esc` to close.
   - Markdown lists continue naturally on Enter: bullet, numbered and task items start the next line at the same indentation and level (numbered items increment, tasks start unchecked); pressing Enter on an empty list item removes its marker and returns to a normal line.
   - Task checkboxes in the preview are clickable and toggle the matching `- [ ]` / `- [x]` marker in the Markdown source.
   - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
   - Toggleable scroll sync in the editor and preview headers keeps both panes at the same relative scroll position while you scroll either one; the preference is remembered between sessions.
-  - A **Keyboard shortcuts** reference in the title-bar menu (also opened with `F1` or `Ctrl+/`) lists every shortcut by document, view, heading and formatting group.
+  - A **Keyboard shortcuts** reference in the title-bar menu (also opened with `F1` or `Ctrl+/`) lists every shortcut by document, find and replace, view, heading and formatting group.
   - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
   - Tooltips are aligned to the centre of their controls and flip above controls near the bottom edge.
 - **Export to HTML and PDF**
@@ -137,7 +138,7 @@ Copy-Item -Recurse resources\samples build\examples -Force
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt Test suite covers multi-tab document state and switching, last-session tab persistence/restore, Markdown block/inline parsing, HTML escaping, URL sanitization, editor list continuation and checklist toggling, code-block LTR output and syntax highlighting, offline Mermaid SVG rendering and fallback, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, example document loading from files, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
+The Qt Test suite covers multi-tab document state and switching, last-session tab persistence/restore, Markdown block/inline parsing, HTML escaping, URL sanitization, editor list continuation and checklist toggling, find/replace literal and regular-expression matching with capture replacements, code-block LTR output and syntax highlighting, offline Mermaid SVG rendering and fallback, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, example document loading from files, save/load round-trips, and self-contained HTML/PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
@@ -169,6 +170,9 @@ Starting `eddora` without a file restores the tabs from the last session. For ex
 | Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
 | Save / Save as | `Ctrl+S` / `Ctrl+Shift+S` |
 | Export HTML / PDF | `Ctrl+Shift+H` / `Ctrl+Shift+P` |
+| Find and replace / Replace | `Ctrl+F` / `Ctrl+H` |
+| Next / previous match | `Enter` / `Shift+Enter` in the find panel, or `F3` / `Shift+F3` |
+| Close find panel | `Esc` |
 | Quit | `Ctrl+Q` |
 | Bold | `Ctrl+B` |
 | Italic | `Ctrl+I` |
@@ -227,7 +231,7 @@ src/
   appcontroller.*          Persisted preferences, clipboard, URL opening
   documentcontroller.*     Multi-tab document state, session persistence, file I/O, recents, stats, auto-RTL
   documentexporter.*       Self-contained HTML and PDF export
-  markdownediting.*        List Enter continuation and task toggle helpers
+  markdownediting.*        List Enter continuation, task toggle and find/replace helpers
   markdownparser.*         Markdown block/inline parser + code syntax highlighter
   mermaidrenderer.*        Offline Mermaid-to-SVG renderer on QJSEngine
   markdownhighlighter.*    Editor QSyntaxHighlighter
@@ -324,6 +328,7 @@ python -m http.server 8000 --directory site
 - **Editor highlighting and code blocks:** `EditorBridge` receives the QML `TextArea`'s `QTextDocument` and installs a `QSyntaxHighlighter`. It also applies left-to-right block formatting to fenced code lines so they render LTR and left-aligned even inside an RTL editor paragraph. Formatting commands operate on plain text ranges and keep the Markdown source portable.
 - **Pane direction and scrollbars:** the editor-header pill switches `App.editorDirectionMode` between `auto`, `rtl`, and `ltr`; the preview has no direction control and derives each block's direction from the parser output while its empty state follows `Theme.previewRtl = Doc.autoRtl`. `EditorBridge` applies the matching `QTextOption` direction and explicit block-level direction/alignment to every paragraph, and overrides fenced code block lines to LTR/left-aligned block formats; the editor `TextArea` opts out of `LayoutMirroring` and uses explicit left/right alignment. The preview uses a Flickable with explicit `contentHeight`, and the editor's custom `AppScrollBar`s are bound to the full ScrollView viewport. Scroll sync is a persisted `App.syncScroll` preference; scrolling either pane emits `userScrolled()` and the other pane applies the same normalized scroll ratio.
 - **Nordic palette and contrast:** icons are rasterized as tinted SVG data URLs (rather than shader colorization) so every toolbar, menu, theme and caption glyph uses the active foreground color in both themes; preview links use a deeper Nordic blue for stronger contrast on the ivory paper; active pane toggles use a deep blue surface with rune-gold foreground in the dark theme.
+- **Find and replace:** `MarkdownEditing::findMatches` computes non-overlapping literal or regular-expression matches with case-sensitive, whole-word and regex options, and expands regex replacement templates (`$1`…`$99`, `${name}`, `$&`, `$$`, `\n`, `\t`, `\\`). `EditorBridge::applyReplacements` applies one or many edits in a single `QTextCursor` edit block so undo stays atomic. `EditorPane` hosts the floating find/replace panel over the top of the Write pane with live match counts, wrap-around navigation and match highlighting via the editor selection.
 - **Export:** `DocumentExporter` reuses `MarkdownParser` so exported documents inherit the same safe inline HTML, syntax highlighting and per-block direction metadata as the live preview. HTML exports embed local images as base64 data URIs with inline paper styling; PDF exports render through `QTextDocument` and `QPdfWriter` on A4 pages with the bundled fonts.
 - **Tooltips and window state:** all custom tooltips go through `AppToolTip`, which centres the popup on its control and flips it above when near the bottom of the window. `AppController` persists the last windowed size and maximized state in `QSettings` and restores them on startup.
 - **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
