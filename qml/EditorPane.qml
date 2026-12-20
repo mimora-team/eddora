@@ -602,11 +602,249 @@ Rectangle {
     }
 
     // -----------------------------------------------------------------------
+    // Formatting bar (top of the Write pane)
+    // -----------------------------------------------------------------------
+    Rectangle {
+        id: formatBar
+        anchors.top: paneHeader.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 38
+        color: "transparent"
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: Theme.border
+            opacity: 0.55
+        }
+
+        Flickable {
+            id: formatFlick
+            anchors.fill: parent
+            clip: true
+            contentWidth: Math.max(width, formatRow.implicitWidth + 16)
+            contentHeight: height
+            boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.HorizontalFlick
+            interactive: contentWidth > width
+
+            ScrollBar.horizontal: AppScrollBar {
+                policy: formatFlick.contentWidth > formatFlick.width + 1 ? ScrollBar.AsNeeded
+                                                                        : ScrollBar.AlwaysOff
+                barColor: Theme.scrollbar
+                activeColor: Theme.accent
+            }
+
+            Row {
+                id: formatRow
+                x: Math.max(8, Math.round((formatFlick.width - formatRow.implicitWidth) / 2))
+                y: Math.round((formatFlick.height - height) / 2)
+                height: 26
+                spacing: 1
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "heading-1"
+                    tooltip: "Heading 1  ·  Ctrl+1"
+                    onClicked: root.applyCommand("heading1")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "heading-2"
+                    tooltip: "Heading 2  ·  Ctrl+2"
+                    onClicked: root.applyCommand("heading2")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "heading-3"
+                    tooltip: "Heading 3  ·  Ctrl+3"
+                    onClicked: root.applyCommand("heading3")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "heading-4"
+                    tooltip: "Heading 4  ·  Ctrl+4"
+                    onClicked: root.applyCommand("heading4")
+                }
+
+                Item {
+                    width: 7
+                    height: 26
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 1
+                        height: 17
+                        color: Theme.border
+                    }
+                }
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "bold"
+                    tooltip: "Bold  ·  Ctrl+B"
+                    onClicked: root.applyCommand("bold")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "italic"
+                    tooltip: "Italic  ·  Ctrl+I"
+                    onClicked: root.applyCommand("italic")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "strikethrough"
+                    tooltip: "Strikethrough"
+                    onClicked: root.applyCommand("strike")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "code"
+                    tooltip: "Inline code  ·  Ctrl+E"
+                    onClicked: root.applyCommand("inlineCode")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "square-code"
+                    tooltip: "Code block  ·  Ctrl+Shift+E"
+                    onClicked: root.applyCommand("codeblock")
+                }
+
+                Item {
+                    width: 7
+                    height: 26
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 1
+                        height: 17
+                        color: Theme.border
+                    }
+                }
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "text-quote"
+                    tooltip: "Quote"
+                    onClicked: root.applyCommand("quote")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "list"
+                    tooltip: "Bulleted list"
+                    onClicked: root.applyCommand("bullet")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "list-ordered"
+                    tooltip: "Numbered list"
+                    onClicked: root.applyCommand("ordered")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "list-todo"
+                    tooltip: "Task list"
+                    onClicked: root.applyCommand("task")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "link"
+                    tooltip: "Link  ·  Ctrl+K"
+                    onClicked: root.applyCommand("link")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "table"
+                    tooltip: "Insert table"
+                    onClicked: root.applyCommand("table")
+                }
+
+                Item {
+                    width: 7
+                    height: 26
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 1
+                        height: 17
+                        color: Theme.border
+                    }
+                }
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "undo-2"
+                    enabled: root.canUndo
+                    tooltip: "Undo  ·  Ctrl+Z"
+                    onClicked: root.applyCommand("undo")
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "redo-2"
+                    enabled: root.canRedo
+                    tooltip: "Redo  ·  Ctrl+Y"
+                    onClicked: root.applyCommand("redo")
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
     // Editor
     // -----------------------------------------------------------------------
     ScrollView {
         id: scroll
-        anchors.top: paneHeader.bottom
+        anchors.top: formatBar.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
