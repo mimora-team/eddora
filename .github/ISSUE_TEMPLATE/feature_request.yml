@@ -1,0 +1,72 @@
+name: Feature request
+description: Propose a concrete improvement or new capability for Eddora.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea to improve Eddora. For open-ended ideas and voting, visit [Ideas Discussions](https://github.com/mimora-team/eddora/discussions/categories/ideas). Use this form for a concrete, actionable proposal.
+
+        Please write in English if you can; requests in Arabic or Persian are welcome too. Search existing issues and Discussions first to avoid duplicates.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and Discussions for this request.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the change you would like to see. Mockups, examples, or sample Markdown are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Describe other approaches or workarounds you have tried.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Eddora would this change affect?
+      options:
+        - Editor
+        - Live preview
+        - Mermaid diagrams
+        - Code blocks
+        - RTL/LTR and direction
+        - Tabs, files and sessions
+        - Export (HTML/PDF)
+        - Theme and fonts
+        - Installation and packaging
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Optional. Add screenshots, links, or anything else that helps explain the request.
+    validations:
+      required: false
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to help implement or test this change.
+          required: false
