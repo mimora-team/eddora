@@ -46,6 +46,12 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   toolbar row into a compact formatting bar at the top of the Write pane, giving
   the document more vertical room; file actions remain in the title-bar menu
   and their keyboard shortcuts.
+- Relicensed Eddora application code under the GNU General Public License,
+  version 3 or later (`GPL-3.0-or-later`), with a separate brand and trademark
+  policy in `TRADEMARK.md` covering the Eddora name, logo and visual identity.
+  Updated the README, About dialog notice, website, installer and AppStream
+  metadata, release workflow text and Product Hunt launch package for the
+  open-source positioning.
 
 ### Fixed
 

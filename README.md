@@ -29,6 +29,8 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
 
 ## Highlights
 
+- **Free and open source**
+  - Eddora's application code is free software under the **GNU General Public License, version 3 or later** (`GPL-3.0-or-later`). See [`LICENSE`](LICENSE). The Eddora name, logo and visual identity are Mimora Team brand assets covered by [`TRADEMARK.md`](TRADEMARK.md).
 - **First-class RTL support**
   - A clickable **RTL** / **LTR** pill in the editor header switches only the editor pane direction without changing the rest of the application. The preview always follows the document's automatically detected direction and is not manually overridable.
   - Preview direction is detected per block/paragraph from its first strong directional letter, so an Arabic heading or paragraph can render right-to-left next to an English paragraph or list item in the same document. Lists, quotes, and tables follow their own detected direction while code blocks stay left-to-right.
@@ -228,9 +230,10 @@ flowchart LR
 
 ```text
 AGENTS.md                  Contributor and agent guide (Git workflow + brand rules)
+LICENSE                    GNU GPL v3.0 or later (application code)
+TRADEMARK.md               Eddora brand and trademark policy
 CHANGELOG.md               Release history and change notes
 CMakeLists.txt
-LICENSE                    Copyright (c) 2026 Mimora Team. All rights reserved.
 src/
   main.cpp                 App bootstrap, font loading, window icon, CLI, QML engine
   appcontroller.*          Persisted preferences, clipboard, URL opening
@@ -348,10 +351,17 @@ python -m http.server 8000 --directory site
 
 ## Copyright and licenses
 
-**Eddora — Copyright © 2026 Mimora Team (https://mimora.dev). All rights reserved.**
+**Eddora — Copyright © 2026 Mimora Team (https://mimora.dev).**
 
-Eddora is designed and maintained by [Mimora Team](https://mimora.dev). See [`LICENSE`](LICENSE) for the full copyright notice. Mimora brand assets are taken from the official [Mimora website repository](https://github.com/mimora-team/website) without redrawing.
+Eddora is designed and maintained by [Mimora Team](https://mimora.dev).
 
+Eddora's application code is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License** as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [`LICENSE`](LICENSE) for the full license text.
+
+The Eddora name, logo, app icon, visual identity, website artwork and screenshots are brand assets of Mimora Team and are **not** licensed under the GPL. See [`TRADEMARK.md`](TRADEMARK.md) for the brand policy. Mimora brand assets are taken from the official [Mimora website repository](https://github.com/mimora-team/website) without redrawing.
+
+Bundled third-party components keep their own licenses:
+
+- **Qt 6** (The Qt Company) — dynamically linked under the GNU Lesser General Public License v3 / Qt Commercial License.
 - **Vazirmatn** by Saber Rastikerdar — SIL Open Font License 1.1. See `resources/fonts/Vazirmatn-OFL.txt`.
 - **Cormorant Garamond** by Christian Thalmann — SIL Open Font License 1.1. See `resources/fonts/CormorantGaramond-OFL.txt`.
 - **JetBrains Mono** by JetBrains — SIL Open Font License 1.1. See `resources/fonts/JetBrainsMono-OFL.txt`.
@@ -363,6 +373,8 @@ Eddora is designed and maintained by [Mimora Team](https://mimora.dev). See [`LI
 - **Hunspell Arabic dictionary** (Mohamed Kebdani, Taha Zerrouki / Ayaspell) - GPL-2.0 / LGPL-2.1 / MPL-1.1 tri-license. See `resources/dictionaries/ar-COPYING.txt` and `resources/dictionaries/ar-AUTHORS.txt`.
 - **Linux Enchant** (if present at runtime) - dynamically loaded LGPL-2.1 library; no headers or binaries are bundled.
 - **Windows Spell Checking API / macOS NSSpellChecker** - operating-system services used when available.
-- **Eddora name, logo and Nordic branding** - see `docs/Eddora Nordic App Branding Board.png`.
+- **Eddora name, logo and Nordic branding** - see `docs/Eddora Nordic App Branding Board.png` and [`TRADEMARK.md`](TRADEMARK.md).
+
+The bundled Mermaid renderer JavaScript and its license texts live under `resources/vendor/`; see `resources/vendor/README.md` for versions and the source patches used for QJSEngine compatibility.
 
 The fonts, icons and logos are compiled as Qt resources so Eddora does not require network access or system-installed fonts.
