@@ -7,6 +7,13 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Moved the editor formatting and history controls from the separate window
+  toolbar row into a compact formatting bar at the top of the Write pane, giving
+  the document more vertical room; file actions remain in the title-bar menu
+  and their keyboard shortcuts.
+
 ### Fixed
 
 - PDF and HTML exports now fetch external `http`/`https` images and embed them

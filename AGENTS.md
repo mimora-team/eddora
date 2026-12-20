@@ -63,9 +63,10 @@ Core capabilities:
   and `--sample ar|en` loads them from there when present.
 - Desktop features: multi-tab editing with a tab strip, per-tab dirty state
   and close guards, file open/save/save as, recents, unsaved-changes guard,
-  drag and drop, formatting toolbar (including H3/H4 and table insertion),
-  shortcuts, zoom, wrap toggle, aligned tooltips, scroll-synchronized editor
-  and preview panes, and a draggable editor/preview splitter.
+  drag and drop, formatting bar at the top of the Write pane (including H3/H4
+  and table insertion), shortcuts, zoom, wrap toggle, aligned tooltips,
+  scroll-synchronized editor and preview panes, and a draggable editor/preview
+  splitter.
 
 ## Git workflow (mandatory)
 
@@ -301,10 +302,11 @@ src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
 src/mermaidrenderer.*     Offline Mermaid-to-SVG renderer on QJSEngine
 src/markdownhighlighter.* Editor QSyntaxHighlighter
 src/editorbridge.*        Attaches highlighter and text direction to the TextArea
-qml/Main.qml              Frameless window, header, toolbar, tabs, workspace, dialogs
+qml/Main.qml              Frameless window, header, tabs, workspace, dialogs
 qml/DocumentTabs.qml      Document tab strip (active/dirty indicators, close, new tab)
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
-qml/EditorPane.qml        Source editor and formatting commands
+qml/EditorPane.qml        Source editor, top formatting bar, direction switch,
+                          formatting commands
 qml/PreviewPane.qml       Live preview, scroll sync and debounced parser scheduling
 qml/BlockView.qml         Recursive per-block direction rendering (headings, lists, quotes)
 qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
@@ -390,9 +392,10 @@ Implementation guardrails:
   an empty item clears the marker. Preview task checkboxes carry absolute source
   line numbers from `MarkdownParser` and call back through `Main.toggleTaskLine`
   to update the matching Markdown line. Keep UI text and formatting placeholders
-  English-only. The toolbar includes H1-H4 headings and a table-layout insertion
-  button. `EditorBridge` clears the undo history after loading a document so
-  programmatic code-block block formats do not appear as user undo steps.
+  English-only. The formatting bar at the top of the Write pane includes H1-H4
+  headings and a table-layout insertion button. `EditorBridge` clears the undo
+  history after loading a document so programmatic code-block block formats do
+  not appear as user undo steps.
 - Document sessions persist open tabs (`DocumentController::saveSession` on
   app exit, `restoreSession` at startup) with unsaved drafts and active tab;
   clean file tabs reload from disk. Skip session saving in screenshot utility

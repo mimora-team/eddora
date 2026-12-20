@@ -16,7 +16,6 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
 
     readonly property int headerHeight: 54
-    readonly property int toolbarHeight: 50
     readonly property int tabBarHeight: 42
     readonly property int statusHeight: 34
     readonly property int windowControlsWidth: 132
@@ -749,180 +748,12 @@ Window {
         }
 
         // ===================================================================
-        // Toolbar row: file, formatting and history
-        // ===================================================================
-        Item {
-            id: toolbarArea
-            x: 0
-            y: window.headerHeight
-            width: shell.width
-            height: window.toolbarHeight
-
-            MouseArea {
-                anchors.fill: parent
-                onPressed: window.startSystemMove()
-                onDoubleClicked: window.toggleMaximize()
-            }
-
-            Rectangle {
-                anchors.centerIn: parent
-                width: toolRow.implicitWidth + 14
-                height: 40
-                radius: 12
-                color: Theme.toolbarBg
-                border.width: 1
-                border.color: Theme.border
-
-                Row {
-                    id: toolRow
-                    anchors.centerIn: parent
-                    spacing: 2
-
-                    IconButton {
-                        icon: "file-plus"
-                        tooltip: "New tab  ·  Ctrl+N"
-                        onClicked: window.beginNew()
-                    }
-                    IconButton {
-                        icon: "folder-open"
-                        tooltip: "Open file…  ·  Ctrl+O"
-                        onClicked: window.beginOpenDialog()
-                    }
-                    IconButton {
-                        icon: "save"
-                        iconColor: Doc.dirty ? Theme.accent : Theme.textSecondary
-                        tooltip: "Save  ·  Ctrl+S"
-                        onClicked: window.saveDocument()
-                    }
-
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 1
-                        height: 20
-                        color: Theme.border
-                    }
-
-                    IconButton {
-                        icon: "heading-1"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 1  ·  Ctrl+1"
-                        onClicked: window.runFormat("heading1")
-                    }
-                    IconButton {
-                        icon: "heading-2"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 2  ·  Ctrl+2"
-                        onClicked: window.runFormat("heading2")
-                    }
-                    IconButton {
-                        icon: "heading-3"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 3  ·  Ctrl+3"
-                        onClicked: window.runFormat("heading3")
-                    }
-                    IconButton {
-                        icon: "heading-4"
-                        enabled: window.formatsEnabled
-                        tooltip: "Heading 4  ·  Ctrl+4"
-                        onClicked: window.runFormat("heading4")
-                    }
-                    IconButton {
-                        icon: "bold"
-                        enabled: window.formatsEnabled
-                        tooltip: "Bold  ·  Ctrl+B"
-                        onClicked: window.runFormat("bold")
-                    }
-                    IconButton {
-                        icon: "italic"
-                        enabled: window.formatsEnabled
-                        tooltip: "Italic  ·  Ctrl+I"
-                        onClicked: window.runFormat("italic")
-                    }
-                    IconButton {
-                        icon: "strikethrough"
-                        enabled: window.formatsEnabled
-                        tooltip: "Strikethrough"
-                        onClicked: window.runFormat("strike")
-                    }
-                    IconButton {
-                        icon: "code"
-                        enabled: window.formatsEnabled
-                        tooltip: "Inline code  ·  Ctrl+E"
-                        onClicked: window.runFormat("inlineCode")
-                    }
-                    IconButton {
-                        icon: "square-code"
-                        enabled: window.formatsEnabled
-                        tooltip: "Code block  ·  Ctrl+Shift+E"
-                        onClicked: window.runFormat("codeblock")
-                    }
-                    IconButton {
-                        icon: "text-quote"
-                        enabled: window.formatsEnabled
-                        tooltip: "Quote"
-                        onClicked: window.runFormat("quote")
-                    }
-                    IconButton {
-                        icon: "list"
-                        enabled: window.formatsEnabled
-                        tooltip: "Bulleted list"
-                        onClicked: window.runFormat("bullet")
-                    }
-                    IconButton {
-                        icon: "list-ordered"
-                        enabled: window.formatsEnabled
-                        tooltip: "Numbered list"
-                        onClicked: window.runFormat("ordered")
-                    }
-                    IconButton {
-                        icon: "list-todo"
-                        enabled: window.formatsEnabled
-                        tooltip: "Task list"
-                        onClicked: window.runFormat("task")
-                    }
-                    IconButton {
-                        icon: "link"
-                        enabled: window.formatsEnabled
-                        tooltip: "Link  ·  Ctrl+K"
-                        onClicked: window.runFormat("link")
-                    }
-                    IconButton {
-                        icon: "table"
-                        enabled: window.formatsEnabled
-                        tooltip: "Insert table"
-                        onClicked: window.runFormat("table")
-                    }
-
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 1
-                        height: 20
-                        color: Theme.border
-                    }
-
-                    IconButton {
-                        icon: "undo-2"
-                        enabled: window.formatsEnabled && editorPane.canUndo
-                        tooltip: "Undo  ·  Ctrl+Z"
-                        onClicked: window.runFormat("undo")
-                    }
-                    IconButton {
-                        icon: "redo-2"
-                        enabled: window.formatsEnabled && editorPane.canRedo
-                        tooltip: "Redo  ·  Ctrl+Y"
-                        onClicked: window.runFormat("redo")
-                    }
-                }
-            }
-        }
-
-        // ===================================================================
         // Workspace: document tabs, editor / preview with a draggable splitter
         // ===================================================================
         DocumentTabs {
             id: documentTabs
             x: 12
-            y: window.headerHeight + window.toolbarHeight
+            y: window.headerHeight
             width: shell.width - 24
             height: window.tabBarHeight
             onTabSelected: function(index) { window.selectTab(index) }
@@ -933,9 +764,9 @@ Window {
         Item {
             id: workspaceArea
             x: 0
-            y: window.headerHeight + window.toolbarHeight + window.tabBarHeight
+            y: window.headerHeight + window.tabBarHeight
             width: shell.width
-            height: shell.height - window.headerHeight - window.toolbarHeight - window.tabBarHeight - window.statusHeight
+            height: shell.height - window.headerHeight - window.tabBarHeight - window.statusHeight
 
             Item {
                 id: stage
