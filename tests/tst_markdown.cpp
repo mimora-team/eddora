@@ -1164,6 +1164,42 @@ private slots:
         }
     }
 
+    void editHistorySnapshotsAndRestore()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("history.md"));
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write("First line\n");
+        }
+
+        DocumentController controller;
+        QVERIFY(controller.openFilePath(path));
+        QCOMPARE(controller.history().size(), 1);
+        const int initialId = controller.history().at(0).toMap().value("id").toInt();
+
+        controller.updateText(QStringLiteral("First line\nSecond line\n"));
+        QTRY_VERIFY_WITH_TIMEOUT(controller.history().size() >= 2, 3000);
+        const QVariantList history = controller.history();
+        QCOMPARE(history.at(0).toMap().value("source").toString(), QStringLiteral("edit"));
+        QCOMPARE(history.at(0).toMap().value("added").toInt(), 1);
+
+        QVERIFY(controller.restoreHistoryRevision(initialId));
+        QCOMPARE(controller.text(), QStringLiteral("First line\n"));
+        QVERIFY(controller.dirty());
+        QCOMPARE(controller.history().at(0).toMap().value("source").toString(),
+                 QStringLiteral("restore"));
+        QVERIFY(controller.history().size() >= 3);
+
+        // File-backed history survives closing and reopening the document.
+        DocumentController reopened;
+        QVERIFY(reopened.openFilePath(path));
+        QVERIFY(reopened.history().size() >= 3);
+        QVERIFY(reopened.historyText(initialId) == QStringLiteral("First line\n"));
+    }
+
     void exportPdfFetchesExternalImages()
     {
         QTemporaryDir dir;

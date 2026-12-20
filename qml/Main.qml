@@ -25,7 +25,7 @@ Window {
     readonly property string bugReportUrl: "https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml"
     readonly property string featureRequestUrl: "https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml"
     readonly property bool formatsEnabled: App.viewMode !== "preview"
-    readonly property bool overlayOpen: confirmOpen || aboutOpen || shortcutsOpen
+    readonly property bool overlayOpen: confirmOpen || aboutOpen || shortcutsOpen || historyOpen
     readonly property bool modalBlocking: overlayOpen || brandMenuOpen
 
     property bool forceClose: false
@@ -41,6 +41,7 @@ Window {
     property var pendingAfterSave: null
     property bool aboutOpen: false
     property bool shortcutsOpen: false
+    property bool historyOpen: false
     property string toastMessage: ""
     property bool toastIsError: false
     property bool windowStateReady: false
@@ -199,6 +200,7 @@ Window {
         }
         aboutOpen = false;
         shortcutsOpen = false;
+        historyOpen = false;
         recentMenuOpen = false;
         brandMenuOpen = false;
         if (App.viewMode !== "preview")
@@ -498,6 +500,7 @@ Window {
 
     Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cycleEditorDirection() }
     Shortcut { sequence: "Ctrl+Shift+D"; enabled: !window.modalBlocking; onActivated: App.toggleTheme() }
+    Shortcut { sequence: "Ctrl+Shift+G"; enabled: !window.modalBlocking; onActivated: { window.brandMenuOpen = false; window.historyOpen = true; } }
     Shortcut { sequence: "Ctrl+1"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading1") }
     Shortcut { sequence: "Ctrl+2"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading2") }
     Shortcut { sequence: "Ctrl+3"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading3") }
@@ -819,6 +822,10 @@ Window {
                     y: 0
                     width: stage.editorWidth
                     height: stage.height
+                    onHistoryRequested: {
+                        window.brandMenuOpen = false;
+                        window.historyOpen = true;
+                    }
                 }
 
                 PreviewPane {
@@ -1770,6 +1777,7 @@ Window {
                         { label: "Read view", keys: "Ctrl+Shift+3" },
                         { label: "Toggle theme", keys: "Ctrl+Shift+D" },
                         { label: "Cycle editor direction", keys: "Ctrl+Shift+X" },
+                        { label: "Edit history", keys: "Ctrl+Shift+G" },
                         { label: "Larger / smaller text", keys: "Ctrl+= / Ctrl+-" },
                         { label: "Reset text size", keys: "Ctrl+0" }
                     ]
@@ -2090,6 +2098,19 @@ Window {
                         }
                     }
                 }
+            }
+        }
+
+        // ===================================================================
+        // Edit history dialog
+        // ===================================================================
+        HistoryDialog {
+            id: historyDialog
+            open: window.historyOpen
+            onCloseRequested: window.closeOverlays()
+            onRestored: {
+                window.closeOverlays();
+                window.showToast("Restored earlier version");
             }
         }
 

@@ -44,6 +44,7 @@ Rectangle {
 
     signal textEdited()
     signal userScrolled()
+    signal historyRequested()
 
     radius: 14
     color: Theme.editorBg
@@ -1070,6 +1071,16 @@ Rectangle {
                         height: 17
                         color: Theme.border
                     }
+                }
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "clock"
+                    tooltip: "Edit history  ·  Ctrl+Shift+G"
+                    onClicked: root.historyRequested()
                 }
 
                 IconButton {

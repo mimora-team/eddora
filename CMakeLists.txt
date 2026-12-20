@@ -46,6 +46,7 @@ set(QML_FILES
     "${QML_DIR}/MermaidBlock.qml"
     "${QML_DIR}/TableBlock.qml"
     "${QML_DIR}/MenuRow.qml"
+    "${QML_DIR}/HistoryDialog.qml"
     "${QML_DIR}/AppToolTip.qml"
     "${QML_DIR}/NordicRule.qml"
     "${QML_DIR}/DocumentTabs.qml"
