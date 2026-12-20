@@ -1,9 +1,9 @@
 # Product Hunt submission
 
-**Product:** Eddora · **Release baseline:** v1.6.0 · **Licence:** GPL-3.0-or-later (application code); brand assets under TRADEMARK.md · **Prepared:** 2026-12-20
+**Product:** Eddora · **Release baseline:** v1.7.0 · **Licence:** GPL-3.0-or-later (application code); brand assets under TRADEMARK.md · **Prepared:** 2026-12-20
 **Rules verified against the Product Hunt Help Center Launch Guide (updated Nov–Dec 2026):** name up to 40 characters, tagline up to 60, description up to 500, logo up to 2 MB (recommended 240×240), at least one gallery image (recommended 1270×760; 3+ images strongly encouraged), up to 3 launch tags/categories, maker comment up to 5,000 characters, schedule from tomorrow up to 30 days ahead.
 
-> **Release gate before publishing:** the repository now carries **GPL-3.0-or-later** and a separate brand policy in `TRADEMARK.md`. The already-published v1.6.0 binaries predate that change, so publish the next tagged release from the GPL branch (for example **v1.7.0**) before using the open-source copy below or describing downloadable builds as open source. See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md).
+> **Release gate before publishing:** the repository now carries **GPL-3.0-or-later** and a separate brand policy in `TRADEMARK.md`. The currently published v1.6.0 binaries predate that change, so publish the planned **v1.7.0** release on **5 January 2027** (or before scheduling) and verify it before using the open-source copy below or describing downloadable builds as open source. See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md).
 
 ---
 
@@ -60,7 +60,7 @@ Most editors feel natural in English until an Arabic, Persian or Hebrew paragrap
 
 ### Free for Windows, macOS and Linux
 
-Download Eddora v1.6.0:
+Download Eddora v1.7.0:
 
 - **Windows 10/11 (x64):** installer from the GitHub release.
 - **macOS (Apple silicon or Intel):** separate arm64 and x64 DMG files.
@@ -113,7 +113,7 @@ In the live submission form, search the exact tag labels as they exist on Produc
 | Product URL (submission field) | Visit Eddora | https://eddora.mimora.dev/ |
 | Primary download CTA | Download Eddora free | https://eddora.mimora.dev/#download |
 | GitHub repository | Source & issues | https://github.com/mimora-team/eddora |
-| Latest release | Download v1.6.0 | https://github.com/mimora-team/eddora/releases/latest |
+| Latest release | Download v1.7.0 | https://github.com/mimora-team/eddora/releases/latest |
 | Community | Ask a question / share a workflow | https://github.com/mimora-team/eddora/discussions |
 | Feedback | Report a bug | https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml |
 | Feedback | Request a feature | https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml |
@@ -173,7 +173,7 @@ Re-check these in the live Product Hunt form; limits can change.
 
 The repository now carries the GNU GPL v3.0 or later in `LICENSE` and the separate brand policy in `TRADEMARK.md`. The primary copy above already uses the open-source positioning.
 
-**Before using that copy publicly:** publish the next tagged release from this branch (for example **v1.7.0**). The existing v1.6.0 release binaries predate the licence change and must not be described as GPL-licensed. Once the GPL release is live:
+**Before using that copy publicly:** publish the planned **Eddora v1.7.0** release from this branch on **5 January 2027** (or before scheduling). The currently published v1.6.0 binaries predate the licence change and must not be described as GPL-licensed. Once v1.7.0 is live:
 
 - Check the “open source” box in Company info and link https://github.com/mimora-team/eddora.
 - Select the **Open Source** launch tag alongside Writing and Productivity.

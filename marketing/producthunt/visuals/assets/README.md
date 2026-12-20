@@ -23,8 +23,8 @@ Build script: [`../build_gallery.py`](../build_gallery.py) · Storyboard: [`../g
 
 ## Source provenance
 
-- **App screenshots in `gallery/`:** derived from existing captures in `docs/screenshots/` — `dark-rtl.png`, `light-ltr.png`, `light-features-rtl.png`, `forced-rtl-english.png`, `light-mermaid.png`. Those are real Eddora application captures of v1.6.0 features. `dark-menu-rtl.png` and `light-about.png` are refreshed v1.6.0 captures too, but are not part of the seven-card writing-focused gallery.
-- **New Write-mode capture:** `source/write-mode-light.png` was captured directly from the built desktop app (which reports `Eddora 1.6.0`) using its supported CLI screenshot flag and a fresh temporary settings file (so no personal recents/session were involved). It shows released Write mode, light theme, LTR editor direction, with the clean document in `source/write-mode-demo.md`.
+- **App screenshots in `gallery/`:** derived from existing captures in `docs/screenshots/` — `dark-rtl.png`, `light-ltr.png`, `light-features-rtl.png`, `forced-rtl-english.png`, `light-mermaid.png`. Those are real Eddora application captures of v1.7.0 features. `dark-menu-rtl.png` and `light-about.png` are refreshed v1.7.0 captures too, but are not part of the seven-card writing-focused gallery.
+- **New Write-mode capture:** `source/write-mode-light.png` was captured directly from the built desktop app (which reports `Eddora 1.7.0`) using its supported CLI screenshot flag and a fresh temporary settings file (so no personal recents/session were involved). It shows released Write mode, light theme, LTR editor direction, with the clean document in `source/write-mode-demo.md`.
 
   ```powershell
   Copy-Item -Recurse resources\samples build\examples -Force   # only if examples are missing

@@ -1,6 +1,6 @@
 # Positioning and messaging strategy
 
-**Prepared:** 2026-12-20 · **Launch baseline:** Eddora v1.6.0
+**Prepared:** 2026-12-20 · **Launch baseline:** Eddora v1.7.0
 **Related:** [`product-audit.md`](product-audit.md) · [`competitors.md`](competitors.md) · [`mimora-brand.md`](mimora-brand.md)
 
 ---
@@ -43,7 +43,7 @@ Desktop Markdown editor.
 
 Write Markdown calmly in either direction, see the page take shape beside it, and keep working offline. Eddora handles the messy parts — mixed RTL/LTR blocks, code that must stay LTR, list continuation, checklists, diagrams, sessions and exports — so the writer can stay with the words.
 
-### Reasons to believe (all verified in v1.6.0)
+### Reasons to believe (all verified in v1.7.0)
 
 - Per-block automatic preview direction + manual editor direction control.
 - Code blocks stay LTR and left-aligned in both panes, even inside RTL text.
@@ -76,7 +76,7 @@ Product Hunt’s own guidance is blunt: if someone reads only the name and tagli
 - **Differentiator:** RTL and LTR writing, stated without jargon.
 - **Personality:** “calm” carries Eddora’s Nordic, distraction-free promise instead of hype.
 - **Breadth:** it does not say “Arabic editor” or “Persian editor”; it invites anyone who writes right-to-left, left-to-right or both.
-- **Room to grow:** it is accurate for Eddora v1.6.0 and does not box the product into a single language, platform or feature.
+- **Room to grow:** it is accurate for Eddora v1.7.0 and does not box the product into a single language, platform or feature.
 
 The official brand line **“Write your own saga.”** stays as the emotional signature in the maker comment, final gallery card, video end card and social posts. Do not replace the Product Hunt tagline field with the brand line alone.
 
@@ -143,7 +143,7 @@ A free desktop Markdown editor with live preview, RTL/LTR support and offline di
 | Objection | Honest answer |
 | :--- | :--- |
 | “Why another Markdown editor?” | Most editors treat bidirectional writing as an edge case. Eddora is built around it while remaining a small, focused split-pane editor. If RTL or mixed-direction writing is part of your day, the difference is immediate. |
-| “Is it open source?” | Yes — Eddora’s application code is free software under GPL-3.0-or-later, with brand assets covered by `TRADEMARK.md`. Mention that v1.6.0 binaries predate the licence change and the next GPL-licensed release is the one to download. |
+| “Is it open source?” | Yes — Eddora’s application code is free software under GPL-3.0-or-later, with brand assets covered by `TRADEMARK.md`. Mention that the published v1.6.0 binaries predate the licence change; v1.7.0, planned for 5 January 2027, is the GPL-licensed release to download. |
 | “Does it sync / have mobile apps?” | No. Eddora is a local desktop editor: files stay where you put them; there is no account or cloud sync. |
 | “Does it support LaTeX / plugins / backlinks?” | No. Those are not the job Eddora is built for. If you need a research workbench or PKM system, Zettlr or Obsidian may fit better. |
 | “Mac/Windows warns about the installer.” | The builds are not commercially code-signed/notarized yet. The Windows installer and macOS DMGs are from the official GitHub release; install notes explain the prompt. Linux users can use the Flatpak bundle. |

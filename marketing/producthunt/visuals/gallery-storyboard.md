@@ -6,7 +6,7 @@
 
 Every card uses the same rail: the board-faithful dark app icon (`assets/source/eddora-icon-512.png`, copied from `resources/icons/eddora-512.png`) + “Eddora” wordmark top-left, “A PRODUCT OF MIMORA TEAM” micro-label top-right, a Cormorant Garamond headline and short Vazirmatn body on the left (x = 64 px, max width 360 px), and a real application screenshot on the right. The footer carries the gold rule, `WRITE · ORGANIZE · EXPLORE` and `EDDORA.MIMORA.DEV` — except card 07, which replaces it with the official Mimora wordmark block.
 
-**Screenshot note:** all screenshots depict released Eddora v1.6.0 features. The gallery uses the core writing views; `docs/screenshots/dark-menu-rtl.png` and `light-about.png` were refreshed from v1.6.0 with the released community links and Copy diagnostics UI but are not part of the seven-card gallery. Existing source files come from `docs/screenshots/`; `write-mode-light.png` was captured from the v1.6.0 app with the official `--screenshot` flag using a clean demo document.
+**Screenshot note:** all screenshots depict released Eddora v1.7.0 features. The gallery uses the core writing views; `docs/screenshots/dark-menu-rtl.png` and `light-about.png` were refreshed from v1.7.0 with the released community links and Copy diagnostics UI but are not part of the seven-card gallery. Existing source files come from `docs/screenshots/`; `write-mode-light.png` was captured from the v1.7.0 app with the official `--screenshot` flag using a clean demo document.
 
 ---
 

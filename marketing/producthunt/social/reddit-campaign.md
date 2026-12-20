@@ -1,6 +1,6 @@
 # Reddit campaign
 
-**Prepared:** 2026-12-20 · **Launch:** 2027-01-12
+**Prepared:** 2026-12-20 · **Launch:** 2027-01-26
 **Critical note on rule checks:** Reddit blocked automated access from the research environment on 2026-12-20, so the current rule pages could not be retrieved programmatically. **Open each subreddit’s rules/sidebar and wiki in a browser before posting.** The guidance below reflects how these communities generally treat maker posts and flags where rules commonly vary; it is not a substitute for reading the live rules. If a subreddit does not allow self-promotion, do not post — ask the moderators via modmail first, or skip it.
 
 **Universal rules for this campaign**
@@ -10,7 +10,7 @@
 - No vote requests, no “support us”, no referral/reward schemes, no alt accounts, no comment farming.
 - Prefer a real discussion question over a product link. If a subreddit bans links in promotional posts, leave the link out of the post and let people ask.
 - Read the rules on flair, account age/karma minimums, weekly promo threads and title formats. Some subreddits auto-remove first-time promoter posts.
-- Eddora application code is GPL-3.0-or-later with brand assets under `TRADEMARK.md`; do not claim the licence in public posts until the GPL-licensed release (next tag after v1.6.0) is published. Open-source-only communities are eligible only once that release is live and their rules allow it.
+- Eddora application code is GPL-3.0-or-later with brand assets under `TRADEMARK.md`; do not claim the licence in public posts until the GPL-licensed release (next tag after v1.7.0) is published. Open-source-only communities are eligible only once that release is live and their rules allow it.
 
 ---
 
@@ -66,7 +66,7 @@
 
 > Hi r/SideProject,
 >
-> I'm Reza, a maker at Mimora Team, an independent software studio. I've just released Eddora 1.6.0, a desktop Markdown editor for Windows, macOS and Linux.
+> I'm Reza, a maker at Mimora Team, an independent software studio. I've just released Eddora 1.7.0, a desktop Markdown editor for Windows, macOS and Linux.
 >
 > **What it is:** a focused split-view Markdown editor. Markdown source stays visible on one side; the rendered page is on the other. It is free to download and works completely offline — no account, no telemetry.
 >
@@ -113,7 +113,7 @@
 
 ## 5. Draft 4 - open-source post (eligible once the GPL-licensed release is live; verify community rules)
 
-Use only after the GPL-licensed release (next tag after v1.6.0) is published and GitHub detects the GPL-3.0-or-later licence; check the subreddit rules first.
+Use only after the GPL-licensed release (next tag after v1.7.0) is published and GitHub detects the GPL-3.0-or-later licence; check the subreddit rules first.
 
 **Title:** Eddora – a calm desktop Markdown editor for RTL/LTR writing (now open source under GPL-3.0-or-later)
 

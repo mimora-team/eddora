@@ -10,10 +10,10 @@ Each channel below is optional and ranked by fit. Verify current submission rule
 
 | Order | Channel | Type | When | Effort | Why |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| 1 | **Product Hunt** | Launch platform | **Tue 2027-01-12** | High | Main event. See [`../submission/product-hunt.md`](../submission/product-hunt.md). |
-| 2 | **Hacker News — Show HN** | Technical community | Wed Jan 13 or Thu Jan 14, morning PT | Medium | High-intent desktop/developer audience; good feedback on offline/Mermaid/RTL engineering. |
+| 1 | **Product Hunt** | Launch platform | **Tue 2027-01-26** | High | Main event. See [`../submission/product-hunt.md`](../submission/product-hunt.md). |
+| 2 | **Hacker News — Show HN** | Technical community | Wed Jan 27 or Thu Jan 28, morning PT | Medium | High-intent desktop/developer audience; good feedback on offline/Mermaid/RTL engineering. |
 | 3 | **GitHub repo hygiene & Discussions** | Owned community | Before launch / ongoing | Low | Topics are currently empty; add discoverability topics and keep Discussions welcoming. |
-| 4 | **Peerlist Launchpad** | Secondary launch platform | Launch week (Jan 12–15) | Low | Maker/design/tech audience; free listing; good supplementary traffic. |
+| 4 | **Peerlist Launchpad** | Secondary launch platform | Launch week (Jan 26–29) | Low | Maker/design/tech audience; free listing; good supplementary traffic. |
 | 5 | **Indie Hackers** | Founder community | Launch week or `+3` days | Medium | Feedback and honest build story; not a pure link drop. |
 | 6 | **Uneed** | Launch directory | Launch week | Low | Discovery listing; free tier; verify queue/paid options. |
 | 7 | **MicroLaunch** | Indie launch platform | Launch week | Low | Small but relevant indie audience; free listing. |
@@ -27,9 +27,9 @@ Each channel below is optional and ranked by fit. Verify current submission rule
 
 **Guidelines (verified 2026-12-20):** https://news.ycombinator.com/showhn.html — Show HN is for something you made that people can run/try; the title must begin with “Show HN”; don’t post landing pages or fundraisers; don’t ask friends to upvote or comment; be around to discuss. New features/upgrades are generally not substantive enough for Show HN.
 
-**Fit:** Eddora is a real desktop app people can download and try - a valid Show HN. HN rewards honesty and technical specificity over marketing. Once the GPL-licensed release is live, say plainly that Eddora’s application code is free and open source under GPL-3.0-or-later (brand assets remain Mimora Team trademarks under TRADEMARK.md); before that release, do not call the current v1.6.0 binaries open source.
+**Fit:** Eddora is a real desktop app people can download and try - a valid Show HN. HN rewards honesty and technical specificity over marketing. Once the GPL-licensed release is live, say plainly that Eddora’s application code is free and open source under GPL-3.0-or-later (brand assets remain Mimora Team trademarks under TRADEMARK.md); before that release, do not call the current v1.6.0 binaries open source; the planned GPL-licensed release is v1.7.0 on 5 January 2027.
 
-**Timing:** Submit on **Wednesday Jan 13 or Thursday Jan 14, 2027, around 6:00–9:00 AM PT** (14:00–17:00 UTC). Do not post the same day as Product Hunt; give launch day full attention. Stay available for at least 3–4 hours to answer comments.
+**Timing:** Submit on **Wednesday Jan 27 or Thursday Jan 28, 2027, around 6:00–9:00 AM PT** (14:00–17:00 UTC). Do not post the same day as Product Hunt; give launch day full attention. Stay available for at least 3–4 hours to answer comments.
 
 **Title (≤80 characters — verify in the form):**
 
@@ -60,14 +60,14 @@ Each channel below is optional and ranked by fit. Verify current submission rule
 
 ## 3. GitHub repository and Discussions
 
-**Current state:** repository topics are empty (add them before launch); Discussions are enabled with a pinned welcome announcement; issue forms, `SUPPORT.md` and `SECURITY.md` exist on `main`; in-app community links plus **Copy diagnostics** ship in v1.6.0; and application code is licensed GPL-3.0-or-later with brand assets under `TRADEMARK.md` (publish the next tagged release before using open-source claims publicly).
+**Current state:** repository topics are empty (add them before launch); Discussions are enabled with a pinned welcome announcement; issue forms, `SUPPORT.md` and `SECURITY.md` exist on `main`; in-app community links plus **Copy diagnostics** ship in v1.6.0 and v1.7.0; and application code is GPL-3.0-or-later in v1.7.0 (target release **5 January 2027**), with brand assets under `TRADEMARK.md`. Do not describe the earlier v1.6.0 binaries as GPL-licensed.
 
 **Before launch (manual, no app code changes):**
 
 1. Add repository topics to improve discovery: `markdown`, `markdown-editor`, `rtl`, `ltr`, `mermaid`, `desktop-app`, `writing`, `productivity`, `qt`, `qml`. Keep the first eight product-facing; implementation topics are secondary. (GitHub repo → About → Topics.)
 2. Confirm the About website is `https://eddora.mimora.dev/` (currently `http://`).
 3. Pin the existing welcome Discussion if not already pinned.
-4. Add a short “Eddora 1.6.0” note to Discussions when launching? Use an Announcement post only once, with real release highlights and an invitation for feedback. Do not spam multiple categories.
+4. Add a short “Eddora 1.7.0” note to Discussions when launching? Use an Announcement post only once, with real release highlights and an invitation for feedback. Do not spam multiple categories.
 5. Optional: add a `good first issue` label or a couple of clearly scoped documentation issues if you want contributors — only if you have bandwidth to respond.
 
 **During launch week:**
@@ -88,7 +88,7 @@ These amplify Product Hunt; they do not replace it. Keep the same factual copy b
 - **Why:** Maker/design/tech community with a launch feed and weekly leaderboards; projects get real eyes from product people.
 - **Check on the day:** account requirements, project/launch submission form, whether a launch must be scheduled, and rules on asking for votes (Peerlist has its own voting norms — follow them; never ask for upvotes).
 - **What to post:** The Product Hunt launch copy and 2–3 gallery cards, with a note that Eddora is free for Windows/macOS/Linux and what feedback you want.
-- **Timing:** Launch week (Jan 12–15). One launch only.
+- **Timing:** Launch week (Jan 26–29). One launch only.
 
 ### Indie Hackers
 

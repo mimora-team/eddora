@@ -2,7 +2,7 @@
 
 - **Where it goes:** the “First comment” box in the Product Hunt launch editor. It is posted and pinned automatically when the launch goes live.
 - **Limit:** 5,000 characters. Primary version below is **2,526 characters** (recount in the Product Hunt box before publishing).
-- **Release gate:** publish the next tagged release with GPL-3.0-or-later before using the open-source paragraph; v1.6.0 binaries predate the licence change.
+- **Release gate:** publish Eddora v1.7.0 (planned 5 January 2027) with GPL-3.0-or-later before using the open-source paragraph; the published v1.6.0 binaries predate the licence change.
 - **Voice:** first person, calm, specific. Ask for feedback, never for upvotes.
 
 ---
@@ -25,7 +25,7 @@ Eddora is that editor. A few things it does:
 Eddora is free to download for Windows, macOS, and Linux:
 https://eddora.mimora.dev/
 
-Version 1.6.0 is out today with quick links to the community and bug reports in the title-bar menu and About dialog, Copy diagnostics for cleaner reports, and a refreshed app icon that matches the Eddora Nordic branding board.
+Version 1.7.0 is out today with quick links to the community and bug reports in the title-bar menu and About dialog, Copy diagnostics for cleaner reports, and a refreshed app icon that matches the Eddora Nordic branding board.
 
 Eddora's application code is free software under the GNU GPL v3.0 or later, with the Eddora brand assets kept under Mimora's separate trademark policy: https://github.com/mimora-team/eddora — issues, ideas and pull requests are welcome.
 
@@ -53,7 +53,7 @@ I'd love your feedback: what do you write in Markdown, and what would make Eddor
 
 > Eddora's application code is free software under the GNU GPL v3.0 or later, with the Eddora brand assets kept under Mimora's separate trademark policy: https://github.com/mimora-team/eddora — issues, ideas and pull requests are welcome.
 
-Publish the next tagged release carrying GPL-3.0-or-later before using this paragraph on a live launch page; v1.6.0 predates the licence change. See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md).
+Publish Eddora v1.7.0 (planned 5 January 2027) carrying GPL-3.0-or-later before using this paragraph on a live launch page; the published v1.6.0 binaries predate the licence change. See Gate 1 in [`../research/product-audit.md`](../research/product-audit.md).
 
 ---
 
@@ -65,7 +65,7 @@ Product Hunt’s commenting guidelines ask for specific, genuine replies and dis
 | :--- | :--- |
 | “Is it open source?” | “Yes — Eddora’s application code is free software under the GNU GPL v3.0 or later. The source is here: https://github.com/mimora-team/eddora. The Eddora name, logo and visual identity are Mimora Team brand assets covered by a separate trademark policy, not by the GPL. (Make sure the GPL-licensed release is the one currently downloadable before saying this.)” |
 | “Why not just use Obsidian / Typora / MarkText?” | “Those are good tools with different jobs. Obsidian is a knowledge base, Typora is WYSIWYG, and MarkText is an open-source WYSIWYG editor. Eddora is deliberately a smaller split-pane editor built around bidirectional writing, LTR code blocks and offline diagrams. If you need a vault or plugins, Obsidian is probably a better fit; if you write RTL and LTR, I’d love for you to try Eddora and tell me what’s missing.” |
-| “Does it support LaTeX / syncing / plugins / mobile?” | “Not today. Eddora is focused on local Markdown files with a live preview on the desktop; there is no cloud sync, mobile app, plugin system or math rendering in v1.6.0. If one of those is essential for you, I’d rather be honest than have you install it expecting them.” |
+| “Does it support LaTeX / syncing / plugins / mobile?” | “Not today. Eddora is focused on local Markdown files with a live preview on the desktop; there is no cloud sync, mobile app, plugin system or math rendering in v1.7.0. If one of those is essential for you, I’d rather be honest than have you install it expecting them.” |
 | “What about custom fonts / themes?” | “Right now Eddora bundles Vazirmatn, Cormorant Garamond and JetBrains Mono, with light/dark themes and 11–24 px zoom. There isn’t a font picker or custom CSS yet — that’s a fair request; what fonts would you want to use?” |
 | “Windows/macOS gave me a warning.” | “That’s expected for now: the Windows installer and macOS builds aren’t commercially code-signed/notarized yet. The files are from the official GitHub release; on macOS use the DMG for your chip (Apple silicon or Intel). Linux Flatpak is the smoothest path today. If the prompt blocks you, tell me your OS and I’ll help you through it.” |
 | “How is it different from Typora?” | “Typora hides the source and aims for WYSIWYG. Eddora keeps Markdown visible beside the rendered page, so you can edit either side of a mixed-direction document and see the structure. It’s free to download and built around RTL/LTR plus offline Mermaid; if you prefer WYSIWYG, Typora is a strong choice.” |

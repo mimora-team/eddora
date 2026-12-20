@@ -1,6 +1,6 @@
 # Success metrics and measurement plan
 
-**Prepared:** 2026-12-20 · **Launch:** 2027-01-12 · **Baseline:** v1.6.0 release day
+**Prepared:** 2026-12-20 · **Launch:** 2027-01-26 · **Baseline:** v1.7.0 release day
 
 The point of this launch is **first international users, honest feedback and visibility for Eddora (and Mimora as its maker)** — not a vanity badge. Rank and upvotes are inputs we watch, not the definition of success.
 
@@ -13,15 +13,15 @@ The point of this launch is **first international users, honest feedback and vis
 | Metric | Baseline | Source / note |
 | :--- | ---: | :--- |
 | GitHub stars / forks / watchers / open issues | 0 / 0 / 0 / 0 | GitHub API |
-| v1.6.0 app-asset downloads | Record after the v1.6.0 release publishes (prior v1.5.0 snapshot: 6 app assets + 1 checksum file) | GitHub release API; cumulative downloads, not unique users |
-| GitHub repository views / clones | Owner must read Insights → Traffic; not public before launch | Record manually on Jan 11 as Day 0 |
+| v1.7.0 app-asset downloads | Record after the GPL-licensed v1.7.0 release publishes on 2027-01-05 (the pre-GPL v1.6.0 release is not a launch baseline) | GitHub release API; cumulative downloads, not unique users |
+| GitHub repository views / clones | Owner must read Insights → Traffic; not public before launch | Record manually on Jan 25 as Day 0 |
 | Website sessions / referrals | Not measurable yet | No analytics in `site/`; do not guess |
 | Product Hunt page | Not created / not verified | Create before launch; baseline 0 |
-| X followers / impressions | Check @MimoraDev and @r_amajd analytics | Record manually on Jan 11 |
+| X followers / impressions | Check @MimoraDev and @r_amajd analytics | Record manually on Jan 25 |
 | Opt-in feedback / confirmed users | 0 tracked | Manual feedback log |
 | Contributors / issues from outsiders | 0 | GitHub API |
 
-**Baseline rule:** update this table on **Jan 11** (Day 0) before the launch goes live, and keep raw snapshots with timestamps. GitHub download counts are cumulative; compute daily deltas from the previous snapshot.
+**Baseline rule:** update this table on **Jan 25** (Day 0) before the launch goes live, and keep raw snapshots with timestamps. GitHub download counts are cumulative; compute daily deltas from the previous snapshot.
 
 ---
 
@@ -60,7 +60,7 @@ Targets are planning hypotheses for a brand-new product with near-zero baseline 
 | Impressions / follower count | Reach is not attention or adoption. | X link clicks, reply quality, GitHub referrals, direct downloads. |
 | Total downloads without source/platform | One download can be a re-download, a mirror/bot, or an OS mismatch; download counts are cumulative and not unique users. | Per-OS download deltas, correlation with launch-day referral traffic, and people saying what they installed. |
 | GitHub stars | Easy to accumulate without use (friends, bookmarking). | Quality of issues/Discussions, contributors, downloads, users describing workflows. |
-| Calling v1.6.0 “open source” | v1.6.0 binaries predate the GPL-3.0-or-later licence; an inaccurate licence claim damages trust. | Honest engagement after the GPL-licensed release ships: state GPL-3.0-or-later for code and the separate brand policy clearly. |
+| Calling the pre-GPL v1.6.0 build “open source” | v1.6.0 binaries predate the GPL-3.0-or-later licence; an inaccurate licence claim damages trust. | Publish v1.7.0 on 5 January 2027, then state GPL-3.0-or-later for code and the separate brand policy clearly. |
 | Raw comment count filled with “Congrats!” | Generic comments don’t help the product. | Count only substantive comments (specific feature, bug or workflow). |
 | Page views without conversion | Traffic that bounces is noise. | Downloads per session (if analytics exists), click-through from PH launch page to site, feedback rate. |
 
@@ -95,7 +95,7 @@ Because there is no telemetry, **installed-and-active users cannot be directly m
 
 Optionally ask a single opt-in question in the GitHub welcome/launch Discussion: “If you tried Eddora, which OS, and what did you write?” Do not require an account to download; do not add an in-app survey/telemetry pop-up. If a simple external feedback form is used, it must be clearly optional and separate from the app.
 
-**What we will not claim:** "we have X active users," "thousands of writers," "open-source community" before the GPL-licensed release actually ships, or any number not directly observed. After that release, open source under GPL-3.0-or-later is a factual claim we can make — while keeping the brand-asset carve-out clear. If a testimonial mentions a specific use, ask permission before quoting.
+**What we will not claim:** "we have X active users," "thousands of writers," "open-source community" before the GPL-licensed v1.7.0 release ships on 5 January 2027, or any number not directly observed. After that release, open source under GPL-3.0-or-later is a factual claim we can make — while keeping the brand-asset carve-out clear. If a testimonial mentions a specific use, ask permission before quoting.
 
 ---
 
@@ -103,18 +103,18 @@ Optionally ask a single opt-in question in the GitHub welcome/launch Discussion:
 
 | When | What to capture | Decision |
 | :--- | :--- | :--- |
-| **Day 0 — Jan 11 evening** | Baseline row: downloads, stars, followers, repo insights (if available), feedback log empty | Confirm targets and tracking sheet |
+| **Day 0 — Jan 25 evening** | Baseline row: downloads, stars, followers, repo insights (if available), feedback log empty | Confirm targets and tracking sheet |
 | **Hour 1–4 (launch day)** | PH live? comments answered? X clicks, early downloads, critical bugs | Fix blockers; keep replying; no panic changes |
-| **24 hours (Jan 13)** | Downloads Day 1 delta by OS, PH points/comments/rank, X clicks/replies, GitHub views/stars/issues, feedback count/themes | Adjust messaging/FAQ; decide thank-you and HN timing |
-| **72 hours (Jan 15)** | 3-day deltas, feedback themes, issues, directories status | Triage top feedback; plan follow-up release only if justified |
-| **7 days (Jan 19)** | All Commit/Good/Stretch goals: downloads, platform breadth, stars, substantive feedback, actionable ideas, confirmed users, X, repo views | Write first-week scorecard vs goals |
-| **30 days (Feb 11)** | Cumulative downloads, 30-day download goal, stars/forks, issues solved, testimonials, directory results | Decide follow-up work; plan retrospective; consider future relaunch only with major update |
+| **24 hours (Jan 27)** | Downloads Day 1 delta by OS, PH points/comments/rank, X clicks/replies, GitHub views/stars/issues, feedback count/themes | Adjust messaging/FAQ; decide thank-you and HN timing |
+| **72 hours (Jan 29)** | 3-day deltas, feedback themes, issues, directories status | Triage top feedback; plan follow-up release only if justified |
+| **7 days (Feb 2)** | All Commit/Good/Stretch goals: downloads, platform breadth, stars, substantive feedback, actionable ideas, confirmed users, X, repo views | Write first-week scorecard vs goals |
+| **30 days (Feb 25)** | Cumulative downloads, 30-day download goal, stars/forks, issues solved, testimonials, directory results | Decide follow-up work; plan retrospective; consider future relaunch only with major update |
 
 **Launch scorecard template**
 
-| Metric | Baseline (Jan 11) | Day 1 | Day 7 | Day 30 | Goal (Commit) | Status | Notes |
+| Metric | Baseline (Jan 25) | Day 1 | Day 7 | Day 30 | Goal (Commit) | Status | Notes |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| App downloads (all OS) | Record after v1.6.0 release *(v1.5.0 prior: 6)* | | | | 100 (7d) | | |
+| App downloads (all OS) | Record after v1.7.0 release *(v1.5.0 prior: 6)* | | | | 100 (7d) | | |
 | — Windows x64 | 1 | | | | — | | |
 | — macOS arm64 + x64 | 2 | | | | — | | |
 | — Linux Flatpak + AppImage | 3 | | | | — | | |

@@ -62,7 +62,7 @@ Record a real human voice; no synthetic voice-over unless clearly disclosed and 
 
 ### Build and environment
 
-- Record with the **v1.6.0 release build** (or a build from the `v1.6.0` tag) so the video matches the download.
+- Record with the **v1.7.0 release build** (or a build from the `v1.7.0` tag) so the video matches the download.
 - Use a fresh temporary settings file so recording never shows personal recents, sessions, window size or direction preferences:
   ```powershell
   Copy-Item -Recurse resources\samples build\examples -Force
@@ -120,7 +120,7 @@ Record a real human voice; no synthetic voice-over unless clearly disclosed and 
 
 ## 6. Manual production checklist
 
-- [ ] Confirm v1.6.0 release build used for capture.
+- [ ] Confirm v1.7.0 release build used for capture.
 - [ ] Prepare clean demo docs and tabs; remove personal recents; use temporary `EDDORA_TEST_SETTINGS`.
 - [ ] Record 3–4 takes per scene at 1080p/60 or 1440p/60; pick smooth, accurate actions.
 - [ ] Record human voiceover (or decide on text-only).

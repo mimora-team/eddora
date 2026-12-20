@@ -1,26 +1,28 @@
 # Launch checklist
 
-**Launch:** Tuesday, 2027-01-12, 12:01 AM PT · **Baseline:** Eddora v1.6.0 · **Checklist prepared:** 2026-12-20
+**Launch:** Tuesday, 2027-01-26, 12:01 AM PT · **Baseline:** Eddora v1.7.0 · **Checklist prepared:** 2026-12-20
 Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/product-hunt.md). Check items only when they are truly done. Anything marked **GATE** must be settled before scheduling or announcing.
 
 ---
 
 ## A. Launch gates (must be resolved first)
 
-- [ ] **GATE 1 – Publish the GPL-licensed release.** The repository now carries GPL-3.0-or-later (`LICENSE`) and the separate brand policy (`TRADEMARK.md`), but the published v1.6.0 binaries predate the licence change. Tag and publish the next release from the GPL branch (for example v1.7.0), then confirm GitHub licence detection, README, site footer, About dialog, installer/AppStream metadata and release notes all show GPL-3.0-or-later and that the brand-asset carve-out is clear. Gate owner: Mimora/maker. Final check **2027-01-04**.
-- [ ] **GATE 2 — Baseline confirmed as v1.6.0.** Do not link v1.3.0. All download links use `/releases/latest` or the v1.6.0 tag. `CMakeLists.txt`, `src/main.cpp`, packaging metadata and website agree on 1.6.0.
-- [ ] **GATE 3 - Released v1.6.0 UI only (resolved).** `feature/community-links` is merged and released in v1.6.0; `dark-menu-rtl.png` and `light-about.png` were refreshed from the v1.6.0 build. The 7 gallery images in `visuals/assets/gallery/` are the approved upload set and keep the focus on the writing workspace.
+- [ ] **GATE 1 – Publish the GPL-licensed release v1.7.0.** Target release date: **Tuesday, 5 January 2027**. The previous v1.6.0 binaries predate the GPL-3.0-or-later licence. Merge/publish v1.7.0 from the GPL branch, then confirm GitHub licence detection, README, site footer, About dialog, installer/AppStream metadata and release notes all show GPL-3.0-or-later and that the brand-asset carve-out is clear. Final check **2027-01-11**.
+- [ ] **GATE 2 — Baseline confirmed as v1.7.0.** All download links use `/releases/latest` or the v1.7.0 tag. `CMakeLists.txt`, `src/main.cpp`, packaging metadata and website agree on 1.7.0, and `/releases/latest` resolves to v1.7.0 (not the pre-GPL v1.6.0).
+- [ ] **GATE 3 - Released UI captures (resolved on release).** `feature/community-links` shipped in v1.6.0 and is included in v1.7.0. The version-bearing About/menu captures show the v1.6.0 version until the v1.7.0 release build refreshes them; refresh those captures after tagging v1.7.0. The 7 gallery images in `visuals/assets/gallery/` are the approved upload set and keep the focus on the writing workspace.
 - [ ] **GATE 4 – Copy avoids unsupported claims.** Use the GPL-3.0-or-later open-source positioning only once the GPL-licensed release is live; keep brand assets separate under TRADEMARK.md; no “custom fonts/font picker”; no LaTeX/sync/mobile/plugins/AI; no “best/fastest/replaces Obsidian”; no claim of full CommonMark/GFM compliance. Qt/QML is not a headline.
-- [ ] **GATE 5 — Date chosen.** Primary **Jan 12, 2027**; fallback **Jan 19** only if gates slip. No public announcement of a date until the launch page and downloads are verified.
+- [ ] **GATE 5 — Date chosen.** Primary **Jan 26, 2027**; fallback **Feb 2, 2027** only if gates slip. No public announcement of a date until the launch page and downloads are verified.
 
 ---
 
-## B. Preparation (Dec 20 – Jan 4)
+## B. Preparation (Dec 20 – Jan 11)
+
+> **Release step:** merge the approved GPL-3.0-or-later branch and publish **v1.7.0** on **Tuesday, 5 January 2027** (holiday-light prep before then). Verify the release workflow and landing-page deploy before completing the download and copy checks below.
 
 ### Product and downloads
 
-- [ ] Download each v1.6.0 asset on a clean/separate machine or VM: Windows x64 installer, macOS arm64 DMG, macOS x64 DMG, Linux Flatpak, Linux AppImage.
-- [ ] Confirm the website `https://eddora.mimora.dev/` loads, the hero CTA scrolls to the download section, and every download button resolves to the v1.6.0 asset (not an older release).
+- [ ] Download each v1.7.0 asset on a clean/separate machine or VM: Windows x64 installer, macOS arm64 DMG, macOS x64 DMG, Linux Flatpak, Linux AppImage.
+- [ ] Confirm the website `https://eddora.mimora.dev/` loads, the hero CTA scrolls to the download section, and every download button resolves to the v1.7.0 asset (not an older release).
 - [ ] Confirm `SHA256SUMS.txt` is present on the release and matches downloaded files.
 - [ ] Smoke-test the core demo flow on a clean install: launch, open `welcome-en.md`, split view, type/list Enter, task toggle, open `welcome-ar.md`, switch editor direction, confirm code block stays LTR, Mermaid renders offline, tabs restore, light/dark toggle, Read mode read-only, HTML/PDF export.
 - [ ] Write down exact install notes for Windows SmartScreen, macOS Gatekeeper (ad-hoc signed, not notarized), and Linux Flatpak command. Be ready to paste them in comments.
@@ -32,7 +34,7 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 - [ ] Co-makers (only real contributors) have personal accounts and are added; nobody is added just for show.
 - [ ] Product name: `Eddora` (6/40 chars).
 - [ ] Tagline: `A calm Markdown editor for RTL and LTR writing.` (47/60).
-- [ ] Description: the 500-character field copy in `submission/product-hunt.md`; recount in the form (measured 414 characters; limit 500).
+- [ ] Description: the 500-character field copy in `submission/product-hunt.md`; recount in the form (measured 421 characters; limit 500).
 - [ ] Product link: `https://eddora.mimora.dev/` (no link shortener).
 - [ ] Pricing: `Free`.
 - [ ] Launch tags/categories selected: Writing · Productivity · Open Source (max 3; choose nearest actual labels; select Open Source once the GPL-licensed release is live).
@@ -43,14 +45,14 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 - [ ] Demo video URL added once uploaded and processed; plays inline on desktop/mobile. If no video by Jan 8, launch without it rather than linking an unprocessed/private video.
 - [ ] First comment pasted from `submission/maker-comment.md`; reads like a person; no upvote ask; links tested; character count under 5,000.
 - [ ] Role set to **I made this** (maker).
-- [ ] Page saved as draft or scheduled; scheduled date is **January 12, 2027** (or fallback Jan 19).
+- [ ] Page saved as draft or scheduled; scheduled date is **January 26, 2027** (or fallback Feb 2).
 - [ ] If sharing the scheduled URL before launch, set the scheduled page to **Public** using the lock icon; otherwise keep it private and share the website.
 
 ### Assets and content
 
 - [ ] Gallery assets visually checked: no clipping, wrong font, missing glyph, broken image, or local path/personal data.
-- [ ] Video recorded/edited using only v1.6.0 UI; no unreleased menu items, no personal tabs/notifications, no unlicensed music; captions legible on mobile.
-- [ ] Video uploaded by **Jan 8**; visibility public or embeddable unlisted; processed by Jan 10.
+- [ ] Video recorded/edited using only v1.7.0 UI; no unreleased menu items, no personal tabs/notifications, no unlicensed music; captions legible on mobile.
+- [ ] Video uploaded by **Jan 15**; visibility public or embeddable unlisted; processed by Jan 22.
 - [ ] X drafts prepared (5 posts in `social/x-campaign.md`) with alt text and UTM links; character counts checked after adding real links.
 - [ ] Reddit drafts prepared; mod rules read manually in browser (rules could not be fetched automatically); only post where allowed and where you have genuine participation. Open-source communities (r/opensource, r/coolgithubprojects) are eligible only after the GPL-licensed release is live and their rules allow it.
 - [ ] Show HN draft and first comment prepared; title under 80 chars; no upvote/comment ask.
@@ -60,40 +62,43 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 
 ---
 
-## C. Pre-launch week (Jan 5–11)
+## C. Pre-launch (Jan 12–25)
 
-### Tue Jan 5
-- [ ] Schedule Product Hunt launch for **Tue Jan 12** (or Jan 19 fallback).
+### Tue Jan 12
+- [ ] Schedule Product Hunt launch for **Tue Jan 26** (within the 30-day window; all required fields complete).
 - [ ] Verify scheduled page details after saving.
-- [ ] Post X teaser (Post 1) around 9:00 AM PT with gallery card 03 (or 10–12 s clip) and alt text.
-- [ ] Check website/download links one more time; verify no broken images in gallery.
+- [ ] Check website/download links one more time; confirm v1.7.0 is the latest release and GPL-3.0-or-later metadata is live.
 
-### Jan 6–8
-- [ ] Upload video to YouTube; set title/description/UTM; confirm processing status by Jan 10. Add to Product Hunt once ready.
+### Jan 13–15
+- [ ] Upload the demo video to YouTube by **Jan 15**; set title/description/UTM; confirm processing status by Jan 22. Add it to Product Hunt once ready.
 - [ ] Send individual, personal notes to genuine contacts/testers who care about writing tools or RTL software. Tell them the date; invite them to try it if they want. No upvote asks, no mass messages.
 - [ ] Read the live rules for any subreddit you plan to use; decide whether to ask moderators first. Drop any community that does not welcome maker posts.
 - [ ] Spend 15–20 min/day on Product Hunt genuinely engaging in other launches/Forums (no Eddora pitches).
 
-### Jan 9–10
-- [ ] Final desktop + mobile QA of the Product Hunt page: images, video, links, maker credit, comment.
-- [ ] Prepare launch-day reply snippets (os install help, licence answer, RTL explanation, thanks) in your own words.
-- [ ] Confirm coverage schedule for 00:00–06:00, 06:00–12:00, 12:00–18:00, 18:00–24:00 PT; share access to the launch page/dashboard.
-- [ ] Baseline metrics row captured on Jan 11 evening.
+### Tue Jan 19
+- [ ] Post X teaser (Post 1) around 9:00 AM PT with gallery card 03 (or 10–12 s clip) and alt text.
 
-### Mon Jan 11
+### Jan 20–22
+- [ ] Verify the product-hunt page on desktop and mobile: images not cropped, video loads, links correct, name/tagline/description/tags right, maker comment reads naturally.
+- [ ] Confirm the demo video plays publicly/embeddable by Jan 22; add it to the page if not already there.
+- [ ] Prepare launch-day reply snippets (OS install help, GPL licence answer, RTL explanation, thanks) in your own words.
+- [ ] Confirm coverage schedule for 00:00–06:00, 06:00–12:00, 12:00–18:00, 18:00–24:00 PT; share access to the launch page/dashboard.
+- [ ] Capture the baseline metrics row on **Jan 25 evening**.
+
+### Mon Jan 25
 - [ ] Post X announcement (Post 2, “Tomorrow”) around 9:00 AM PT.
-- [ ] Confirm scheduled product still set for Jan 12 and all fields saved.
+- [ ] Confirm the scheduled product is still set for **Jan 26** and all fields are saved.
 - [ ] Dry-run the install/comment links from a non-logged-in browser and a phone.
 - [ ] Rest; no scope changes. Set an alarm for go-live coverage.
 
 ---
 
-## D. Launch day — Tuesday, Jan 12, 2027
+## D. Launch day — Tuesday, Jan 26, 2027
 
 ### Before / at go-live (00:00–02:00 PT)
-- [ ] 00:01 PT: Confirm launch page is live (not stuck in review); if something looks wrong, use Product Hunt’s contact/help rather than panicking publicly.
+- [ ] 00:01 PT: Confirm the launch page is live (not stuck in review); if something looks wrong, use Product Hunt’s contact/help rather than panicking publicly.
 - [ ] Verify logo, all 7 gallery images, video, description, tags, links, makers and pinned maker comment display correctly.
-- [ ] Test the product link and download from the launch page; confirm it lands on the website with v1.6.0.
+- [ ] Test the product link and download from the launch page; confirm it lands on the website with v1.7.0 and the GPL-3.0-or-later licence link works.
 - [ ] Post launch-day X post (Post 3) from maker; quote from @MimoraDev with studio copy; pin maker post if useful.
 - [ ] Post the immediate reply with direct download link + “I’m around all day” (see X campaign).
 - [ ] Check comments every 5–10 minutes. Reply to every real comment specifically; thank people; ask a follow-up question.
@@ -121,13 +126,14 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 
 ---
 
-## E. First week after launch (Jan 13–19)
+## E. First week after launch (Jan 27 – Feb 2)
 
-- [ ] **Wed Jan 13:** Publish Show HN around 6:00–9:00 AM PT and stay for comments; post RTL follow-up on X if not posted Jan 12.
-- [ ] Submit to Peerlist Launchpad, Uneed and MicroLaunch across Jan 13–15; adapt copy; no vote asks.
-- [ ] **Jan 14 or 15:** Post X thank-you/feedback request (Post 5).
-- [ ] Reply to every Product Hunt comment on Jan 13–15 even after the leaderboard day ends.
-- [ ] **Jan 15:** 72-hour metrics checkpoint; write down actuals vs targets.
+- [ ] **Wed Jan 27:** Publish Show HN around 6:00–9:00 AM PT and stay for comments; post RTL follow-up on X if not posted Jan 26.
+- [ ] Submit to Peerlist Launchpad, Uneed and MicroLaunch across Jan 27–29; adapt copy; no vote asks.
+- [ ] **Jan 28 or 29:** Post X thank-you/feedback request (Post 5).
+- [ ] Reply to every Product Hunt comment on Jan 27–29 even after the leaderboard day ends.
+- [ ] **Jan 29:** 72-hour metrics checkpoint; write down actuals vs targets.
+- [ ] **Feb 2:** 7-day scorecard vs goals.
 - [ ] Triage GitHub feedback into issues/labels; answer Discussions; fix only verified, safe problems with normal testing and release flow.
 - [ ] Create AlternativeTo listing (mark licence accurately: GPL-3.0-or-later for the application code; brand assets under TRADEMARK.md).
 - [ ] Send individual follow-ups to engaged users (only those who opted into conversation).
@@ -135,10 +141,10 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 
 ---
 
-## F. Follow-up (Jan 20 – Feb 12+)
+## F. Follow-up (Feb 3 – Feb 25+)
 
 - [ ] Publish a brief launch retrospective (X thread / GitHub Discussion / Mimora note) with real numbers, top feedback themes and next steps.
-- [ ] Ship a small tested follow-up release (e.g., v1.5.1) if feedback warrants it; update changelog, release notes and website; announce once.
+- [ ] Ship a small tested follow-up release (e.g., v1.7.1) if feedback warrants it; update changelog, release notes and website; announce once.
 - [ ] Collect opt-in testimonials with permission; never invent or edit user quotes misleadingly.
 - [ ] Consider packaging/distribution projects separately: code signing/notarization, Winget, Homebrew Cask, Flathub eligibility, etc. Verify licence constraints first.
 - [ ] Decide whether a future Product Hunt relaunch is justified by a major update (respect the relaunch rules; do not relaunch without substantive change).
@@ -153,7 +159,7 @@ Use with [`timeline.md`](timeline.md) and [`product-hunt.md`](../submission/prod
 | Launch page delayed / under review | Wait and check Product Hunt’s page/email; do not spam support. Tell X followers “Eddora is launching on Product Hunt today — link coming shortly; downloads are already live at eddora.mimora.dev.” |
 | Download fails | Check GitHub release asset link; provide direct website link and OS-specific asset name; report if GitHub is down. |
 | Windows/macOS warning confusion | Acknowledge: not code-signed/notarized yet; link release; give exact asset names; suggest Flatpak on Linux. |
-| “Is it open source?” | Use the honest current-licence answer in `submission/faq.md`. Do not improvise a “yes”. |
+| “Is it open source?” | Yes — application code is GPL-3.0-or-later; brand assets are Mimora Team trademarks under TRADEMARK.md. Confirm v1.7.0 is the current download before saying so. |
 | Hostile or dismissive comment | Don’t argue. Thank them for the feedback, answer the substance once, and move on. |
 | Bug report | Ask OS/version + repro steps; log it; offer workaround; do not promise a date you can’t keep. |
 | Product Hunt rank is lower than hoped | Remember rank is not the only goal. Keep answering comments and engaging; the conversations and downloads are the outcome. |

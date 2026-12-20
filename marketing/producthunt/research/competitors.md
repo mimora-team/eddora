@@ -103,7 +103,7 @@ Other editors (Ulysses, Bear, Craft, Left, StackEdit, Notable, Logseq) are adjac
 **What Eddora is not:**
 
 - Not a replacement for Obsidian’s vault/plugins, Zettlr’s citation/Pandoc workbench, Joplin’s sync, or Typora’s WYSIWYG approach.
-- Free and open source under GPL-3.0-or-later (application code; brand assets remain under `TRADEMARK.md`); the next tagged release must ship the licence before open-source claims are used publicly.
+- Free and open source under GPL-3.0-or-later (application code; brand assets remain under `TRADEMARK.md`); v1.7.0, planned for 5 January 2027, will ship the licence before open-source claims are used publicly.
 - Not a “best editor for everyone” product. It earns a clear place with people whose writing crosses direction boundaries or who value a quiet split-pane desktop workflow.
 
 ---
@@ -115,7 +115,7 @@ Before publishing any copy, ask:
 1. Does it say **what Eddora is** in the first line (desktop Markdown editor)?
 2. Does it name **one concrete difference** (bidirectional editing + LTR code, offline diagrams, calm split view)?
 3. Could the same sentence be pasted onto Obsidian’s, Typora’s or MarkText’s website? If yes, rewrite it.
-4. Is every feature claim traceable to v1.6.0 (`research/product-audit.md`)?
+4. Is every feature claim traceable to v1.7.0 (`research/product-audit.md`)?
 5. Does it describe the licence accurately — GPL-3.0-or-later for code, separate brand assets — and only after the GPL-licensed release is published?
 
 ---
