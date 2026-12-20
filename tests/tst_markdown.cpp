@@ -1,10 +1,14 @@
 #include <QtTest>
 
+#include <QBuffer>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QHostAddress>
 #include <QImage>
 #include <QSignalSpy>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 
 #include "appcontroller.h"
@@ -967,6 +971,77 @@ private slots:
         QVERIFY(pdf.contains("startxref"));
         QVERIFY(pdf.size() > 2000);
         QVERIFY(pdf.contains("/Subtype /Image"));
+    }
+
+    void exportPdfFetchesExternalImages()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+
+        QImage stamp(24, 12, QImage::Format_ARGB32);
+        stamp.fill(QColor(QStringLiteral("#D4AF37")));
+        QByteArray png;
+        QBuffer buffer(&png);
+        QVERIFY(buffer.open(QIODevice::WriteOnly));
+        QVERIFY(stamp.save(&buffer, "PNG"));
+        buffer.close();
+
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+        QObject::connect(&server, &QTcpServer::newConnection, &server, [&server, png]() {
+            while (QTcpSocket *socket = server.nextPendingConnection()) {
+                auto handleRequest = [socket, png]() {
+                    const QByteArray request =
+                        socket->property("requestBuffer").toByteArray() + socket->readAll();
+                    socket->setProperty("requestBuffer", request);
+                    if (!request.contains("\r\n\r\n"))
+                        return;
+                    QByteArray response = "HTTP/1.1 200 OK\r\n"
+                                          "Content-Type: image/png\r\n"
+                                          "Connection: close\r\n"
+                                          "Content-Length: " + QByteArray::number(png.size())
+                                          + "\r\n\r\n" + png;
+                    socket->write(response);
+                    socket->disconnectFromHost();
+                };
+                QObject::connect(socket, &QTcpSocket::readyRead, socket, handleRequest);
+                if (socket->bytesAvailable() > 0)
+                    handleRequest();
+            }
+        });
+
+        const QString markdown = QStringLiteral(
+            "# Remote image\n\n"
+            "![remote stamp](http://127.0.0.1:%1/stamp.png)\n")
+            .arg(server.serverPort());
+        const QString outputPath = dir.filePath(QStringLiteral("remote.pdf"));
+        DocumentExporter exporter;
+        QVERIFY(exporter.exportPdf(markdown,
+                                   QUrl::fromLocalFile(dir.path() + QLatin1Char('/')),
+                                   QUrl::fromLocalFile(outputPath)));
+        QFile file(outputPath);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray pdf = file.readAll();
+        QVERIFY(pdf.startsWith("%PDF-"));
+        QVERIFY(pdf.contains("/Subtype /Image"));
+
+        // An unreachable external image fails gracefully without blocking the
+        // rest of the document export.
+        const QString brokenPath = dir.filePath(QStringLiteral("broken.pdf"));
+        QTcpServer closedServer;
+        QVERIFY(closedServer.listen(QHostAddress::LocalHost, 0));
+        const quint16 closedPort = closedServer.serverPort();
+        closedServer.close();
+        const QString brokenMarkdown = QStringLiteral(
+            "# Missing image\n\n"
+            "![missing](http://127.0.0.1:%1/missing.png)\n\n"
+            "The rest of the document still exports.\n").arg(closedPort);
+        QVERIFY(exporter.exportPdf(brokenMarkdown,
+                                   QUrl::fromLocalFile(dir.path() + QLatin1Char('/')),
+                                   QUrl::fromLocalFile(brokenPath)));
+        QFile brokenFile(brokenPath);
+        QVERIFY(brokenFile.open(QIODevice::ReadOnly));
+        QVERIFY(brokenFile.readAll().startsWith("%PDF-"));
     }
 };
 

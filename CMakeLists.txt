@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 Svg)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -89,6 +89,7 @@ qt_add_qml_module(eddora
 target_link_libraries(eddora PRIVATE
     Qt6::Core
     Qt6::Gui
+    Qt6::Network
     Qt6::Qml
     Qt6::Quick
     Qt6::QuickControls2
@@ -174,7 +175,7 @@ if(BUILD_TESTING)
     target_include_directories(tst_markdown PRIVATE src)
     target_compile_definitions(tst_markdown PRIVATE
         EDDORA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test Qt6::Svg)
+    target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Test Qt6::Svg)
     eddora_set_output_dir(tst_markdown)
     add_test(NAME markdown COMMAND tst_markdown)
 endif()
