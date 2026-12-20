@@ -9,6 +9,8 @@ Rectangle {
     property string sourceText: ""
     property string baseUrl: ""
     property var blocks: []
+    property var allBlocks: []
+    property var collapsedHeadings: ({})
     property bool applyingScroll: false
     property bool pendingRebuild: false
     property int scrollToken: 0
@@ -41,14 +43,19 @@ Rectangle {
             return;
         }
         pendingRebuild = false;
+        allBlocks = Parser.parse(sourceText, Theme.htmlPalette, { "baseUrl": baseUrl });
+        applyVisibleBlocks();
+    }
+
+    function applyVisibleBlocks() {
         const hadBlocks = blocks.length > 0;
         const stayAtEnd = hadBlocks && scroll.atYEnd;
         const savedRatio = hadBlocks ? scrollRatio() : 0;
         const token = ++scrollToken;
         applyingScroll = true;
-        const parsed = Parser.parse(sourceText, Theme.htmlPalette, { "baseUrl": baseUrl });
-        PreviewModel.updateBlocks(parsed);
-        blocks = parsed;
+        const visible = PreviewModel.applyHeadingCollapse(allBlocks, collapsedHeadings);
+        PreviewModel.updateBlocks(visible);
+        blocks = visible;
         // Updating the model changes at most the edited block; keep the
         // viewport stable and avoid feeding that change back into the editor.
         Qt.callLater(function() {
@@ -61,6 +68,25 @@ Rectangle {
                     root.applyingScroll = false;
             });
         });
+    }
+
+    function toggleHeading(key) {
+        if (!key)
+            return;
+        const next = Object.assign({}, collapsedHeadings);
+        if (next[key])
+            delete next[key];
+        else
+            next[key] = true;
+        collapsedHeadings = next;
+        applyVisibleBlocks();
+    }
+
+    function resetCollapsedHeadings() {
+        const changed = Object.keys(collapsedHeadings).length > 0;
+        collapsedHeadings = ({});
+        if (changed && visible)
+            applyVisibleBlocks();
     }
 
     function scheduleRebuild() {
@@ -313,6 +339,7 @@ Rectangle {
                     width: Math.max(160, Math.min(blockRow.width - (blockRow.width > 760 ? 104 : 44), 820))
                     anchors.horizontalCenter: parent.horizontalCenter
                     block: blockRow.block
+                    onToggleCollapsed: root.toggleHeading(blockRow.block.headingKey)
                 }
             }
         }

@@ -47,6 +47,71 @@ QHash<int, QByteArray> PreviewModel::roleNames() const
     return { { BlockRole, QByteArrayLiteral("block") } };
 }
 
+QVariantList PreviewModel::applyHeadingCollapse(const QVariantList &blocks,
+                                                const QVariantMap &collapsed) const
+{
+    auto headingLevel = [](const QVariantMap &block) {
+        if (block.value(QStringLiteral("type")).toString() != QLatin1String("heading"))
+            return 0;
+        return qBound(1, block.value(QStringLiteral("level")).toInt(), 6);
+    };
+
+    // Annotate every heading with a stable key (level + rendered HTML +
+    // occurrence) and the size of its section, then filter hidden blocks.
+    QVariantList annotated;
+    annotated.reserve(blocks.size());
+    QHash<QString, int> occurrences;
+    const int count = int(blocks.size());
+    for (int i = 0; i < count; ++i) {
+        QVariantMap block = blocks.at(i).toMap();
+        const int level = headingLevel(block);
+        if (level > 0) {
+            const QString baseKey = QString::number(level) + QLatin1Char(':')
+                                    + block.value(QStringLiteral("html")).toString();
+            const int occurrence = occurrences.value(baseKey, 0);
+            occurrences.insert(baseKey, occurrence + 1);
+            const QString key = baseKey + QLatin1Char(':') + QString::number(occurrence);
+            int next = i + 1;
+            while (next < count) {
+                const int nextLevel = headingLevel(blocks.at(next).toMap());
+                if (nextLevel > 0 && nextLevel <= level)
+                    break;
+                ++next;
+            }
+            const int hiddenCount = next - i - 1;
+            const bool collapsible = hiddenCount > 0;
+            block.insert(QStringLiteral("headingKey"), key);
+            block.insert(QStringLiteral("collapsible"), collapsible);
+            block.insert(QStringLiteral("collapsed"),
+                         collapsible && collapsed.value(key, false).toBool());
+            block.insert(QStringLiteral("hiddenCount"), hiddenCount);
+        }
+        annotated.append(block);
+    }
+
+    QVariantList visible;
+    visible.reserve(annotated.size());
+    int collapsedLevel = 0;
+    for (const QVariant &entry : annotated) {
+        const QVariantMap block = entry.toMap();
+        const int level = headingLevel(block);
+        if (level > 0) {
+            if (collapsedLevel > 0) {
+                if (level <= collapsedLevel)
+                    collapsedLevel = 0;
+                else
+                    continue;
+            }
+            visible.append(block);
+            if (block.value(QStringLiteral("collapsed")).toBool())
+                collapsedLevel = level;
+        } else if (collapsedLevel == 0) {
+            visible.append(block);
+        }
+    }
+    return visible;
+}
+
 void PreviewModel::updateBlocks(const QVariantList &blocks)
 {
     QVector<QVariantMap> next;

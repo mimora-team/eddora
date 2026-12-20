@@ -38,6 +38,9 @@ Core capabilities:
 
 - Live Markdown preview: headings, paragraphs, emphasis, links, block quotes,
   nested lists, task lists, GFM tables, images, rules and code blocks.
+  Headings with content can be collapsed and expanded in the preview; a
+  collapsed section hides nested headings and blocks until the next heading at
+  the same or a higher level.
 - Editor list workflow: pressing Enter in a non-empty bullet, numbered or task
   item continues the same list at the same indentation (numbered items
   increment, task items start unchecked); pressing Enter on an empty list item
@@ -307,8 +310,8 @@ qml/DocumentTabs.qml      Document tab strip (active/dirty indicators, close, ne
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
 qml/EditorPane.qml        Source editor, top formatting bar, direction switch,
                           formatting commands
-qml/PreviewPane.qml       Live preview, scroll sync and debounced parser scheduling
-qml/BlockView.qml         Recursive per-block direction rendering (headings, lists, quotes)
+qml/PreviewPane.qml       Live preview, collapsed headings, scroll sync and debounced parser scheduling
+qml/BlockView.qml         Recursive per-block direction rendering (collapsible headings, lists, quotes)
 qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
 qml/CodeBlock.qml         Forced-LTR code block card with copy action
 qml/MermaidBlock.qml      Mermaid diagram card, copy action and error fallback

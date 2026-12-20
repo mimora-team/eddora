@@ -45,6 +45,7 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Fenced code blocks get lightweight syntax highlighting for common languages (QML, C-family, Python, JavaScript/TypeScript, JSON, YAML, Bash, SQL, HTML/XML, CSS, and more) and a click-to-copy button.
 - **Live preview**
   - Headings, paragraphs, emphasis, strikethrough, inline code, links, nested block quotes, ordered/unordered/task lists, horizontal rules, GFM pipe tables, standalone images, Mermaid diagrams, and fenced/indented code.
+  - Headings with following content show a chevron that collapses or expands their section; collapsing a heading hides nested headings and blocks until the next heading at the same or a higher level, and collapse state is kept while editing.
   - Reading mode is view-only: the editor is hidden, unfocused, and read-only so typing cannot alter the document while reading.
   - Links are restricted to safe schemes (`http`, `https`, `mailto`, `ftp`, `tel`); raw HTML in Markdown is escaped.
 - **Mermaid diagrams**
@@ -238,7 +239,7 @@ qml/
   Theme.qml                Nordic light/dark palettes, paper and code tokens
   EditorPane.qml           Source editor, top formatting bar, direction switch and formatting commands
   PreviewPane.qml          Live preview host and vertical Flickable scrolling
-  BlockView.qml            Renders parsed blocks (recursive block quotes)
+  BlockView.qml            Renders parsed blocks with collapsible headings (recursive block quotes)
   NordicRule.qml           Gold diamond H1 ornament
   CodeBlock.qml            Always-LTR code block with copy button
   MermaidBlock.qml         Mermaid diagram card with copy and error fallback
@@ -317,7 +318,7 @@ python -m http.server 8000 --directory site
 ## Design notes
 
 - **Parsing:** The C++ parser produces a list of block objects. Inline Markdown is converted to a small, safe subset of rich-text HTML with colors supplied by the palette. The QML preview renders blocks with native items, which allows real rounded code cards, tables, task checkboxes, gold ornaments and mirrored list markers that a single rich-text document could not provide.
-- **RTL in the preview:** The parser tags every heading, paragraph, list item, quote, and table with its own `rtl` direction derived from its first strong directional letter. `PreviewPane` does not mirror the whole document; each `BlockView` (and each list row) enables `LayoutMirroring` from its own block direction, while code and table cells explicitly opt out where literal direction or alignment is required. This lets mixed RTL/LTR paragraphs coexist in one preview.
+- **RTL in the preview:** The parser tags every heading, paragraph, list item, quote, and table with its own `rtl` direction derived from its first strong directional letter. `PreviewPane` does not mirror the whole document; each `BlockView` (and each list row) enables `LayoutMirroring` from its own block direction, while code and table cells explicitly opt out where literal direction or alignment is required. This lets mixed RTL/LTR paragraphs coexist in one preview. `PreviewModel.applyHeadingCollapse` annotates headings with stable keys and section sizes, filters hidden blocks for collapsed sections, and `PreviewPane` keeps the collapsed-heading map while live edits re-parse the document.
 - **Code blocks:** Code HTML gets a left-to-right mark (`U+200E`) at the start of every line, uses non-breaking spaces to preserve indentation, and disables layout mirroring on the code text and its flickable, so no RTL document can flip or right-align it.
 - **Mermaid diagrams:** `MarkdownParser` turns ```` ```mermaid ```` fences into `mermaid` blocks by rendering the source through `MermaidRenderer` on a single lazily created `QJSEngine` running the bundled `beautiful-mermaid`/ELK JavaScript. The generated SVG is stripped of web-font imports and CSS variables, inlined with concrete Nordic paper colors, and stored on the block for the QML card, HTML export and PDF export. Invalid diagrams keep the raw source with an error message instead of failing the document.
 - **Ivory paper preview:** Preview tokens live in `Theme.paperPalette`, independent of the dark/light chrome palette, so the document sheet and its typography stay consistent while the surrounding workspace changes theme.

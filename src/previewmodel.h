@@ -24,6 +24,8 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     Q_INVOKABLE void updateBlocks(const QVariantList &blocks);
+    Q_INVOKABLE QVariantList applyHeadingCollapse(const QVariantList &blocks,
+                                                  const QVariantMap &collapsed) const;
 
 private:
     QVector<QVariantMap> m_blocks;

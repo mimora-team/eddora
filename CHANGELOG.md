@@ -7,6 +7,12 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Collapsible headings in the preview: headings with content show a chevron
+  that hides or reveals their section, including nested subsections, while
+  keeping collapse state during live edits.
+
 ### Changed
 
 - Moved the editor formatting and history controls from the separate window
