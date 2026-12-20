@@ -241,6 +241,67 @@ private slots:
         QCOMPARE(toggleTaskInLine(QStringLiteral("- plain")), QStringLiteral("- plain"));
     }
 
+    void findAndReplaceMatches()
+    {
+        using namespace MarkdownEditing;
+        FindOptions options;
+        FindResult result = findMatches(QStringLiteral("One one ONE"), QStringLiteral("one"),
+                                        QStringLiteral("x"), options);
+        QCOMPARE(result.matches.size(), 3);
+        QVERIFY(result.error.isEmpty());
+        QCOMPARE(result.matches.at(0).start, 0);
+        QCOMPARE(result.matches.at(1).start, 4);
+        QCOMPARE(result.matches.at(2).start, 8);
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("x"));
+
+        options.caseSensitive = true;
+        result = findMatches(QStringLiteral("One one ONE"), QStringLiteral("one"),
+                             QStringLiteral("x"), options);
+        QCOMPARE(result.matches.size(), 1);
+        QCOMPARE(result.matches.at(0).start, 4);
+
+        options = FindOptions();
+        options.wholeWord = true;
+        result = findMatches(QStringLiteral("cat scatter cat."), QStringLiteral("cat"),
+                             QStringLiteral("dog"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QCOMPARE(result.matches.at(0).start, 0);
+        QCOMPARE(result.matches.at(1).start, 12);
+
+        options = FindOptions();
+        options.regex = true;
+        result = findMatches(QStringLiteral("item 12 and item 345"),
+                             QStringLiteral("item\\s+(\\d+)"),
+                             QStringLiteral("[$1]"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QVERIFY(result.error.isEmpty());
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("[12]"));
+        QCOMPARE(result.matches.at(1).replacement, QStringLiteral("[345]"));
+
+        result = findMatches(QStringLiteral("alpha beta"),
+                             QStringLiteral("(?<word>[a-z]+)"),
+                             QStringLiteral("${word}-$&-$$-\\n"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("alpha-alpha-$-\n"));
+
+        // Literal replacements keep dollar signs untouched.
+        options = FindOptions();
+        result = findMatches(QStringLiteral("a a"), QStringLiteral("a"),
+                             QStringLiteral("$1"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("$1"));
+
+        options.regex = true;
+        result = findMatches(QStringLiteral("text"), QStringLiteral("("),
+                             QString(), options);
+        QVERIFY(result.matches.isEmpty());
+        QVERIFY(!result.error.isEmpty());
+
+        result = findMatches(QStringLiteral("text"), QString(), QString(), options);
+        QVERIFY(result.matches.isEmpty());
+        QVERIFY(result.error.isEmpty());
+    }
+
     void blockQuoteIsRecursive()
     {
         MarkdownParser parser;

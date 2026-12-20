@@ -46,6 +46,10 @@ Core capabilities:
   increment, task items start unchecked); pressing Enter on an empty list item
   removes the marker and leaves a normal line. Preview task checkboxes toggle
   the matching Markdown source line on click.
+- Advanced find and replace in the Write pane: `Ctrl+F` opens the find panel,
+  `Ctrl+H` focuses replacement, with match-case, whole-word and regular
+  expression options, live match counts, wrap-around previous/next navigation,
+  replace current/all, regex capture replacements and `Esc` to close.
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
   an RTL document.
 - Mermaid diagrams: fenced ```` ```mermaid ```` blocks render offline to inline
@@ -300,11 +304,12 @@ src/main.cpp              Entry point, font loading, Basic style, CLI, QML engin
 src/appcontroller.*       Persisted preferences, clipboard, safe URL opening
 src/documentcontroller.*  Multi-tab document state, file I/O, recents, stats, auto-RTL
 src/documentexporter.*    Self-contained HTML and PDF export builder
-src/markdownediting.*     List Enter continuation, empty-item reset, task toggle helpers
+src/markdownediting.*     List Enter continuation, task toggle and find/replace matching
 src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
 src/mermaidrenderer.*     Offline Mermaid-to-SVG renderer on QJSEngine
 src/markdownhighlighter.* Editor QSyntaxHighlighter
-src/editorbridge.*        Attaches highlighter and text direction to the TextArea
+src/editorbridge.*        Attaches highlighter, text direction and replacement edits
+                          to the TextArea
 qml/Main.qml              Frameless window, header, tabs, workspace, dialogs
 qml/DocumentTabs.qml      Document tab strip (active/dirty indicators, close, new tab)
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
@@ -399,6 +404,12 @@ Implementation guardrails:
   headings and a table-layout insertion button. `EditorBridge` clears the undo
   history after loading a document so programmatic code-block block formats do
   not appear as user undo steps.
+- Find and replace logic lives in `MarkdownEditing::findMatches` and is exposed
+  through `EditorBridge::findMatches`; `EditorBridge::applyReplacements` applies
+  replacements in one `QTextCursor` edit block. The find panel in `EditorPane`
+  keeps its input fields and options English-only, highlights the active match
+  through the editor selection without marking the document dirty, and is
+  available from the title-bar menu and `Ctrl+F` / `Ctrl+H`.
 - Document sessions persist open tabs (`DocumentController::saveSession` on
   app exit, `restoreSession` at startup) with unsaved drafts and active tab;
   clean file tabs reload from disk. Skip session saving in screenshot utility

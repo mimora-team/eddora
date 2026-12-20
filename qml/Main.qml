@@ -468,6 +468,10 @@ Window {
     Shortcut { sequence: "Ctrl+K"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("link") }
     Shortcut { sequence: "Ctrl+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("inlineCode") }
     Shortcut { sequence: "Ctrl+Shift+E"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("codeblock") }
+    Shortcut { sequence: StandardKey.Find; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: editorPane.openFind(false) }
+    Shortcut { sequence: "Ctrl+H"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: editorPane.openFind(true) }
+    Shortcut { sequence: "F3"; enabled: window.formatsEnabled && !window.modalBlocking && editorPane.findOpen; onActivated: editorPane.findNext() }
+    Shortcut { sequence: "Shift+F3"; enabled: window.formatsEnabled && !window.modalBlocking && editorPane.findOpen; onActivated: editorPane.findPrevious() }
 
     Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cycleEditorDirection() }
     Shortcut { sequence: "Ctrl+Shift+D"; enabled: !window.modalBlocking; onActivated: App.toggleTheme() }
@@ -484,6 +488,7 @@ Window {
     Shortcut { sequence: "F1"; enabled: !window.modalBlocking; onActivated: window.openShortcuts() }
     Shortcut { sequence: "Ctrl+/"; enabled: !window.modalBlocking; onActivated: window.openShortcuts() }
     Shortcut { sequence: "Escape"; enabled: window.brandMenuOpen || window.overlayOpen; onActivated: window.closeOverlays() }
+    Shortcut { sequence: "Escape"; enabled: editorPane.findOpen && !window.brandMenuOpen && !window.overlayOpen; onActivated: editorPane.closeFind() }
 
     // -----------------------------------------------------------------------
     // File dialogs
@@ -1141,6 +1146,18 @@ Window {
                             }
                         }
 
+                        MenuRow {
+                            icon: "search"
+                            title: "Find and replace…"
+                            shortcut: "Ctrl+F"
+                            onClicked: {
+                                window.brandMenuOpen = false;
+                                if (App.viewMode === "preview")
+                                    window.setViewMode("split");
+                                editorPane.openFind(false);
+                            }
+                        }
+
                         Item {
                             width: parent.width
                             height: 13
@@ -1736,6 +1753,16 @@ Window {
                 }
             ]
             readonly property var rightGroups: [
+                {
+                    title: "FIND & REPLACE",
+                    items: [
+                        { label: "Find and replace", keys: "Ctrl+F" },
+                        { label: "Replace", keys: "Ctrl+H" },
+                        { label: "Next / previous match", keys: "Enter / Shift+Enter" },
+                        { label: "Find next / previous", keys: "F3 / Shift+F3" },
+                        { label: "Close find", keys: "Esc" }
+                    ]
+                },
                 {
                     title: "HEADINGS",
                     items: [

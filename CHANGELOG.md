@@ -9,9 +9,15 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+### Added
+
 - Collapsible headings in the preview: headings with content show a chevron
   that hides or reveals their section, including nested subsections, while
   keeping collapse state during live edits.
+- Advanced find and replace in the Write pane (`Ctrl+F` / `Ctrl+H`) with match
+  case, whole word and regular-expression options, live match counts,
+  wrap-around previous/next navigation, replace current and replace all,
+  regex capture replacements, a title-bar menu entry and keyboard shortcuts.
 
 ### Changed
 
