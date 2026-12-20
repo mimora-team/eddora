@@ -1328,12 +1328,24 @@ Rectangle {
             }
 
             TapHandler {
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                acceptedButtons: Qt.LeftButton
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 onSingleTapped: function(eventPoint, button) {
                     const pos = editor.positionAt(eventPoint.position.x, eventPoint.position.y);
                     if (pos >= 0)
                         root.openSpellPopupAt(pos);
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: function(mouse) {
+                    const pos = editor.positionAt(mouse.x, mouse.y);
+                    if (pos >= 0 && root.openSpellPopupAt(pos))
+                        mouse.accepted = true;
+                    else
+                        mouse.accepted = false;
                 }
             }
         }
