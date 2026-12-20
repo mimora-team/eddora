@@ -10,13 +10,18 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextLayout>
 
 #include "appcontroller.h"
 #include "documentcontroller.h"
 #include "documentexporter.h"
 #include "markdownediting.h"
+#include "markdownhighlighter.h"
 #include "markdownparser.h"
 #include "previewmodel.h"
+#include "spellchecker.h"
 
 namespace {
 
@@ -1090,6 +1095,144 @@ private slots:
         QVERIFY(pdf.contains("startxref"));
         QVERIFY(pdf.size() > 2000);
         QVERIFY(pdf.contains("/Subtype /Image"));
+    }
+
+    void spellingDictionaryAndProtectedRanges()
+    {
+        SpellChecker checker;
+        QVERIFY(checker.isCorrect(QStringLiteral("hello")));
+        QVERIFY(checker.isCorrect(QStringLiteral("Markdown")));
+        QVERIFY(checker.isCorrect(QStringLiteral("don't")));
+        QVERIFY(checker.isCorrect(QStringLiteral("Eddora")));
+        QVERIFY(!checker.isCorrect(QStringLiteral("tset")));
+        QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
+
+        const QString sample =
+            QStringLiteral("A tset in `tset` and [link](https://tset.example) and قلم.");
+        const int codeStart = sample.indexOf(QStringLiteral("`tset`")) + 1;
+        const int linkStart = sample.indexOf(QStringLiteral("https://tset.example"));
+        const int linkLength = int(QStringLiteral("https://tset.example").size());
+        const QVector<SpellChecker::Issue> issues = checker.findIssues(
+            sample, 0, -1,
+            { { codeStart, codeStart + 4 },
+              { linkStart, linkStart + linkLength } });
+        QStringList issueWords;
+        for (const SpellChecker::Issue &issue : issues)
+            issueWords.append(issue.word);
+        QVERIFY2(issues.size() == 1, qPrintable(issueWords.join(QStringLiteral(","))));
+        QCOMPARE(issues.first().word, QStringLiteral("tset"));
+
+        QTextDocument document;
+        MarkdownHighlighter highlighter(&document);
+        document.setPlainText(QStringLiteral(
+            "# Good heading\n\n"
+            "A tset with `wrongg` and [link](https://exmple.com/bad) and **boldd**.\n\n"
+            "```js\n"
+            "const wrongg = 1;\n"
+            "```\n"));
+        highlighter.rehighlight();
+        QCOMPARE(highlighter.spellingIssueCount(), 2);
+
+        highlighter.setSpellCheckEnabled(false);
+        highlighter.rehighlight();
+        QCOMPARE(highlighter.spellingIssueCount(), 0);
+
+        QVERIFY(!SpellChecker::availableLanguages().isEmpty());
+        QCOMPARE(SpellChecker::languageName(QStringLiteral("auto")),
+                 QStringLiteral("Detect automatically"));
+        QVERIFY(!checker.languageForWord(QStringLiteral("hello")).isEmpty());
+        QVERIFY(!checker.suggestions(QStringLiteral("tset"), 5).isEmpty());
+        checker.setPreferredLanguage(QStringLiteral("ar"));
+        QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
+        checker.setPreferredLanguage(QStringLiteral("auto"));
+
+        QString uniqueSuffix;
+        for (const QChar digit : QString::number(QCoreApplication::applicationPid()))
+            uniqueSuffix.append(QChar(static_cast<ushort>(0x61 + digit.digitValue())));
+        const QString uniqueWord = QStringLiteral("zzqxjv") + uniqueSuffix;
+        QVERIFY(!checker.isCorrect(uniqueWord));
+        SpellChecker::addPersonalWord(uniqueWord);
+        SpellChecker freshChecker;
+        QVERIFY(freshChecker.isCorrect(uniqueWord));
+
+        const QString ignoredWord = QStringLiteral("qwertyzz") + uniqueSuffix;
+        QVERIFY(!freshChecker.isCorrect(ignoredWord));
+        freshChecker.ignoreWord(ignoredWord);
+        QVERIFY(freshChecker.isCorrect(ignoredWord));
+    }
+
+    void spellPreferencesPersist()
+    {
+        AppController app;
+        app.setSpellCheck(false);
+        app.setSpellLanguage(QStringLiteral("fa-IR"));
+        AppController reloaded;
+        QCOMPARE(reloaded.spellCheck(), false);
+        QCOMPARE(reloaded.spellLanguage(), QStringLiteral("fa-IR"));
+        reloaded.setSpellCheck(true);
+        reloaded.setSpellLanguage(QStringLiteral("auto"));
+    }
+
+    void sampleDocumentsAreSpellClean()
+    {
+        for (const QString &name : { QStringLiteral("welcome-en.md"),
+                                     QStringLiteral("welcome-ar.md") }) {
+            QFile file(examplePath(name));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QTextDocument document;
+            MarkdownHighlighter highlighter(&document);
+            document.setPlainText(QString::fromUtf8(file.readAll()));
+            highlighter.rehighlight();
+            if (highlighter.spellingIssueCount() != 0) {
+                // Report where the unexpected flags are for quick diagnosis.
+                QStringList flagged;
+                for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
+                    for (const QTextLayout::FormatRange &range : block.layout()->formats()) {
+                        if (range.format.boolProperty(QTextFormat::UserProperty + 1))
+                            flagged.append(block.text().mid(range.start, range.length));
+                    }
+                }
+                QVERIFY2(false, qPrintable(name + QStringLiteral(": ")
+                                           + QString::fromLatin1(
+                                               flagged.join(QStringLiteral(",")).toUtf8().toHex())));
+            }
+        }
+    }
+
+    void editHistorySnapshotsAndRestore()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("history.md"));
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write("First line\n");
+        }
+
+        DocumentController controller;
+        QVERIFY(controller.openFilePath(path));
+        QCOMPARE(controller.history().size(), 1);
+        const int initialId = controller.history().at(0).toMap().value("id").toInt();
+
+        controller.updateText(QStringLiteral("First line\nSecond line\n"));
+        QTRY_VERIFY_WITH_TIMEOUT(controller.history().size() >= 2, 3000);
+        const QVariantList history = controller.history();
+        QCOMPARE(history.at(0).toMap().value("source").toString(), QStringLiteral("edit"));
+        QCOMPARE(history.at(0).toMap().value("added").toInt(), 1);
+
+        QVERIFY(controller.restoreHistoryRevision(initialId));
+        QCOMPARE(controller.text(), QStringLiteral("First line\n"));
+        QVERIFY(controller.dirty());
+        QCOMPARE(controller.history().at(0).toMap().value("source").toString(),
+                 QStringLiteral("restore"));
+        QVERIFY(controller.history().size() >= 3);
+
+        // File-backed history survives closing and reopening the document.
+        DocumentController reopened;
+        QVERIFY(reopened.openFilePath(path));
+        QVERIFY(reopened.history().size() >= 3);
+        QVERIFY(reopened.historyText(initialId) == QStringLiteral("First line\n"));
     }
 
     void exportPdfFetchesExternalImages()

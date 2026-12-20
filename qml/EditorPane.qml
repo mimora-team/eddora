@@ -6,6 +6,7 @@ import QtQuick.Layouts
 // paragraph direction handling and toolbar formatting commands.
 Rectangle {
     id: root
+    objectName: "editorPane"
     property bool loading: false
     property bool darkMode: Theme.dark
     property int fontPx: App.fontSize
@@ -25,6 +26,17 @@ Rectangle {
     property int findIndex: -1
     property string findError: ""
     property bool findSuppressRefresh: false
+    property bool spellPopupOpen: false
+    property int spellPopupStart: -1
+    property int spellPopupLength: 0
+    property string spellPopupWord: ""
+    property string spellPopupLanguage: ""
+    property var spellPopupSuggestions: []
+    property real spellPopupX: 8
+    property real spellPopupY: 8
+    property bool languagePopupOpen: false
+    property real languagePopupX: 8
+    property real languagePopupY: 8
     readonly property string findStatus: {
         if (!findOpen)
             return "";
@@ -44,6 +56,7 @@ Rectangle {
 
     signal textEdited()
     signal userScrolled()
+    signal historyRequested()
 
     radius: 14
     color: Theme.editorBg
@@ -60,12 +73,14 @@ Rectangle {
         if (!visible) {
             releaseFocus();
             closeFind(false);
+            closeSpellPopups();
         }
     }
     onReadingModeChanged: {
         if (readingMode) {
             releaseFocus();
             closeFind(false);
+            closeSpellPopups();
         }
     }
     onLoadingChanged: {
@@ -76,6 +91,7 @@ Rectangle {
     function loadText(value) {
         loading = true;
         findOpen = false;
+        closeSpellPopups();
         findQuery = "";
         replaceQuery = "";
         findMatches = [];
@@ -183,6 +199,90 @@ Rectangle {
         const info = Editor.cursorLineColumn(editor.cursorPosition);
         cursorLine = info.x;
         cursorColumn = info.y;
+    }
+
+    // -----------------------------------------------------------------------
+    // Spell suggestions and language picker popups
+    // -----------------------------------------------------------------------
+
+    function closeSpellPopups() {
+        spellPopupOpen = false;
+        languagePopupOpen = false;
+    }
+
+    function closeSpellPopup() {
+        spellPopupOpen = false;
+        Qt.callLater(function() { root.focusEditor(); });
+    }
+
+    function showSpellPopup(info) {
+        spellPopupWord = info.word;
+        spellPopupStart = info.start;
+        spellPopupLength = info.length;
+        spellPopupLanguage = info.languageName || "";
+        spellPopupSuggestions = info.suggestions || [];
+        const start = Math.max(0, info.start);
+        const rect = editor.positionToRectangle(start);
+        const point = editor.mapToItem(root, rect.x, rect.y);
+        const estimatedHeight = 124 + Math.max(1, spellPopupSuggestions.length) * 30;
+        let x = point.x;
+        let y = point.y + rect.height + 8;
+        x = Math.max(8, Math.min(x, root.width - 296));
+        if (y + estimatedHeight > root.height - 8)
+            y = Math.max(8, point.y - estimatedHeight - 8);
+        spellPopupX = x;
+        spellPopupY = y;
+        languagePopupOpen = false;
+        spellPopupOpen = true;
+    }
+
+    function applySpellSuggestion(suggestion) {
+        if (spellPopupStart < 0)
+            return;
+        if (Editor.replaceTextRange(spellPopupStart, spellPopupLength, suggestion))
+            root.closeSpellPopup();
+        else
+            closeSpellPopups();
+    }
+
+    function ignoreSpellWord() {
+        const word = spellPopupWord;
+        closeSpellPopups();
+        if (word.length > 0)
+            Editor.ignoreSpellingWord(word);
+        Qt.callLater(function() { root.focusEditor(); });
+    }
+
+    function addSpellWord() {
+        const word = spellPopupWord;
+        closeSpellPopups();
+        if (word.length > 0)
+            Editor.addSpellingWord(word);
+        Qt.callLater(function() { root.focusEditor(); });
+    }
+
+    function openLanguagePopup(anchor) {
+        if (!anchor)
+            return;
+        const point = anchor.mapToItem(root, 0, 0);
+        languagePopupX = Math.max(8, Math.min(point.x, root.width - 236));
+        languagePopupY = point.y + anchor.height + 6;
+        spellPopupOpen = false;
+        languagePopupOpen = true;
+    }
+
+    function openLanguageMenu() {
+        openLanguagePopup(languageButton);
+    }
+
+    function openSpellPopupAt(position) {
+        if (root.spellPopupOpen || root.languagePopupOpen)
+            return false;
+        const info = Editor.spellingInfoAt(position);
+        if (!info || info.misspelled !== true)
+            return false;
+        showSpellPopup(info);
+        return true;
     }
 
     // -----------------------------------------------------------------------
@@ -681,6 +781,8 @@ Rectangle {
         Editor.attach(editor.textDocument, Theme.editorPalette, Theme.monoFont);
         Editor.setBasePixelSize(fontPx);
         Editor.setRtl(paneRtl);
+        Editor.setSpellCheck(App.spellCheck);
+        Editor.setSpellLanguage(App.spellLanguage);
         loading = wasLoading;
         updateCursorInfo();
     }
@@ -827,6 +929,10 @@ Rectangle {
         anchors.right: parent.right
         height: 38
         color: "transparent"
+        // The formatting bar is a fixed LTR control surface even while the
+        // editor pane and its prose switch to RTL.
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: false
 
         Rectangle {
             anchors.bottom: parent.bottom
@@ -840,6 +946,8 @@ Rectangle {
             id: formatFlick
             anchors.fill: parent
             clip: true
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: false
             contentWidth: Math.max(width, formatRow.implicitWidth + 16)
             contentHeight: height
             boundsBehavior: Flickable.StopAtBounds
@@ -855,6 +963,8 @@ Rectangle {
 
             Row {
                 id: formatRow
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: false
                 x: Math.max(8, Math.round((formatFlick.width - formatRow.implicitWidth) / 2))
                 y: Math.round((formatFlick.height - height) / 2)
                 height: 26
@@ -1051,6 +1161,60 @@ Rectangle {
                     tooltip: "Redo  ·  Ctrl+Y"
                     onClicked: root.applyCommand("redo")
                 }
+
+                Item {
+                    width: 7
+                    height: 26
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 1
+                        height: 17
+                        color: Theme.border
+                    }
+                }
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "clock"
+                    tooltip: "Edit history  ·  Ctrl+Shift+G"
+                    onClicked: root.historyRequested()
+                }
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "spell-check"
+                    active: App.spellCheck
+                    showActive: App.spellCheck
+                    tooltip: App.spellCheck ? "Spell check is on (click to turn off)"
+                                            : "Spell check is off (click to turn on)"
+                    onClicked: App.toggleSpellCheck()
+                }
+
+                IconButton {
+                    id: languageButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: 26
+                    iconSize: 14
+                    radius: 7
+                    icon: "languages"
+                    active: root.languagePopupOpen
+                    showActive: root.languagePopupOpen
+                    tooltip: "Spell language: "
+                             + (App.spellLanguage === "auto" ? "Detect automatically"
+                                                             : App.spellLanguage)
+                    onClicked: {
+                        if (root.languagePopupOpen)
+                            root.closeSpellPopups();
+                        else
+                            root.openLanguageMenu();
+                    }
+                }
             }
         }
     }
@@ -1060,6 +1224,7 @@ Rectangle {
     // -----------------------------------------------------------------------
     ScrollView {
         id: scroll
+        objectName: "editorScroll"
         anchors.top: formatBar.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -1089,10 +1254,14 @@ Rectangle {
 
         TextArea {
             id: editor
+            objectName: "editorArea"
             LayoutMirroring.enabled: false
             width: App.editorWrap ? scroll.width
                                   : Math.max(scroll.width, contentWidth + 64)
-            height: Math.max(scroll.height, contentHeight)
+            // TextEdit.contentHeight excludes the top/bottom padding offsets;
+            // include them so the final wrapped lines can scroll fully into
+            // view instead of being clipped by the bottom padding.
+            height: Math.max(scroll.height, topPadding + contentHeight + bottomPadding)
             wrapMode: App.editorWrap ? TextEdit.Wrap : TextEdit.NoWrap
             textFormat: TextEdit.PlainText
             readOnly: root.readingMode
@@ -1160,6 +1329,28 @@ Rectangle {
                            && !(event.modifiers & Qt.ControlModifier)) {
                     if (root.handleListEnter())
                         event.accepted = true;
+                }
+            }
+
+            TapHandler {
+                acceptedButtons: Qt.LeftButton
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                onSingleTapped: function(eventPoint, button) {
+                    const pos = editor.positionAt(eventPoint.position.x, eventPoint.position.y);
+                    if (pos >= 0)
+                        root.openSpellPopupAt(pos);
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: function(mouse) {
+                    const pos = editor.positionAt(mouse.x, mouse.y);
+                    if (pos >= 0 && root.openSpellPopupAt(pos))
+                        mouse.accepted = true;
+                    else
+                        mouse.accepted = false;
                 }
             }
         }
@@ -1439,12 +1630,249 @@ Rectangle {
         }
     }
 
+    MouseArea {
+        anchors.fill: parent
+        z: 30
+        visible: root.spellPopupOpen || root.languagePopupOpen
+        hoverEnabled: false
+        onWheel: function(wheel) { wheel.accepted = true; }
+        onClicked: {
+            root.closeSpellPopups();
+            root.focusEditor();
+        }
+    }
+
+    Rectangle {
+        id: spellPopup
+        z: 35
+        visible: root.spellPopupOpen
+        x: root.spellPopupX
+        y: root.spellPopupY
+        width: 288
+        height: spellPopupColumn.implicitHeight + 16
+        radius: 10
+        color: Theme.surface
+        border.width: 1
+        border.color: Theme.borderStrong
+        clip: true
+
+        ColumnLayout {
+            id: spellPopupColumn
+            anchors.fill: parent
+            anchors.margins: 8
+            spacing: 2
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Text {
+                    Layout.fillWidth: true
+                    text: root.spellPopupWord
+                    elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
+                    LayoutMirroring.enabled: false
+                    font.family: Theme.proseFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Theme.text
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignVCenter
+                    text: root.spellPopupLanguage
+                    elide: Text.ElideRight
+                    font.family: Theme.proseFont
+                    font.pixelSize: 10
+                    color: Theme.textMuted
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theme.border
+            }
+
+            Repeater {
+                model: root.spellPopupSuggestions
+                delegate: Rectangle {
+                    id: suggestionRow
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 28
+                    radius: 6
+                    color: suggestionMouse.containsMouse ? Theme.hover : "transparent"
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        text: suggestionRow.modelData
+                        horizontalAlignment: Text.AlignLeft
+                        LayoutMirroring.enabled: false
+                        font.family: Theme.proseFont
+                        font.pixelSize: 12
+                        color: Theme.text
+                    }
+
+                    MouseArea {
+                        id: suggestionMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.applySpellSuggestion(suggestionRow.modelData)
+                    }
+                }
+            }
+
+            Text {
+                visible: root.spellPopupSuggestions.length === 0
+                Layout.fillWidth: true
+                topPadding: 6
+                bottomPadding: 6
+                text: "No suggestions"
+                horizontalAlignment: Text.AlignLeft
+                LayoutMirroring.enabled: false
+                font.family: Theme.proseFont
+                font.pixelSize: 12
+                color: Theme.textMuted
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theme.border
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                AppButton {
+                    label: "Ignore once"
+                    variant: "ghost"
+                    implicitHeight: 28
+                    onClicked: root.ignoreSpellWord()
+                }
+
+                Item { Layout.fillWidth: true }
+
+                AppButton {
+                    label: "Add to dictionary"
+                    variant: "ghost"
+                    implicitHeight: 28
+                    onClicked: root.addSpellWord()
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: languagePopup
+        z: 35
+        visible: root.languagePopupOpen
+        x: root.languagePopupX
+        y: root.languagePopupY
+        width: 228
+        height: Math.min(320, languageColumn.implicitHeight + 16)
+        radius: 10
+        color: Theme.surface
+        border.width: 1
+        border.color: Theme.borderStrong
+        clip: true
+
+        Flickable {
+            id: languageFlick
+            anchors.fill: parent
+            anchors.margins: 8
+            clip: true
+            contentWidth: width
+            contentHeight: languageColumn.height
+            boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.VerticalFlick
+            interactive: contentHeight > height
+            ScrollBar.vertical: AppScrollBar {
+                policy: ScrollBar.AsNeeded
+            }
+
+            Column {
+                id: languageColumn
+                width: languageFlick.width
+                spacing: 2
+
+                Repeater {
+                    model: Editor.spellLanguages
+                    delegate: Rectangle {
+                        id: languageRow
+                        required property var modelData
+                        readonly property bool selected: App.spellLanguage === modelData.tag
+                        width: languageColumn.width
+                        height: 30
+                        radius: 6
+                        color: selected ? Theme.accentSoft
+                                        : (languageMouse.containsMouse ? Theme.hover : "transparent")
+                        border.width: selected ? 1 : 0
+                        border.color: Theme.accentBorder
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 9
+                            anchors.right: parent.right
+                            anchors.rightMargin: 9
+                            text: languageRow.modelData.name
+                            elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignLeft
+                            LayoutMirroring.enabled: false
+                            font.family: Theme.proseFont
+                            font.pixelSize: 12
+                            font.weight: languageRow.selected ? Font.DemiBold : Font.Normal
+                            color: languageRow.selected ? Theme.accent : Theme.text
+                        }
+
+                        MouseArea {
+                            id: languageMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                App.spellLanguage = languageRow.modelData.tag;
+                                root.closeSpellPopups();
+                                Qt.callLater(function() { root.focusEditor(); });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.spellPopupOpen || root.languagePopupOpen
+        onActivated: {
+            root.closeSpellPopups();
+            root.focusEditor();
+        }
+    }
+
     Connections {
         target: scroll.contentItem
         enabled: target !== null
         function onContentYChanged() {
             if (!root.applyingScroll && !root.loading)
                 root.userScrolled();
+        }
+    }
+
+    Connections {
+        target: App
+        function onSpellCheckChanged() {
+            Editor.setSpellCheck(App.spellCheck);
+        }
+        function onSpellLanguageChanged() {
+            Editor.setSpellLanguage(App.spellLanguage);
         }
     }
 }

@@ -282,7 +282,8 @@ QtObject {
         "codeBlockHeader": code.codeHeader,
         "codeBlockText": code.codeText,
         "codeBlockMuted": code.codeMuted,
-        "codeBlockGold": code.codeGold
+        "codeBlockGold": code.codeGold,
+        "danger": p.danger
     })
 
     function alpha(color, a) {

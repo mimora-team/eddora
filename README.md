@@ -33,7 +33,7 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - A clickable **RTL** / **LTR** pill in the editor header switches only the editor pane direction without changing the rest of the application. The preview always follows the document's automatically detected direction and is not manually overridable.
   - Preview direction is detected per block/paragraph from its first strong directional letter, so an Arabic heading or paragraph can render right-to-left next to an English paragraph or list item in the same document. Lists, quotes, and tables follow their own detected direction while code blocks stay left-to-right.
   - RTL editor paragraphs are right-aligned and LTR editor paragraphs are left-aligned; `EditorBridge` applies the chosen base direction and alignment to every paragraph block as well as the document default so sentence direction, punctuation placement, and cursor movement follow the selected mode immediately.
-  - Only the editor and preview panes follow the document direction; the surrounding window chrome, toolbar, menus, dialogs, empty states and formatting placeholders stay fixed in English and remain readable.
+  - Only the editor and preview panes follow the document direction; the surrounding window chrome, toolbar, menus, dialogs, empty states and formatting placeholders stay fixed in English and remain readable. The Write pane formatting bar is always LTR, including its icon order and horizontal scrolling, even while the editor switches to RTL.
   - Code blocks stay left-to-right and left-aligned in both panes, including inside a right-to-left editor pane.
 - **RTL typography and example documents**
   - Vazirmatn (Regular through ExtraBold) is bundled for UI and RTL prose, so Arabic and Persian typography is available offline.
@@ -56,12 +56,15 @@ The visual source of truth is [`docs/Eddora Nordic App Branding Board.png`](docs
   - Two complete hand-tuned palettes with persisted preferences; the preview always uses the ivory-paper tokens.
 - **A comfortable editor**
   - Live Markdown styling in both Write and Split modes: Markdown markers stay visible while headings scale to their preview hierarchy, bold/italic/strikethrough render inline, links and inline code are styled, and fenced code blocks appear on dark Nordic code cards.
-  - Formatting bar at the top of the Write pane with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, and Redo.
+  - Formatting bar at the top of the Write pane with Bold, Italic, Strikethrough, Inline code, Code block, Quote, Heading 1/2/3/4, Bulleted/Numbered/Task list, Link, Insert table, Undo, Redo, Edit history and a Spell check toggle.
+  - Spell checking through the operating system's native spell service (Windows Spell Checking API, macOS `NSSpellChecker`, or Linux Enchant when installed) with bundled English and Arabic word lists as an offline fallback. Language is detected automatically by script and dictionary-hit scoring, with a persisted language picker for manual override; probable typos are underlined, the status bar reports the typo count, and the formatting bar has a persisted spell-check toggle. Clicking or right-clicking an underlined word opens a suggestion popup with OS/offline suggestions, Ignore once and Add to dictionary. Code blocks, inline code, URLs and Markdown syntax are never flagged.
+  - Local, git-like edit history per tab: snapshots are captured automatically after typing pauses and on save, manual snapshots can be added, and any earlier revision can be previewed and restored without erasing newer work. History is kept in memory for untitled tabs and persisted as JSON under the app data `history/` folder for file-backed documents (`%APPDATA%\Eddora\Eddora\history` on Windows, `~/.local/share/Eddora/Eddora/history` on Linux, `~/Library/Application Support/Eddora/Eddora/history` on macOS).
   - Advanced find and replace (`Ctrl+F`, `Ctrl+H`): match case, whole word and regular-expression toggles, live match count, previous/next navigation with wrap-around, replace current, replace all, regex capture replacements (`$1`, `${name}`, `$&`, `$$`) and `Esc` to close.
   - Markdown lists continue naturally on Enter: bullet, numbered and task items start the next line at the same indentation and level (numbered items increment, tasks start unchecked); pressing Enter on an empty list item removes its marker and returns to a normal line.
   - Task checkboxes in the preview are clickable and toggle the matching `- [ ]` / `- [x]` marker in the Markdown source.
-  - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, and character count.
+  - Optional line wrapping, draggable split handle, zoomable text size, and a status bar with line/column, word count, character count and typo count.
   - Toggleable scroll sync in the editor and preview headers keeps both panes at the same relative scroll position while you scroll either one; the preference is remembered between sessions.
+  - A focused title-bar menu for document operations, export and help, with recent documents in a hover-open submenu; theme switching stays in the header button and `Ctrl+Shift+D`, while find/replace and tab closing live on their shortcuts and pane controls. Community links and diagnostic copying live at the bottom of the About dialog.
   - A **Keyboard shortcuts** reference in the title-bar menu (also opened with `F1` or `Ctrl+/`) lists every shortcut by document, find and replace, view, heading and formatting group.
   - Reliable editor and preview scrollbars: the editor's themed bars track the full viewport height, and the preview scrolls through a dedicated vertical Flickable with a draggable bar.
   - Tooltips are aligned to the centre of their controls and flip above controls near the bottom edge.
@@ -139,7 +142,7 @@ Copy-Item -Recurse resources\samples build\examples -Force
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt Test suite covers multi-tab document state and switching, last-session tab persistence/restore, Markdown block/inline parsing, HTML escaping, URL sanitization, editor list continuation and checklist toggling, find/replace literal and regular-expression matching with capture replacements, code-block LTR output and syntax highlighting, offline Mermaid SVG rendering and fallback, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, example document loading from files, save/load round-trips, self-contained HTML/PDF export and remote image embedding in PDF export. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
+The Qt Test suite covers multi-tab document state and switching, last-session tab persistence/restore, Markdown block/inline parsing, HTML escaping, URL sanitization, editor list continuation and checklist toggling, find/replace literal and regular-expression matching with capture replacements, code-block LTR output and syntax highlighting, offline Mermaid SVG rendering and fallback, lists/task lists, nested quotes, tables, image URL resolution, document statistics, auto direction detection, per-block paragraph direction detection, editor direction persistence, scroll-sync persistence, window-state persistence, example document loading from files, save/load round-trips, self-contained HTML/PDF export and remote image embedding in PDF export, native/offline spell checking with language preferences, protected Markdown ranges, suggestions, personal/ignored words, and edit-history snapshots/restore plus persistence. Test runs use a temporary settings file (`EDDORA_TEST_SETTINGS`) and never touch your real preferences.
 
 ## Command line
 
@@ -183,6 +186,7 @@ Starting `eddora` without a file restores the tabs from the last session. For ex
 | Heading 1 / 2 / 3 / 4 | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` |
 | Write / Split / Read view | `Ctrl+Shift+1` / `Ctrl+Shift+2` / `Ctrl+Shift+3` |
 | Cycle active pane direction | `Ctrl+Shift+X` |
+| Edit history | `Ctrl+Shift+G` |
 | Toggle theme | `Ctrl+Shift+D` |
 | Larger / smaller / reset text | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
 | Keyboard shortcuts | `F1` / `Ctrl+/` |
@@ -236,12 +240,16 @@ src/
   markdownparser.*         Markdown block/inline parser + code syntax highlighter
   mermaidrenderer.*        Offline Mermaid-to-SVG renderer on QJSEngine
   markdownhighlighter.*    Editor QSyntaxHighlighter
-  editorbridge.*           Attaches the highlighter and direction to the QML TextArea
+  editorbridge.*           Attaches the highlighter, direction, spell-check status and edit helpers to the QML TextArea
+  spellchecker.*           Spell-check orchestration, script/language detection, suggestions and offline fallback
+  spellbackend.*           Native OS spell-check bridge (Windows ISpellChecker, Linux Enchant)
+  spellbackend_mac.mm      macOS NSSpellChecker bridge
 qml/
   Main.qml                 Frameless window, header, tabs, workspace, dialogs
   DocumentTabs.qml         Document tab strip with dirty markers and close actions
   Theme.qml                Nordic light/dark palettes, paper and code tokens
-  EditorPane.qml           Source editor, top formatting bar, direction switch and formatting commands
+  EditorPane.qml           Source editor, top formatting bar, direction switch, formatting commands, spell popups and language picker
+  HistoryDialog.qml        Edit history timeline, revision preview, restore and manual snapshot dialog
   PreviewPane.qml          Live preview host and vertical Flickable scrolling
   BlockView.qml            Renders parsed blocks with collapsible headings (recursive block quotes)
   NordicRule.qml           Gold diamond H1 ornament
@@ -255,6 +263,7 @@ tests/
 resources/
   fonts/                   Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
   icons/                   Eddora logo/ico/icns/png + Windows RC + Lucide + Mimora
+  dictionaries/            Offline English (Unlicense) and Arabic (Hunspell) word lists + licenses
   samples/                 Example docs installed to examples/ beside the executable (not compiled in)
 packaging/
   windows/eddora.iss       Inno Setup installer definition
@@ -316,7 +325,7 @@ python -m http.server 8000 --directory site
 ## Community & support
 
 - [GitHub Discussions](https://github.com/mimora-team/eddora/discussions) — ask questions in [Q&A](https://github.com/mimora-team/eddora/discussions/categories/q-a), share and vote on ideas in [Ideas](https://github.com/mimora-team/eddora/discussions/categories/ideas), and talk about the project in [General](https://github.com/mimora-team/eddora/discussions/categories/general).
-- [Report a bug](https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml) or [request a feature](https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml). The title-bar menu and About dialog link to these forms and include **Copy diagnostics**, which copies version, OS, architecture, Qt, theme, view mode and editor direction without document content or file paths.
+- [Report a bug](https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml) or [request a feature](https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml). The About dialog links to these forms and includes **Copy diagnostics**, which copies version, OS, architecture, Qt, theme, view mode and editor direction without document content or file paths.
 - Read [SUPPORT.md](SUPPORT.md) for where to get help, and [SECURITY.md](SECURITY.md) for reporting vulnerabilities privately through GitHub Security Advisories.
 
 ## Design notes
@@ -331,6 +340,9 @@ python -m http.server 8000 --directory site
 - **Nordic palette and contrast:** icons are rasterized as tinted SVG data URLs (rather than shader colorization) so every toolbar, menu, theme and caption glyph uses the active foreground color in both themes; preview links use a deeper Nordic blue for stronger contrast on the ivory paper; active pane toggles use a deep blue surface with rune-gold foreground in the dark theme.
 - **Find and replace:** `MarkdownEditing::findMatches` computes non-overlapping literal or regular-expression matches with case-sensitive, whole-word and regex options, and expands regex replacement templates (`$1`…`$99`, `${name}`, `$&`, `$$`, `\n`, `\t`, `\\`). `EditorBridge::applyReplacements` applies one or many edits in a single `QTextCursor` edit block so undo stays atomic. `EditorPane` hosts the floating find/replace panel over the top of the Write pane with live match counts, wrap-around navigation and match highlighting via the editor selection.
 - **Export:** `DocumentExporter` reuses `MarkdownParser` so exported documents inherit the same safe inline HTML, syntax highlighting and per-block direction metadata as the live preview. HTML exports embed local images and fetched external `http`/`https` images as base64 data URIs with inline paper styling; PDF exports render through `QTextDocument` and `QPdfWriter` on A4 pages with the bundled fonts and embed local and remote images as document resources. Remote image requests follow safe redirects with a timeout and response-size cap, and failures fall back to the image alt text.
+- **Spell checking:** `SpellChecker` uses the operating system's native spell service when available (`SpellNative` wraps Windows `ISpellChecker`, macOS `NSSpellChecker`, and dynamically loaded Linux Enchant) and keeps bundled English and Arabic word lists as an offline fallback. `SpellNative` exposes installed language tags; automatic detection filters candidates by script, scores them against the block's words, remembers a per-script language, and keeps a persisted manual override (`App.spellLanguage`). `MarkdownHighlighter` merges spelling underline formats with syntax colours and skips fenced code, inline code, link destinations and URLs. Clicking/right-clicking an underlined word opens suggestions (`EditorBridge::spellingInfoAt`) with replace, Ignore once and Add to dictionary (personal words persist in QSettings `spellPersonalWords`). Known product and Markdown terms are allow-listed; the bundled sample documents stay flag-free.
+- **Edit history:** `DocumentController` keeps a bounded list of snapshot revisions per tab. A debounced timer records edits after typing pauses, saves relabel the latest edit snapshot, and opening/restoring/saving records initial or restore revisions. Line-level LCS stats produce `+added / −removed` line counts for the history dialog. Restoring preserves current work as a revision first and prepends a new restore revision, so history is non-destructive. File-backed histories are stored as compact JSON under the app data `history/` folder keyed by a SHA-256 hash of the document path.
+- **Title-bar menu:** The brand menu is grouped into Document, Export and Help. Recent documents open in a second-level submenu with per-file removal and clear-all, while community links live at the bottom of the About dialog and `Copy diagnostics` stays in its pinned footer. The Write pane formatting bar opts out of `LayoutMirroring` so it remains LTR in RTL documents.
 - **Tooltips and window state:** all custom tooltips go through `AppToolTip`, which centres the popup on its control and flips it above when near the bottom of the window. `AppController` persists the last windowed size and maximized state in `QSettings` and restores them on startup.
 - **Frameless window:** The title bar uses `startSystemMove`, edges/corners use `startSystemResize`, and caption buttons are custom styled. Caption buttons stay on the physical top-right in RTL, matching desktop conventions.
 
@@ -347,6 +359,10 @@ Eddora is designed and maintained by [Mimora Team](https://mimora.dev). See [`LI
 - **beautiful-mermaid** (Craft Docs) - MIT License. See `resources/vendor/beautiful-mermaid.LICENSE.txt`.
 - **elkjs** (Kieler project) - Eclipse Public License 2.0. See `resources/vendor/elkjs.LICENSE.md`.
 - **entities** (Felix Böhm) - BSD 2-Clause License. See `resources/vendor/entities.LICENSE.txt`.
+- **english-words** (dwyl / Infochimps) - The Unlicense (public domain). See `resources/dictionaries/en-UNLICENSE.txt`.
+- **Hunspell Arabic dictionary** (Mohamed Kebdani, Taha Zerrouki / Ayaspell) - GPL-2.0 / LGPL-2.1 / MPL-1.1 tri-license. See `resources/dictionaries/ar-COPYING.txt` and `resources/dictionaries/ar-AUTHORS.txt`.
+- **Linux Enchant** (if present at runtime) - dynamically loaded LGPL-2.1 library; no headers or binaries are bundled.
+- **Windows Spell Checking API / macOS NSSpellChecker** - operating-system services used when available.
 - **Eddora name, logo and Nordic branding** - see `docs/Eddora Nordic App Branding Board.png`.
 
 The fonts, icons and logos are compiled as Qt resources so Eddora does not require network access or system-installed fonts.

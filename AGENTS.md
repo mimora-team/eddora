@@ -50,8 +50,22 @@ Core capabilities:
   `Ctrl+H` focuses replacement, with match-case, whole-word and regular
   expression options, live match counts, wrap-around previous/next navigation,
   replace current/all, regex capture replacements and `Esc` to close.
+- Spell checking in the Write pane using native OS spell services (Windows
+  `ISpellChecker`, macOS `NSSpellChecker`, Linux Enchant when installed) with
+  bundled English/Arabic word lists as an offline fallback. Language is
+  auto-detected from script plus dictionary-hit scoring and can be overridden
+  manually; probable typos are underlined, the status bar reports the count,
+  and the formatting bar has a persisted spell-check toggle. Clicking or
+  right-clicking an underlined word opens suggestions with Ignore once and
+  Add to dictionary. Code blocks, inline code, URLs and Markdown syntax are
+  never flagged.
+- Git-like local edit history per tab (`Ctrl+Shift+G`): automatic snapshots
+  after typing pauses and on save, manual snapshots, line-change stats,
+  non-destructive restore, and persisted history for file-backed documents.
+- Focused title-bar menu (Document, Export, Help) with a Recent documents
+  submenu; community links and diagnostics live at the bottom of About.
 - Code blocks are **always LTR** (left-to-right) and left-aligned, even inside
-  an RTL document.
+  an RTL document; the Write pane formatting bar also stays LTR in RTL docs.
 - Mermaid diagrams: fenced ```` ```mermaid ```` blocks render offline to inline
   SVG on Qt's QJSEngine, with themed diagram cards, copy-source action, source
   fallback on errors, and inline SVG in HTML/PDF exports.
@@ -69,11 +83,11 @@ Core capabilities:
   binary; installers place them in an `examples` folder beside the executable
   and `--sample ar|en` loads them from there when present.
 - Desktop features: multi-tab editing with a tab strip, per-tab dirty state
-  and close guards, file open/save/save as, recents, unsaved-changes guard,
-  drag and drop, formatting bar at the top of the Write pane (including H3/H4
-  and table insertion), shortcuts, zoom, wrap toggle, aligned tooltips,
-  scroll-synchronized editor and preview panes, and a draggable editor/preview
-  splitter.
+  and close guards, file open/save/save as, recents submenu, unsaved-changes
+  guard, drag and drop, formatting bar at the top of the Write pane (including
+  H3/H4, table insertion, spell-check toggle, edit history, undo/redo),
+  shortcuts, zoom, wrap toggle, aligned tooltips, scroll-synchronized editor
+  and preview panes, and a draggable editor/preview splitter.
 
 ## Git workflow (mandatory)
 
@@ -307,14 +321,18 @@ src/documentexporter.*    Self-contained HTML and PDF export builder
 src/markdownediting.*     List Enter continuation, task toggle and find/replace matching
 src/markdownparser.*      Markdown blocks, safe inline HTML, code highlighting
 src/mermaidrenderer.*     Offline Mermaid-to-SVG renderer on QJSEngine
-src/markdownhighlighter.* Editor QSyntaxHighlighter
-src/editorbridge.*        Attaches highlighter, text direction and replacement edits
-                          to the TextArea
+src/markdownhighlighter.* Editor QSyntaxHighlighter, merged formats and spell underlines
+src/editorbridge.*        Attaches highlighter, text direction, spell-check count,
+                          spelling info/replacements and language list to the TextArea
+src/spellchecker.*        Spell orchestration, script/language detection, suggestions, fallback lists
+src/spellbackend.*        Native OS spell backend (Windows ISpellChecker, Linux Enchant)
+src/spellbackend_mac.mm   macOS NSSpellChecker backend
 qml/Main.qml              Frameless window, header, tabs, workspace, dialogs
 qml/DocumentTabs.qml      Document tab strip (active/dirty indicators, close, new tab)
 qml/Theme.qml             Nordic palettes, preview-paper tokens, font names
-qml/EditorPane.qml        Source editor, top formatting bar, direction switch,
-                          formatting commands
+qml/EditorPane.qml        Source editor, LTR formatting bar, direction switch,
+                          formatting commands, find panel
+qml/HistoryDialog.qml     Edit history timeline, revision preview and restore
 qml/PreviewPane.qml       Live preview, collapsed headings, scroll sync and debounced parser scheduling
 qml/BlockView.qml         Recursive per-block direction rendering (collapsible headings, lists, quotes)
 qml/NordicRule.qml        Gold diamond divider used beneath H1 headings
@@ -326,6 +344,7 @@ qml/{Icon,IconButton,WindowButton,AppButton,AppScrollBar,Segmented,MenuRow}.qml
 tests/tst_markdown.cpp    Qt Test coverage for parser, preferences and document controller
 resources/fonts/          Vazirmatn, Cormorant Garamond, JetBrains Mono + OFL
 resources/icons/          Eddora SVG/PNG/ICO/ICNS logos + Windows RC + Lucide + Mimora
+resources/dictionaries/   Offline English/Arabic word lists + third-party licenses
 resources/samples/        Example Markdown files installed to examples/ beside the executable (not in qrc)
 resources/vendor/         Bundled Mermaid JS renderer + third-party licenses
 packaging/windows/        eddora.iss Inno Setup installer definition
@@ -360,7 +379,10 @@ Implementation guardrails:
   block's own direction. Preview body text relies on Qt's mirrored alignment
   (`Text.AlignLeft` becomes visually right-aligned in RTL); code and table
   cells explicitly disable mirroring where literal LTR or left/right semantics
-  are required.
+  are required. The Write pane formatting bar (`formatBar`, `formatFlick` and
+  `formatRow`) explicitly opts out of `LayoutMirroring` including child
+  inheritance so its controls, order, alignment and horizontal scrolling stay
+  LTR in RTL documents.
 - Fenced `mermaid` blocks render offline through the bundled
   `resources/vendor/mermaid-renderer.js` on QJSEngine; `MermaidRenderer` strips
   web-font imports and CSS variables, inlines Nordic paper colors and emits
@@ -371,18 +393,24 @@ Implementation guardrails:
   toggle; scrolling either pane emits `userScrolled()` and the other pane
   applies the same normalized `scrollRatio()` via `setScrollRatio()`, with an
   applying guard to prevent feedback loops.
-- The title-bar menu and About dialog link to GitHub Discussions, the bug
-  report and feature request forms through `App.openUrl`. `AppController`
-  `diagnosticsText()` backs **Copy diagnostics** and must only include version,
-  OS, architecture, Qt, theme, view mode and editor direction — never document
-  content, file paths, recent files or hostnames. The About dialog keeps its
-  body scrollable with the Copy diagnostics / Close row pinned so it fits at
-  the minimum window height.
+- The title-bar menu is grouped into Document, Export and Help with recent
+  documents in a second-level submenu (per-file removal and clear-all); do not
+  re-add Close tab, Find and replace, theme switching or a Community section.
+  Community links (GitHub Discussions, bug report, feature request) live at the
+  bottom of the About dialog and open through `App.openUrl`;
+  `AppController::diagnosticsText()` backs **Copy diagnostics** (About footer)
+  and must only include version, OS, architecture, Qt, theme, view mode and
+  editor direction — never document content, file paths, recent files or
+  hostnames. The About dialog keeps its body scrollable with the Copy
+  diagnostics / Close row pinned so it fits at the minimum window height.
 - All custom tooltips use `AppToolTip` so they remain centred on their trigger
   control and flip above near the bottom of the window. `AppController`
   persists window width, height and maximized state via `windowState()` and
   `saveWindowState()`; QML restores and updates them around normal window
-  events and close.
+  events and close. While `modalBlocking` is true (brand menu open or an
+  overlay dialog shown), `DocumentTabs` and `workspaceArea` are disabled so
+  wheel and keyboard events cannot leak to the editor or preview behind the
+  menu/dialog.
 - Reading mode hides the editor, releases its focus and sets it read-only so
   keyboard input or paste cannot modify the document. The editor's
   `MarkdownHighlighter` keeps Markdown markers visible while visualizing
@@ -401,15 +429,51 @@ Implementation guardrails:
   line numbers from `MarkdownParser` and call back through `Main.toggleTaskLine`
   to update the matching Markdown line. Keep UI text and formatting placeholders
   English-only. The formatting bar at the top of the Write pane includes H1-H4
-  headings and a table-layout insertion button. `EditorBridge` clears the undo
-  history after loading a document so programmatic code-block block formats do
-  not appear as user undo steps.
+  headings, a table-layout insertion button, edit history, spell-check toggle,
+  language picker and undo/redo, and stays explicitly LTR in RTL documents.
+  `EditorBridge` clears the undo history after loading a document so
+  programmatic code-block block formats do not appear as user undo steps. The
+  editor `TextArea` height used by the ScrollView includes `topPadding +
+  contentHeight + bottomPadding` because `TextEdit.contentHeight` excludes the
+  padding offsets; without that the final wrapped lines at the bottom of long
+  documents could not scroll fully into view.
 - Find and replace logic lives in `MarkdownEditing::findMatches` and is exposed
   through `EditorBridge::findMatches`; `EditorBridge::applyReplacements` applies
   replacements in one `QTextCursor` edit block. The find panel in `EditorPane`
   keeps its input fields and options English-only, highlights the active match
   through the editor selection without marking the document dirty, and is
-  available from the title-bar menu and `Ctrl+F` / `Ctrl+H`.
+  available through `Ctrl+F` / `Ctrl+H` (not duplicated in the title-bar menu).
+- Spell checking lives in `SpellChecker` (`src/spellchecker.*`) with
+  `SpellNative` (`src/spellbackend.cpp` / `src/spellbackend_mac.mm`) wrapping
+  the operating system's spell-check service and bundled
+  `resources/dictionaries/en.txt` (Unlicense) and `ar.txt` (Hunspell Arabic
+  tri-license) as fallback. Keep their license files in
+  `resources/dictionaries/` and compiled via `resources.qrc`. Never fetch a
+  dictionary or call a network spell service. Auto-detection filters candidate
+  languages by script, scores block words against each candidate, remembers a
+  per-script choice and respects the persisted manual override
+  `App.spellLanguage`. `MarkdownHighlighter` merges spell underline formats
+  with syntax formats and skips fenced code, inline code, link URLs and HTML
+  tags/autolinks. `EditorBridge` exposes `spellingCount`, `spellLanguages`,
+  `spellingInfoAt`, `replaceTextRange`, `ignoreSpellingWord` and
+  `addSpellingWord`; the status bar shows the count, the formatting bar has
+  spell-check and language popups, and clicking/right-clicking a flagged word
+  opens suggestions with Ignore once and Add to dictionary (personal words
+  persist in QSettings `spellPersonalWords`). The bundled sample documents
+  must stay free of spelling flags.
+- Edit history lives in `DocumentController`: per-tab bounded snapshots,
+  debounced auto snapshots after edits, save/open/initial/restore snapshots,
+  line diff stats via LCS, non-destructive restore (`restoreHistoryRevision`
+  records a new restore revision and emits `textLoaded`), manual snapshots and
+  `historyText(id)`. File-backed history is persisted as JSON under the app
+  data `history/` folder keyed by a SHA-256 hash of the document path
+  (`%APPDATA%\Eddora\Eddora\history` on Windows,
+  `~/.local/share/Eddora/Eddora/history` on Linux,
+  `~/Library/Application Support/Eddora/Eddora/history` on macOS); untitled
+  tabs keep history in memory. Tests redirect it via `EDDORA_TEST_SETTINGS` so
+  real user data is untouched. The dialog is `qml/HistoryDialog.qml`, opened
+  from the formatting bar clock button or `Ctrl+Shift+G`; keep item text
+  English-only.
 - Document sessions persist open tabs (`DocumentController::saveSession` on
   app exit, `restoreSession` at startup) with unsaved drafts and active tab;
   clean file tabs reload from disk. Skip session saving in screenshot utility
@@ -417,8 +481,13 @@ Implementation guardrails:
   file is passed to a screenshot run.
 - QSettings uses organization/application name `Eddora`; test runs must set
   `EDDORA_TEST_SETTINGS` (temporary INI) so they never touch real user
-  preferences. Example docs are not in `resources.qrc`; `--sample ar|en` reads
-  `examples/welcome-ar.md` or `examples/welcome-en.md` beside the executable.
+  preferences. Spell-check language/toggle preferences and the personal
+  spelling dictionary (`spellPersonalWords`) use QSettings too. Spell-check
+  fallback dictionaries are compiled into `resources.qrc`; file-backed
+  edit-history files use `EDDORA_TEST_SETTINGS`'s directory for tests and the
+  app data `history/` folder in normal runs. Example docs are not in
+  `resources.qrc`; `--sample ar|en` reads `examples/welcome-ar.md` or
+  `examples/welcome-en.md` beside the executable.
 - When renaming the target or module, update `CMakeLists.txt`, `src/main.cpp`,
   `README.md`, `AGENTS.md`, tests, resources and the deploy/test commands in
   one feature branch. `build/` is disposable and may be regenerated.

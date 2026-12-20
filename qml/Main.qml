@@ -20,23 +20,28 @@ Window {
     readonly property int statusHeight: 34
     readonly property int windowControlsWidth: 132
     readonly property int brandMenuWidth: 316
+    readonly property int recentMenuWidth: 360
     readonly property string discussionsUrl: "https://github.com/mimora-team/eddora/discussions"
     readonly property string bugReportUrl: "https://github.com/mimora-team/eddora/issues/new?template=bug_report.yml"
     readonly property string featureRequestUrl: "https://github.com/mimora-team/eddora/issues/new?template=feature_request.yml"
     readonly property bool formatsEnabled: App.viewMode !== "preview"
-    readonly property bool overlayOpen: confirmOpen || aboutOpen || shortcutsOpen
+    readonly property bool overlayOpen: confirmOpen || aboutOpen || shortcutsOpen || historyOpen
     readonly property bool modalBlocking: overlayOpen || brandMenuOpen
 
     property bool forceClose: false
     property bool brandMenuOpen: false
+    property bool recentMenuOpen: false
     property real brandMenuX: 20
     property real brandMenuY: 64
+    property real recentMenuX: 342
+    property real recentMenuY: 64
     property bool confirmOpen: false
     property bool closingWindow: false
     property var pendingAction: null
     property var pendingAfterSave: null
     property bool aboutOpen: false
     property bool shortcutsOpen: false
+    property bool historyOpen: false
     property string toastMessage: ""
     property bool toastIsError: false
     property bool windowStateReady: false
@@ -160,7 +165,25 @@ Window {
         let targetX = Math.max(12, Math.min(p.x, shell.width - brandMenuWidth - 12));
         brandMenuX = targetX;
         brandMenuY = p.y + brandButton.height + 8;
+        recentMenuOpen = false;
         brandMenuOpen = true;
+    }
+
+    function openRecentMenu(anchorRow) {
+        if (!anchorRow)
+            return;
+        const p = anchorRow.mapToItem(shell, 0, 0);
+        const targetX = Math.max(12, Math.min(window.brandMenuX + window.brandMenuWidth + 6,
+                                               shell.width - window.recentMenuWidth - 12));
+        const estimatedHeight = Math.min(Doc.recentFiles.length * 46 + 86, shell.height - 40);
+        recentMenuX = targetX;
+        recentMenuY = Math.max(8, Math.min(p.y, shell.height - estimatedHeight - 20));
+        recentMenuOpen = true;
+    }
+
+    onBrandMenuOpenChanged: {
+        if (!brandMenuOpen)
+            recentMenuOpen = false;
     }
 
     function openShortcuts() {
@@ -177,6 +200,8 @@ Window {
         }
         aboutOpen = false;
         shortcutsOpen = false;
+        historyOpen = false;
+        recentMenuOpen = false;
         brandMenuOpen = false;
         if (App.viewMode !== "preview")
             Qt.callLater(function() { editorPane.focusEditor(); });
@@ -475,6 +500,7 @@ Window {
 
     Shortcut { sequence: "Ctrl+Shift+X"; enabled: !window.modalBlocking; onActivated: window.cycleEditorDirection() }
     Shortcut { sequence: "Ctrl+Shift+D"; enabled: !window.modalBlocking; onActivated: App.toggleTheme() }
+    Shortcut { sequence: "Ctrl+Shift+G"; enabled: !window.modalBlocking; onActivated: { window.brandMenuOpen = false; window.historyOpen = true; } }
     Shortcut { sequence: "Ctrl+1"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading1") }
     Shortcut { sequence: "Ctrl+2"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading2") }
     Shortcut { sequence: "Ctrl+3"; enabled: window.formatsEnabled && !window.modalBlocking; onActivated: window.runFormat("heading3") }
@@ -762,6 +788,7 @@ Window {
             y: window.headerHeight
             width: shell.width - 24
             height: window.tabBarHeight
+            enabled: !window.modalBlocking
             onTabSelected: function(index) { window.selectTab(index) }
             onTabCloseRequested: function(index) { window.requestCloseTab(index) }
             onNewTabRequested: window.beginNew()
@@ -773,6 +800,10 @@ Window {
             y: window.headerHeight + window.tabBarHeight
             width: shell.width
             height: shell.height - window.headerHeight - window.tabBarHeight - window.statusHeight
+            // Menus and dialogs are siblings above this item, so disabling the
+            // workspace stops wheel events and keyboard input leaking through
+            // to the editor and preview while an overlay is open.
+            enabled: !window.modalBlocking
 
             Item {
                 id: stage
@@ -796,6 +827,10 @@ Window {
                     y: 0
                     width: stage.editorWidth
                     height: stage.height
+                    onHistoryRequested: {
+                        window.brandMenuOpen = false;
+                        window.historyOpen = true;
+                    }
                 }
 
                 PreviewPane {
@@ -923,6 +958,16 @@ Window {
                     font.family: Theme.proseFont
                     font.pixelSize: 12
                     color: Theme.textSecondary
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: App.viewMode !== "preview" && App.spellCheck && Editor.spellingCount > 0
+                    text: "·  " + Editor.spellingCount + (Editor.spellingCount === 1 ? " typo" : " typos")
+                    font.family: Theme.proseFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Theme.danger
                 }
 
                 Text {
@@ -1110,18 +1155,21 @@ Window {
                             icon: "file-plus"
                             title: "New tab"
                             shortcut: "Ctrl+N"
+                            onHovered: window.recentMenuOpen = false
                             onClicked: window.beginNew()
                         }
                         MenuRow {
                             icon: "folder-open"
                             title: "Open file…"
                             shortcut: "Ctrl+O"
+                            onHovered: window.recentMenuOpen = false
                             onClicked: window.beginOpenDialog()
                         }
                         MenuRow {
                             icon: "save"
                             title: "Save"
                             shortcut: "Ctrl+S"
+                            onHovered: window.recentMenuOpen = false
                             onClicked: {
                                 window.brandMenuOpen = false;
                                 window.saveDocument();
@@ -1131,31 +1179,20 @@ Window {
                             icon: "copy"
                             title: "Save as…"
                             shortcut: "Ctrl+Shift+S"
+                            onHovered: window.recentMenuOpen = false
                             onClicked: {
                                 window.brandMenuOpen = false;
                                 window.saveAsDocument();
                             }
                         }
                         MenuRow {
-                            icon: "x"
-                            title: "Close tab"
-                            shortcut: "Ctrl+W"
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                window.requestCloseTab(Doc.currentTab);
-                            }
-                        }
-
-                        MenuRow {
-                            icon: "search"
-                            title: "Find and replace…"
-                            shortcut: "Ctrl+F"
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                if (App.viewMode === "preview")
-                                    window.setViewMode("split");
-                                editorPane.openFind(false);
-                            }
+                            id: recentMenuRow
+                            icon: "clock"
+                            title: "Recent"
+                            submenu: true
+                            submenuOpen: window.recentMenuOpen
+                            onHovered: window.openRecentMenu(recentMenuRow)
+                            onClicked: window.openRecentMenu(recentMenuRow)
                         }
 
                         Item {
@@ -1189,17 +1226,18 @@ Window {
                             icon: "file-code"
                             title: "Export as HTML…"
                             shortcut: "Ctrl+Shift+H"
+                            onHovered: window.recentMenuOpen = false
                             onClicked: window.beginExportHtml()
                         }
                         MenuRow {
                             icon: "file-text"
                             title: "Export as PDF…"
                             shortcut: "Ctrl+Shift+P"
+                            onHovered: window.recentMenuOpen = false
                             onClicked: window.beginExportPdf()
                         }
 
                         Item {
-                            visible: Doc.recentFiles.length > 0
                             width: parent.width
                             height: 13
                             Rectangle {
@@ -1211,8 +1249,75 @@ Window {
                             }
                         }
 
+                        Text {
+                            width: parent.width
+                            leftPadding: 10
+                            rightPadding: 0
+                            topPadding: 6
+                            bottomPadding: 4
+                            text: "HELP"
+                            horizontalAlignment: Text.AlignLeft
+                            font.family: Theme.proseFont
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 1.3
+                            color: Theme.textMuted
+                        }
+
+                        MenuRow {
+                            icon: "keyboard"
+                            title: "Keyboard shortcuts"
+                            shortcut: "F1"
+                            onHovered: window.recentMenuOpen = false
+                            onClicked: window.openShortcuts()
+                        }
+
+                        MenuRow {
+                            icon: "info"
+                            title: "About Eddora"
+                            shortcut: "v" + Qt.application.version
+                            onHovered: window.recentMenuOpen = false
+                            onClicked: {
+                                window.brandMenuOpen = false;
+                                window.aboutOpen = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                id: recentMenuPanel
+                visible: window.recentMenuOpen
+                x: window.recentMenuX
+                y: window.recentMenuY
+                width: window.recentMenuWidth
+                height: Math.min(recentFlick.contentHeight + 16, shell.height - window.recentMenuY - 20)
+                radius: 13
+                color: Theme.surface
+                border.width: 1
+                border.color: Theme.border
+                clip: true
+
+                Flickable {
+                    id: recentFlick
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    contentWidth: width
+                    contentHeight: recentColumn.height
+                    boundsBehavior: Flickable.StopAtBounds
+                    flickableDirection: Flickable.VerticalFlick
+                    interactive: contentHeight > height
+                    ScrollBar.vertical: AppScrollBar {
+                        policy: ScrollBar.AsNeeded
+                    }
+
+                    Column {
+                        id: recentColumn
+                        width: recentFlick.width
+                        spacing: 2
+
                         RowLayout {
-                            visible: Doc.recentFiles.length > 0
                             width: parent.width
                             height: 30
 
@@ -1220,7 +1325,7 @@ Window {
                                 Layout.leftMargin: 10
                                 Layout.rightMargin: 8
                                 Layout.fillWidth: true
-                                text: "RECENT"
+                                text: "RECENT DOCUMENTS"
                                 horizontalAlignment: Text.AlignLeft
                                 LayoutMirroring.enabled: false
                                 font.family: Theme.proseFont
@@ -1235,18 +1340,31 @@ Window {
                                 iconSize: 13
                                 radius: 7
                                 icon: "trash-2"
+                                enabled: Doc.recentFiles.length > 0
                                 tooltip: "Clear recent files"
                                 onClicked: Doc.clearRecent()
                             }
                         }
 
+                        Text {
+                            visible: Doc.recentFiles.length === 0
+                            width: parent.width
+                            topPadding: 18
+                            bottomPadding: 22
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "No recent documents"
+                            font.family: Theme.proseFont
+                            font.pixelSize: 12
+                            color: Theme.textMuted
+                        }
+
                         Repeater {
-                            model: Doc.recentFiles.slice(0, 5)
+                            model: Doc.recentFiles
                             delegate: Rectangle {
                                 id: recentRow
                                 required property var modelData
                                 required property int index
-                                width: menuColumn.width
+                                width: recentColumn.width
                                 height: 46
                                 radius: 8
                                 color: recentMouse.containsMouse ? Theme.hover : "transparent"
@@ -1311,105 +1429,6 @@ Window {
                                         onClicked: Doc.removeRecent(recentRow.modelData)
                                     }
                                 }
-                            }
-                        }
-
-                        Item {
-                            width: parent.width
-                            height: 13
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: 6
-                                width: parent.width - 12
-                                height: 1
-                                color: Theme.border
-                            }
-                        }
-
-                        Text {
-                            width: parent.width
-                            leftPadding: 10
-                            rightPadding: 0
-                            topPadding: 6
-                            bottomPadding: 4
-                            text: "COMMUNITY"
-                            horizontalAlignment: Text.AlignLeft
-                            font.family: Theme.proseFont
-                            font.pixelSize: 10
-                            font.weight: Font.DemiBold
-                            font.letterSpacing: 1.3
-                            color: Theme.textMuted
-                        }
-
-                        MenuRow {
-                            icon: "book-open"
-                            title: "Discussions"
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                App.openUrl(window.discussionsUrl);
-                            }
-                        }
-                        MenuRow {
-                            icon: "circle-alert"
-                            title: "Report a bug"
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                App.openUrl(window.bugReportUrl);
-                            }
-                        }
-                        MenuRow {
-                            icon: "sparkles"
-                            title: "Request a feature"
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                App.openUrl(window.featureRequestUrl);
-                            }
-                        }
-                        MenuRow {
-                            icon: "copy"
-                            title: "Copy diagnostics"
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                App.copyText(App.diagnosticsText());
-                            }
-                        }
-
-                        Item {
-                            width: parent.width
-                            height: 13
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: 6
-                                width: parent.width - 12
-                                height: 1
-                                color: Theme.border
-                            }
-                        }
-
-                        MenuRow {
-                            icon: "keyboard"
-                            title: "Keyboard shortcuts"
-                            shortcut: "F1"
-                            onClicked: window.openShortcuts()
-                        }
-
-                        MenuRow {
-                            icon: "info"
-                            title: "About Eddora"
-                            shortcut: "v" + Qt.application.version
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                window.aboutOpen = true;
-                            }
-                        }
-
-                        MenuRow {
-                            icon: Theme.dark ? "sun" : "moon"
-                            title: App.dark ? "Switch to light theme" : "Switch to dark theme"
-                            shortcut: "Ctrl+Shift+D"
-                            onClicked: {
-                                window.brandMenuOpen = false;
-                                App.toggleTheme();
                             }
                         }
                     }
@@ -1570,30 +1589,9 @@ Window {
                         }
                     }
 
-                    Flow {
-                        width: parent.width
-                        spacing: 7
-
-                        AppButton {
-                            label: "Discussions"
-                            icon: "book-open"
-                            onClicked: App.openUrl(window.discussionsUrl)
-                        }
-                        AppButton {
-                            label: "Report a bug"
-                            icon: "circle-alert"
-                            onClicked: App.openUrl(window.bugReportUrl)
-                        }
-                        AppButton {
-                            label: "Request a feature"
-                            icon: "sparkles"
-                            onClicked: App.openUrl(window.featureRequestUrl)
-                        }
-                    }
-
                     Text {
                         width: parent.width
-                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0)."
+                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0). Spell checking uses the public-domain english-words list and the Hunspell Arabic dictionary (GPL-2.0 / LGPL-2.1 / MPL-1.1)."
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false
@@ -1601,6 +1599,50 @@ Window {
                         font.pixelSize: 11
                         color: Theme.textMuted
                         lineHeight: 1.05
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: Theme.border
+                    }
+
+                    Column {
+                        width: parent.width
+                        spacing: 8
+
+                        Text {
+                            width: parent.width
+                            text: "COMMUNITY"
+                            horizontalAlignment: Text.AlignLeft
+                            LayoutMirroring.enabled: false
+                            font.family: Theme.proseFont
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 1.3
+                            color: Theme.textMuted
+                        }
+
+                        Flow {
+                            width: parent.width
+                            spacing: 7
+
+                            AppButton {
+                                label: "Discussions"
+                                icon: "book-open"
+                                onClicked: App.openUrl(window.discussionsUrl)
+                            }
+                            AppButton {
+                                label: "Report a bug"
+                                icon: "circle-alert"
+                                onClicked: App.openUrl(window.bugReportUrl)
+                            }
+                            AppButton {
+                                label: "Request a feature"
+                                icon: "sparkles"
+                                onClicked: App.openUrl(window.featureRequestUrl)
+                            }
+                        }
                     }
 
                     Rectangle {
@@ -1740,6 +1782,7 @@ Window {
                         { label: "Read view", keys: "Ctrl+Shift+3" },
                         { label: "Toggle theme", keys: "Ctrl+Shift+D" },
                         { label: "Cycle editor direction", keys: "Ctrl+Shift+X" },
+                        { label: "Edit history", keys: "Ctrl+Shift+G" },
                         { label: "Larger / smaller text", keys: "Ctrl+= / Ctrl+-" },
                         { label: "Reset text size", keys: "Ctrl+0" }
                     ]
@@ -2060,6 +2103,19 @@ Window {
                         }
                     }
                 }
+            }
+        }
+
+        // ===================================================================
+        // Edit history dialog
+        // ===================================================================
+        HistoryDialog {
+            id: historyDialog
+            open: window.historyOpen
+            onCloseRequested: window.closeOverlays()
+            onRestored: {
+                window.closeOverlays();
+                window.showToast("Restored earlier version");
             }
         }
 

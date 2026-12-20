@@ -2,6 +2,13 @@ cmake_minimum_required(VERSION 3.21)
 
 project(Eddora VERSION 1.6.0 LANGUAGES CXX)
 
+if(APPLE)
+    enable_language(OBJCXX)
+    set(SPELL_BACKEND_SOURCES src/spellbackend.h src/spellbackend_mac.mm)
+else()
+    set(SPELL_BACKEND_SOURCES src/spellbackend.h src/spellbackend.cpp)
+endif()
+
 if(WIN32)
     enable_language(RC)
 endif()
@@ -46,6 +53,7 @@ set(QML_FILES
     "${QML_DIR}/MermaidBlock.qml"
     "${QML_DIR}/TableBlock.qml"
     "${QML_DIR}/MenuRow.qml"
+    "${QML_DIR}/HistoryDialog.qml"
     "${QML_DIR}/AppToolTip.qml"
     "${QML_DIR}/NordicRule.qml"
     "${QML_DIR}/DocumentTabs.qml"
@@ -77,6 +85,9 @@ qt_add_executable(eddora WIN32
     src/markdownhighlighter.cpp
     src/editorbridge.h
     src/editorbridge.cpp
+    src/spellchecker.h
+    src/spellchecker.cpp
+    ${SPELL_BACKEND_SOURCES}
     resources.qrc
 )
 
@@ -99,6 +110,7 @@ target_link_libraries(eddora PRIVATE
 if(WIN32)
     # Embeds the application icon and Mimora Team VERSIONINFO into eddora.exe.
     target_sources(eddora PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/eddora.rc")
+    target_link_libraries(eddora PRIVATE ole32)
 endif()
 
 if(APPLE)
@@ -170,12 +182,20 @@ if(BUILD_TESTING)
         src/mermaidrenderer.cpp
         src/previewmodel.h
         src/previewmodel.cpp
+        src/markdownhighlighter.h
+        src/markdownhighlighter.cpp
+        src/spellchecker.h
+        src/spellchecker.cpp
+        ${SPELL_BACKEND_SOURCES}
         resources.qrc
     )
     target_include_directories(tst_markdown PRIVATE src)
     target_compile_definitions(tst_markdown PRIVATE
         EDDORA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(tst_markdown PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Test Qt6::Svg)
+    if(WIN32)
+        target_link_libraries(tst_markdown PRIVATE ole32)
+    endif()
     eddora_set_output_dir(tst_markdown)
     add_test(NAME markdown COMMAND tst_markdown)
 endif()

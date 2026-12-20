@@ -9,13 +9,16 @@ Rectangle {
     property string subtitle: ""
     property string shortcut: ""
     property bool danger: false
+    property bool submenu: false
+    property bool submenuOpen: false
     signal clicked()
+    signal hovered()
 
     implicitHeight: subtitle.length > 0 ? 50 : 36
     width: parent ? parent.width : 280
     height: implicitHeight
     radius: 8
-    color: mouse.containsMouse ? Theme.hover : "transparent"
+    color: mouse.containsMouse || (root.submenu && root.submenuOpen) ? Theme.hover : "transparent"
     Behavior on color { ColorAnimation { duration: 90 } }
 
     RowLayout {
@@ -70,6 +73,15 @@ Rectangle {
             font.pixelSize: 11
             color: Theme.textMuted
         }
+
+        Icon {
+            Layout.alignment: Qt.AlignVCenter
+            visible: root.submenu
+            name: "chevron-down"
+            size: 13
+            rotation: -90
+            color: root.submenuOpen ? Theme.accent : Theme.textMuted
+        }
     }
 
     MouseArea {
@@ -77,6 +89,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onEntered: root.hovered()
         onClicked: root.clicked()
     }
 }
