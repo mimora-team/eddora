@@ -286,8 +286,9 @@ jobs:
           body: |
             ## Eddora ${{ github.ref_name }}
 
-            Calm Markdown editor shaped by Nordic clarity, with first-class Arabic
-            RTL support and code blocks that always stay left-to-right.
+            Calm Markdown editor shaped by Nordic clarity, with first-class RTL
+            support, multi-tab sessions, offline Mermaid diagrams and code blocks
+            that always stay left-to-right.
 
             ### Downloads
 
