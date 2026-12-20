@@ -29,9 +29,10 @@ features, the generated bundle includes three compatibility adjustments:
   Markdown regex avoids a lookbehind (`(?<!*)`) that V4 does not support.
 - `globalThis` is rewritten to the alias installed by the C++ caller.
 
-`MermaidRenderer::render` then strips the generated `<style>` block and replaces
+`MermaidRenderer::render` then strips the generated `<style>` block, replaces
 CSS custom properties and `color-mix()` values with concrete Eddora paper
-colors so the SVG renders identically in Qt's SVG engine, the preview, and the
+colors, and expands `<marker>` arrowheads into explicit rotated SVG shapes so
+the output renders identically in Qt's SVG engine, the preview, and the
 HTML/PDF exporters.
 
 To rebuild, install the pinned packages above, add the QJSEngine prelude from

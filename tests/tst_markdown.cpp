@@ -598,6 +598,31 @@ private slots:
                  QStringLiteral("pdf"));
     }
 
+    void mermaidArrowheadsFollowEdgeDirection()
+    {
+        MarkdownParser parser;
+        const QString md = QStringLiteral(
+            "```mermaid\n"
+            "flowchart TD\n"
+            "  A[Push] --> B{Tests pass?}\n"
+            "  B -->|Yes| C[Deploy]\n"
+            "  B -->|No| D[Fix]\n"
+            "```\n");
+        const QVariantList blocks = parser.parse(md, darkPalette());
+        QCOMPARE(blocks.size(), 1);
+        const QString svg = blocks.at(0).toMap().value("svg").toString();
+        QVERIFY(!svg.isEmpty());
+        // Qt's SVG engine renders <marker> arrowheads sideways, so the
+        // renderer expands markers into oriented polygons. The first edge
+        // goes straight down and its arrow must point down as well.
+        QVERIFY(!svg.contains(QStringLiteral("<marker")));
+        QVERIFY(!svg.contains(QStringLiteral("marker-end")));
+        QVERIFY(!svg.contains(QStringLiteral("marker-start")));
+        QVERIFY(!svg.contains(QStringLiteral("url(#")));
+        QVERIFY(svg.contains(QStringLiteral(
+            "points=\"134.39,117.9 131.89,125.9 129.39,117.9\"")));
+    }
+
     void mermaidDiagramsRenderOffline()
     {
         MarkdownParser parser;
@@ -629,6 +654,9 @@ private slots:
         QVERIFY(!svg.contains(QStringLiteral("@import")));
         QVERIFY(!svg.contains(QStringLiteral("color-mix")));
         QVERIFY(!svg.contains(QStringLiteral("var(--")));
+        QVERIFY(!svg.contains(QStringLiteral("<marker")));
+        QVERIFY(!svg.contains(QStringLiteral("marker-end")));
+        QVERIFY(!svg.contains(QStringLiteral("url(#")));
         QVERIFY(svg.contains(QStringLiteral("#fffdf9")));
         QVERIFY(svg.contains(QStringLiteral("#b18a24")));
         QVERIFY(flowchart.value("svgUrl").toString().startsWith(

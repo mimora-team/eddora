@@ -5,9 +5,12 @@
 #include <QHash>
 #include <QJSEngine>
 #include <QJSValue>
+#include <QPointF>
 #include <QRegularExpression>
 #include <QStringList>
+#include <QVector>
 #include <QtGlobal>
+#include <cmath>
 #include <cstring>
 
 #include <algorithm>
@@ -204,6 +207,232 @@ QString inlineSvgColors(QString svg, const QVariantMap &palette)
     return svg;
 }
 
+QString svgAttribute(const QString &attributes, const QString &name)
+{
+    const QRegularExpression re(
+        QStringLiteral("(?:^|\\s)%1\\s*=\\s*\"([^\"]*)\"")
+            .arg(QRegularExpression::escape(name)),
+        QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch match = re.match(attributes);
+    return match.hasMatch() ? match.captured(1) : QString();
+}
+
+QString formatSvgNumber(qreal value)
+{
+    const qreal rounded = std::round(value * 100.0) / 100.0;
+    if (std::abs(rounded) < 0.0001)
+        return QStringLiteral("0");
+    QString text = QString::number(rounded, 'f', 2);
+    while (text.contains(QLatin1Char('.')) && text.endsWith(QLatin1Char('0')))
+        text.chop(1);
+    if (text.endsWith(QLatin1Char('.')))
+        text.chop(1);
+    return text;
+}
+
+struct SvgMarker
+{
+    QString id;
+    qreal refX = 0;
+    qreal refY = 0;
+    bool autoOrient = false;
+    bool reverseAtStart = false;
+    QString tag;       // polygon or polyline
+    QString points;
+    QString attributes; // fill/stroke/... without points
+};
+
+QVector<QPointF> parseSvgPoints(const QString &text)
+{
+    static const QRegularExpression numberRe(
+        QStringLiteral("[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?"));
+    QVector<QPointF> points;
+    QVector<qreal> values;
+    QRegularExpressionMatchIterator it = numberRe.globalMatch(text);
+    while (it.hasNext())
+        values.append(it.next().captured(0).toDouble());
+    for (int i = 0; i + 1 < values.size(); i += 2)
+        points.append(QPointF(values.at(i), values.at(i + 1)));
+    return points;
+}
+
+// Qt's SVG renderer mishandles <marker> orientation and auto-start-reverse, so
+// flowchart arrows came out pointing the wrong way. Expand every marker
+// reference into a concrete polygon/polyline placed and rotated at the edge
+// endpoint, then drop the marker definitions.
+QString inlineSvgMarkers(QString svg)
+{
+    QHash<QString, SvgMarker> markers;
+    static const QRegularExpression markerRe(
+        QStringLiteral("<marker\\b([^>]*)>(.*?)</marker>"),
+        QRegularExpression::CaseInsensitiveOption
+            | QRegularExpression::DotMatchesEverythingOption);
+    QRegularExpressionMatchIterator markerIt = markerRe.globalMatch(svg);
+    while (markerIt.hasNext()) {
+        const QRegularExpressionMatch match = markerIt.next();
+        const QString attrs = match.captured(1);
+        const QString inner = match.captured(2);
+        SvgMarker marker;
+        marker.id = svgAttribute(attrs, QStringLiteral("id"));
+        if (marker.id.isEmpty())
+            continue;
+        marker.refX = svgAttribute(attrs, QStringLiteral("refX")).toDouble();
+        marker.refY = svgAttribute(attrs, QStringLiteral("refY")).toDouble();
+        const QString orient = svgAttribute(attrs, QStringLiteral("orient"));
+        marker.autoOrient = orient.contains(QLatin1String("auto"));
+        marker.reverseAtStart = orient.contains(QLatin1String("auto-start-reverse"));
+        static const QRegularExpression shapeRe(
+            QStringLiteral("<\\s*(polygon|polyline)\\b([^>]*)>"),
+            QRegularExpression::CaseInsensitiveOption);
+        const QRegularExpressionMatch shape = shapeRe.match(inner);
+        if (!shape.hasMatch())
+            continue;
+        marker.tag = shape.captured(1).toLower();
+        const QString shapeAttrs = shape.captured(2);
+        marker.points = svgAttribute(shapeAttrs, QStringLiteral("points"));
+        static const QRegularExpression attrRe(
+            QStringLiteral("([A-Za-z_:][A-Za-z0-9_:.-]*)\\s*=\\s*\"([^\"]*)\""));
+        QRegularExpressionMatchIterator attrIt = attrRe.globalMatch(shapeAttrs);
+        QStringList kept;
+        while (attrIt.hasNext()) {
+            const QRegularExpressionMatch attr = attrIt.next();
+            if (attr.captured(1).compare(QLatin1String("points"), Qt::CaseInsensitive) == 0)
+                continue;
+            kept.append(QStringLiteral("%1=\"%2\"").arg(attr.captured(1), attr.captured(2)));
+        }
+        marker.attributes = kept.join(QLatin1Char(' '));
+        markers.insert(marker.id, marker);
+    }
+    if (markers.isEmpty())
+        return svg;
+
+    svg.remove(markerRe);
+    static const QRegularExpression emptyDefsRe(QStringLiteral("<defs>\\s*</defs>"),
+                                                QRegularExpression::CaseInsensitiveOption);
+    svg.remove(emptyDefsRe);
+
+    static const QRegularExpression markerRefRe(
+        QStringLiteral("\\bmarker-(start|end)\\s*=\\s*\"url\\(#([^)]+)\\)\""),
+        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression elementRe(
+        QStringLiteral("<(?:polyline|line)\\b[^>]*>"),
+        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression pointsAttrRe(
+        QStringLiteral("\\bpoints\\s*=\\s*\"([^\"]*)\""),
+        QRegularExpression::CaseInsensitiveOption);
+
+    QString output;
+    output.reserve(svg.size() + 512);
+    int last = 0;
+    QRegularExpressionMatchIterator it = elementRe.globalMatch(svg);
+    while (it.hasNext()) {
+        const QRegularExpressionMatch match = it.next();
+        const QString tag = match.captured(0);
+        QVector<QPair<QString, QString>> refs;
+        QRegularExpressionMatchIterator refIt = markerRefRe.globalMatch(tag);
+        while (refIt.hasNext()) {
+            const QRegularExpressionMatch ref = refIt.next();
+            refs.append({ ref.captured(1).toLower(), ref.captured(2) });
+        }
+        if (refs.isEmpty()) {
+            output += svg.mid(last, match.capturedEnd() - last);
+            last = match.capturedEnd();
+            continue;
+        }
+
+        output += svg.mid(last, match.capturedStart() - last);
+        QString cleaned = tag;
+        cleaned.remove(markerRefRe);
+        output += cleaned;
+
+        QVector<QPointF> points;
+        if (tag.startsWith(QLatin1String("<line"), Qt::CaseInsensitive)) {
+            const auto attrNumber = [&tag](const QString &name) {
+                return svgAttribute(tag, name).toDouble();
+            };
+            points.append(QPointF(attrNumber(QStringLiteral("x1")),
+                                  attrNumber(QStringLiteral("y1"))));
+            points.append(QPointF(attrNumber(QStringLiteral("x2")),
+                                  attrNumber(QStringLiteral("y2"))));
+        } else {
+            const QRegularExpressionMatch pointsMatch = pointsAttrRe.match(tag);
+            if (pointsMatch.hasMatch())
+                points = parseSvgPoints(pointsMatch.captured(1));
+        }
+        if (points.size() < 2) {
+            last = match.capturedEnd();
+            continue;
+        }
+
+        qreal strokeWidth = svgAttribute(tag, QStringLiteral("stroke-width")).toDouble();
+        if (strokeWidth <= 0)
+            strokeWidth = 1.0;
+
+        for (const auto &ref : refs) {
+            const auto markerIt2 = markers.constFind(ref.second);
+            if (markerIt2 == markers.constEnd())
+                continue;
+            const SvgMarker &marker = markerIt2.value();
+            const bool atStart = ref.first == QLatin1String("start");
+
+            QPointF vertex;
+            QPointF neighbor;
+            if (atStart) {
+                vertex = points.first();
+                neighbor = points.at(1);
+                for (int i = 1; i < points.size(); ++i) {
+                    if (points.at(i) != vertex) {
+                        neighbor = points.at(i);
+                        break;
+                    }
+                }
+            } else {
+                vertex = points.last();
+                neighbor = points.at(points.size() - 2);
+                for (int i = points.size() - 2; i >= 0; --i) {
+                    if (points.at(i) != vertex) {
+                        neighbor = points.at(i);
+                        break;
+                    }
+                }
+            }
+            // Path direction at the endpoint: away from the start, or into the
+            // end vertex. Marker orientation for auto-start-reverse flips only
+            // marker-start references.
+            const QPointF delta = atStart ? (neighbor - vertex) : (vertex - neighbor);
+            const qreal length = std::hypot(delta.x(), delta.y());
+            if (length <= 0.0001)
+                continue;
+            const qreal ux = delta.x() / length;
+            const qreal uy = delta.y() / length;
+            qreal cosAngle = ux;
+            qreal sinAngle = uy;
+            if (marker.autoOrient && atStart && marker.reverseAtStart) {
+                cosAngle = -ux;
+                sinAngle = -uy;
+            }
+
+            const QVector<QPointF> local = parseSvgPoints(marker.points);
+            QStringList transformed;
+            transformed.reserve(local.size());
+            for (const QPointF &point : local) {
+                const qreal a = (point.x() - marker.refX) * strokeWidth;
+                const qreal b = (point.y() - marker.refY) * strokeWidth;
+                const qreal x = vertex.x() + a * cosAngle - b * sinAngle;
+                const qreal y = vertex.y() + a * sinAngle + b * cosAngle;
+                transformed.append(formatSvgNumber(x) + QLatin1Char(',')
+                                   + formatSvgNumber(y));
+            }
+            output += QStringLiteral("<%1 points=\"%2\" %3/>")
+                          .arg(marker.tag, transformed.join(QLatin1Char(' ')),
+                               marker.attributes);
+        }
+        last = match.capturedEnd();
+    }
+    output += svg.mid(last);
+    return output;
+}
+
 } // namespace
 
 MermaidRenderResult MermaidRenderer::render(const QString &code, const QVariantMap &palette)
@@ -274,6 +503,7 @@ MermaidRenderResult MermaidRenderer::render(const QString &code, const QVariantM
             result.error = QStringLiteral("Mermaid diagram could not be rendered.");
         } else {
             svg = inlineSvgColors(svg, palette);
+            svg = inlineSvgMarkers(svg);
             static const QRegularExpression sizeRe(QStringLiteral("<svg\\b[^>]*>"));
             const QRegularExpressionMatch openTag = sizeRe.match(svg);
             if (openTag.hasMatch()) {
