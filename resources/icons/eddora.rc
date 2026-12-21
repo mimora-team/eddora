@@ -3,8 +3,8 @@
 IDI_ICON1 ICON "eddora.ico"
 
 1 VERSIONINFO
-FILEVERSION 1,7,0,0
-PRODUCTVERSION 1,7,0,0
+FILEVERSION 1,7,1,0
+PRODUCTVERSION 1,7,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS VOS_NT_WINDOWS32
@@ -17,12 +17,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Mimora Team"
             VALUE "FileDescription", "Eddora Markdown Editor"
-            VALUE "FileVersion", "1.7.0"
+            VALUE "FileVersion", "1.7.1"
             VALUE "InternalName", "Eddora"
             VALUE "LegalCopyright", "Copyright (c) 2026 Mimora Team. GPL-3.0-or-later."
             VALUE "OriginalFilename", "eddora.exe"
             VALUE "ProductName", "Eddora"
-            VALUE "ProductVersion", "1.7.0"
+            VALUE "ProductVersion", "1.7.1"
             VALUE "Comments", "https://eddora.mimora.dev"
         END
     END
