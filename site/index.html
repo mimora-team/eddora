@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eddora — A Thoughtful Markdown Editor</title>
-  <meta name="description" content="Write your own saga with Eddora, a focused open-source offline desktop Markdown editor with live preview, Mermaid diagrams, multi-tab sessions, interactive checklists, and RTL and LTR support on Windows, macOS, and Linux.">
+  <meta name="description" content="Write your own saga with Eddora, a focused open-source offline desktop Markdown editor with live preview, Mermaid diagrams, spell checking, find and replace, local edit history, and RTL and LTR support on Windows, macOS, and Linux.">
   <meta name="author" content="Mimora Team">
   <meta name="theme-color" content="#071B2D">
   <link rel="canonical" href="https://eddora.mimora.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Eddora">
   <meta property="og:title" content="Eddora — Write your own saga.">
-  <meta property="og:description" content="A thoughtful open-source offline desktop Markdown editor with live preview, Mermaid diagrams, multi-tab sessions, interactive checklists, and RTL and LTR support on Windows, macOS, and Linux.">
+  <meta property="og:description" content="A thoughtful open-source offline desktop Markdown editor with live preview, Mermaid diagrams, spell checking, find and replace, local edit history, and RTL and LTR support on Windows, macOS, and Linux.">
   <meta property="og:url" content="https://eddora.mimora.dev/">
   <meta property="og:image" content="https://eddora.mimora.dev/assets/og-image.png?v=20261220c">
   <meta property="og:image:width" content="1200">
@@ -19,16 +19,16 @@
   <meta property="og:image:alt" content="Eddora — Write your own saga. A thoughtful desktop Markdown editor shown in its dark theme with the editor and rendered preview side by side.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Eddora — A Thoughtful Markdown Editor">
-  <meta name="twitter:description" content="Write your own saga with a focused open-source offline desktop Markdown editor: live preview, Mermaid diagrams, multi-tab sessions, interactive checklists, RTL and LTR support, and offline writing.">
+  <meta name="twitter:description" content="Write your own saga with a focused open-source offline desktop Markdown editor: live preview, Mermaid diagrams, spell checking, find and replace, local edit history, RTL and LTR support, and offline writing.">
   <meta name="twitter:image" content="https://eddora.mimora.dev/assets/og-image.png?v=20261220c">
   <meta name="twitter:image:alt" content="Eddora — Write your own saga. A thoughtful desktop Markdown editor shown in its dark theme.">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest?v=20261220c">
+  <link rel="manifest" href="site.webmanifest?v=20261221">
   <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=20261220c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261221">
   <script>
     (() => {
       const root = document.documentElement;
@@ -117,8 +117,9 @@
           <p class="lede">
             Eddora is a focused desktop Markdown editor that brings writing and reading together.
             Enjoy a comfortable tabbed editing experience that resumes where you left off, live
-            document previews, offline Mermaid diagrams, interactive task lists, powerful formatting
-            tools, and seamless support for both left-to-right and right-to-left writing.
+            document previews, offline Mermaid diagrams, interactive task lists, spell checking
+            with suggestions, find and replace, local edit history, and seamless support for both
+            left-to-right and right-to-left writing.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#download">
@@ -183,40 +184,60 @@
           <li>
             <span class="cap-num">01</span>
             <h3>Focused Markdown editing</h3>
-            <p>Smart list continuation and clickable checklists keep long writing sessions flowing in a distraction-free editor.</p>
+            <p>Smart list continuation, clickable checklists, and a formatting bar right above the Write pane keep long writing sessions flowing.</p>
           </li>
           <li>
             <span class="cap-num">02</span>
             <h3>Live rendered preview</h3>
-            <p>Watch headings, lists, links, quotes, images, and Mermaid diagrams take shape beside your source as you type.</p>
+            <p>Watch headings, lists, links, quotes, images, tables, and Mermaid diagrams take shape beside your source as you type.</p>
           </li>
           <li>
             <span class="cap-num">03</span>
-            <h3>Markdown formatting toolbar</h3>
-            <p>Apply emphasis, H1-H4 headings, links, lists, quotes, code, and ready-made table layouts without leaving the toolbar.</p>
+            <h3>Collapsible preview sections</h3>
+            <p>Fold headings with a click to hide nested sections while keeping your collapse state as you edit.</p>
           </li>
           <li>
             <span class="cap-num">04</span>
+            <h3>Advanced find and replace</h3>
+            <p>Search with match case, whole word, and regular expressions, with live match counts, wrap-around navigation, and regex capture replacements.</p>
+          </li>
+          <li>
+            <span class="cap-num">05</span>
+            <h3>Spell checking with suggestions</h3>
+            <p>Native OS spell services with bundled English and Arabic fallbacks underline likely typos, suggest corrections, and remember your personal dictionary.</p>
+          </li>
+          <li>
+            <span class="cap-num">06</span>
+            <h3>Markdown formatting toolbar</h3>
+            <p>Apply emphasis, H1-H4 headings, links, lists, quotes, code, and ready-made table layouts from a bar that stays left-to-right even in RTL documents.</p>
+          </li>
+          <li>
+            <span class="cap-num">07</span>
+            <h3>Local edit history</h3>
+            <p>Automatic and manual snapshots record line-change stats and restore earlier revisions non-destructively, with persisted history for saved files.</p>
+          </li>
+          <li>
+            <span class="cap-num">08</span>
             <h3>Live Markdown styling</h3>
             <p>Headings, emphasis, inline code, links, and dark code blocks are styled right in the editor while Markdown markers stay visible.</p>
           </li>
           <li>
-            <span class="cap-num">05</span>
+            <span class="cap-num">09</span>
             <h3>Rich document elements</h3>
             <p>Tables, clickable task lists, blockquotes, images, code blocks, and offline Mermaid diagrams are rendered with care.</p>
           </li>
           <li>
-            <span class="cap-num">06</span>
+            <span class="cap-num">10</span>
             <h3>Multi-tab document management</h3>
-            <p>Keep several documents open in tabs that restore on your next launch, then open, save, and reopen recent files with an unsaved-changes guard before you lose work.</p>
+            <p>Keep several documents open in tabs that restore on your next launch, open recent files from the title-bar menu, and guard unsaved changes before you lose work.</p>
           </li>
           <li>
-            <span class="cap-num">07</span>
+            <span class="cap-num">11</span>
             <h3>Keyboard shortcuts</h3>
-            <p>Keep your hands on the keys for formatting, view changes, document actions, and themes.</p>
+            <p>Keep your hands on the keys for formatting, find and replace, edit history, view changes, document actions, and themes.</p>
           </li>
           <li>
-            <span class="cap-num">08</span>
+            <span class="cap-num">12</span>
             <h3>Adjustable editor and preview layout</h3>
             <p>Drag the splitter, toggle line wrap, zoom the text, sync both panes while scrolling, and let Eddora remember your window size and maximized state.</p>
           </li>
@@ -239,8 +260,12 @@
             </p>
             <ul class="check-list">
               <li>Live preview</li>
+              <li>Collapsible preview headings</li>
               <li>Markdown syntax highlighting</li>
               <li>Formatting shortcuts</li>
+              <li>Find and replace</li>
+              <li>Spell checking with suggestions</li>
+              <li>Local edit history per tab</li>
               <li>Scroll-synced split view</li>
               <li>Multi-tab editing with session restore</li>
               <li>Interactive task lists and list continuation</li>
@@ -369,9 +394,9 @@
           <p class="section-kicker"><span class="section-num">05</span> Offline &amp; private</p>
           <h2 id="offline-title">Your writing stays with you.</h2>
           <p>
-            Eddora is a self-contained desktop application. Its fonts, icons, and essential
-            resources are bundled with the application, allowing you to work offline without
-            relying on remote services.
+            Eddora is a self-contained desktop application. Its fonts, icons, spelling
+            dictionaries, and essential resources are bundled with the application, allowing you
+            to work offline without relying on remote services.
           </p>
           <p>
             Write on a plane, in a cabin, or anywhere the signal drops. There is no account to
@@ -391,7 +416,7 @@
             <span class="ledger-num">03</span>
             <span class="ledger-text">No connection needed to write</span>
           </div>
-          <p class="ledger-foot">Typography, icons, the diagram renderer and examples travel with the installer.</p>
+          <p class="ledger-foot">Typography, icons, the diagram renderer, spelling dictionaries and examples travel with the installer.</p>
         </div>
       </div>
     </section>
@@ -551,11 +576,11 @@
             <p>
               Download Eddora for your desktop and create a writing space that feels like your own.
             </p>
-            <p class="release-line">Latest release on GitHub: <strong id="release-version">v1.6.0</strong></p>
+            <p class="release-line">Latest release on GitHub: <strong id="release-version">v1.7.0</strong></p>
             <p>
-              Eddora 1.6.0 adds community links in the title-bar menu and About dialog,
-              Copy diagnostics for quick bug reports, and a refreshed app icon matching the
-              Eddora Nordic branding board.
+              Eddora 1.7.0 is open source under GPL-3.0-or-later and adds native spell checking
+              with suggestions, local edit history per tab, advanced find and replace, collapsible
+              preview headings, and a streamlined title-bar menu with recent documents.
             </p>
           </div>
         </div>
@@ -685,6 +710,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/site.js?v=20261220c" defer></script>
+  <script src="assets/js/site.js?v=20261221" defer></script>
 </body>
 </html>
