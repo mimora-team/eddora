@@ -13,8 +13,13 @@ env:
   QT_VERSION: "6.9.3"
 
 jobs:
+  tests:
+    name: Tests
+    uses: ./.github/workflows/tests.yml
+
   windows-installer:
     name: Windows installer
+    needs: tests
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,12 +42,11 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Configure, build and test
+      - name: Configure and build
         shell: pwsh
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
           cmake --build build
-          ctest --test-dir build --output-on-failure
 
       - name: Stage runtime and build installer
         shell: pwsh
@@ -74,6 +78,7 @@ jobs:
 
   macos-dmg:
     name: macOS DMG (${{ matrix.arch }})
+    needs: tests
     strategy:
       fail-fast: false
       matrix:
@@ -115,10 +120,6 @@ jobs:
           lipo -archs build/Eddora.app/Contents/MacOS/Eddora
           test "$(lipo -archs build/Eddora.app/Contents/MacOS/Eddora)" = "${{ matrix.osx_arch }}"
 
-      - name: Run tests (x64)
-        if: matrix.arch == 'x64'
-        run: ctest --test-dir build --output-on-failure
-
       - name: Package DMG
         env:
           ARCH: ${{ matrix.arch }}
@@ -146,10 +147,8 @@ jobs:
 
   linux-appimage:
     name: Linux AppImage
+    needs: tests
     runs-on: ubuntu-22.04
-    env:
-      # Headless runners have no X server; unit tests only need a QGuiApplication.
-      QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
 
@@ -178,11 +177,10 @@ jobs:
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
             patchelf desktop-file-utils
 
-      - name: Configure, build and test
+      - name: Configure and build
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
           cmake --build build
-          ctest --test-dir build --output-on-failure
 
       - name: Package AppImage
         run: |
@@ -219,6 +217,7 @@ jobs:
 
   linux-flatpak:
     name: Linux Flatpak
+    needs: tests
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -260,7 +259,7 @@ jobs:
   publish-release:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows-installer, macos-dmg, linux-appimage, linux-flatpak]
+    needs: [tests, windows-installer, macos-dmg, linux-appimage, linux-flatpak]
     runs-on: ubuntu-latest
     steps:
       - name: Resolve version

@@ -1,0 +1,87 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.9.3"
+
+jobs:
+  test:
+    name: Test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04
+            platform: linux
+            qt_arch: linux_gcc_64
+          - name: Windows
+            os: windows-latest
+            platform: windows
+            qt_arch: win64_msvc2022_64
+          - name: macOS
+            os: macos-15-intel
+            platform: macos
+            qt_arch: clang_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: ${{ matrix.qt_arch }}
+          cache: true
+
+      - name: Install Linux build prerequisites
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0
+
+      - name: Configure MSVC environment
+        if: matrix.platform == 'windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure, build and test (Linux/macOS)
+        if: matrix.platform != 'windows'
+        shell: bash
+        run: |
+          args=(-S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR")
+          if [[ "${{ matrix.platform }}" == "linux" ]]; then
+            args+=(-G Ninja)
+            export QT_QPA_PLATFORM=offscreen
+          elif [[ "${{ matrix.platform }}" == "macos" ]]; then
+            args+=(-DCMAKE_OSX_ARCHITECTURES=x86_64)
+            # The headless runner's NSSpellServer can time out; test the
+            # deterministic bundled dictionaries instead.
+            export EDDORA_FORCE_BUILTIN_SPELL=1
+          fi
+          cmake "${args[@]}"
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+
+      - name: Configure, build and test (Windows)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure

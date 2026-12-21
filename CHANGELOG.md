@@ -7,6 +7,21 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-21
+
+### Changed
+
+- Added a reusable `Tests` workflow that runs the Qt Test suite on Linux,
+  Windows and macOS for pushes to `dev`, pull requests and release packaging;
+  packaging and publishing wait for every platform test to pass.
+
+### Fixed
+
+- Added `EDDORA_FORCE_BUILTIN_SPELL=1` to skip native OS spell services and
+  use the bundled English and Arabic dictionaries. The macOS CI test job sets
+  it so `NSSpellServer` timeouts cannot cause false spell-check results on
+  headless runners.
+
 ## [1.7.1] - 2026-12-21
 
 ### Fixed

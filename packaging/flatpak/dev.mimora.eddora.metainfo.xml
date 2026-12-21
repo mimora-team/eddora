@@ -47,6 +47,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.7.2" date="2026-12-21">
+      <description>
+        <p>Maintenance release with deterministic macOS spell-check coverage using bundled dictionaries, and a reusable cross-platform test workflow that gates release packaging and publishing on green Linux, Windows and macOS tests.</p>
+      </description>
+    </release>
     <release version="1.7.1" date="2026-12-21">
       <description>
         <p>Maintenance release that makes the spell-check test independent of native dictionary coverage so release packaging completes on macOS. Application behavior and landing-page content are unchanged from 1.7.0.</p>
