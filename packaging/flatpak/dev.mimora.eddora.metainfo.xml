@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>dev.mimora.eddora</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-proprietary</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>Eddora</name>
   <summary>Calm Markdown editor with first-class Arabic RTL support</summary>
   <description>
@@ -47,6 +47,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.7.0" date="2026-12-21">
+      <description>
+        <p>Open-source GPL-3.0-or-later release with native spell checking and suggestions, local edit history per tab, advanced find and replace, collapsible preview headings, a streamlined title-bar menu with recent documents, and expanded landing-page documentation.</p>
+      </description>
+    </release>
     <release version="1.6.0" date="2026-12-20">
       <description>
         <p>Community links in the title-bar menu and About dialog for GitHub Discussions, bug reports and feature requests, a Copy diagnostics action with privacy-safe environment details, and a refreshed app icon matching the Eddora Nordic branding board with updated icon, screenshot and social assets.</p>

@@ -16,6 +16,8 @@ class AppController : public QObject
     Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY fontSizeChanged)
     Q_PROPERTY(bool editorWrap READ editorWrap WRITE setEditorWrap NOTIFY editorWrapChanged)
     Q_PROPERTY(bool syncScroll READ syncScroll WRITE setSyncScroll NOTIFY syncScrollChanged)
+    Q_PROPERTY(bool spellCheck READ spellCheck WRITE setSpellCheck NOTIFY spellCheckChanged)
+    Q_PROPERTY(QString spellLanguage READ spellLanguage WRITE setSpellLanguage NOTIFY spellLanguageChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -38,12 +40,19 @@ public:
     bool syncScroll() const { return m_syncScroll; }
     void setSyncScroll(bool sync);
 
+    bool spellCheck() const { return m_spellCheck; }
+    void setSpellCheck(bool enabled);
+
+    QString spellLanguage() const { return m_spellLanguage; }
+    void setSpellLanguage(const QString &tag);
+
     Q_INVOKABLE void toggleTheme();
     Q_INVOKABLE void zoomIn();
     Q_INVOKABLE void zoomOut();
     Q_INVOKABLE void resetZoom();
     Q_INVOKABLE void toggleWrap();
     Q_INVOKABLE void toggleSyncScroll();
+    Q_INVOKABLE void toggleSpellCheck();
 
     Q_INVOKABLE QString iconSource(const QString &name, const QColor &color) const;
     Q_INVOKABLE void copyText(const QString &text, bool announce = true);
@@ -59,6 +68,8 @@ signals:
     void fontSizeChanged();
     void editorWrapChanged();
     void syncScrollChanged();
+    void spellCheckChanged();
+    void spellLanguageChanged();
     void notifyRequested(const QString &message);
 
 private:
@@ -68,5 +79,7 @@ private:
     int m_fontSize = 15;
     bool m_editorWrap = true;
     bool m_syncScroll = false;
+    bool m_spellCheck = true;
+    QString m_spellLanguage = QStringLiteral("auto");
     mutable QHash<QString, QString> m_iconCache;
 };

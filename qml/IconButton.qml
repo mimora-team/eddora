@@ -15,6 +15,7 @@ Item {
     property color activeBg: Theme.toggleBg
     property real buttonSize: 34
     property real iconSize: 18
+    property real iconRotation: 0
     property real radius: 9
     property real horizontalPadding: label.length > 0 ? 11 : 0
     signal clicked()
@@ -47,6 +48,7 @@ Item {
                 name: root.icon
                 size: root.iconSize
                 color: root.active && root.showActive ? root.activeColor : root.iconColor
+                rotation: root.iconRotation
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter

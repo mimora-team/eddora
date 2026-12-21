@@ -1,18 +1,27 @@
 #include <QtTest>
 
+#include <QBuffer>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QHostAddress>
 #include <QImage>
 #include <QSignalSpy>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextLayout>
 
 #include "appcontroller.h"
 #include "documentcontroller.h"
 #include "documentexporter.h"
 #include "markdownediting.h"
+#include "markdownhighlighter.h"
 #include "markdownparser.h"
 #include "previewmodel.h"
+#include "spellchecker.h"
 
 namespace {
 
@@ -237,6 +246,67 @@ private slots:
         QCOMPARE(toggleTaskInLine(QStringLiteral("- plain")), QStringLiteral("- plain"));
     }
 
+    void findAndReplaceMatches()
+    {
+        using namespace MarkdownEditing;
+        FindOptions options;
+        FindResult result = findMatches(QStringLiteral("One one ONE"), QStringLiteral("one"),
+                                        QStringLiteral("x"), options);
+        QCOMPARE(result.matches.size(), 3);
+        QVERIFY(result.error.isEmpty());
+        QCOMPARE(result.matches.at(0).start, 0);
+        QCOMPARE(result.matches.at(1).start, 4);
+        QCOMPARE(result.matches.at(2).start, 8);
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("x"));
+
+        options.caseSensitive = true;
+        result = findMatches(QStringLiteral("One one ONE"), QStringLiteral("one"),
+                             QStringLiteral("x"), options);
+        QCOMPARE(result.matches.size(), 1);
+        QCOMPARE(result.matches.at(0).start, 4);
+
+        options = FindOptions();
+        options.wholeWord = true;
+        result = findMatches(QStringLiteral("cat scatter cat."), QStringLiteral("cat"),
+                             QStringLiteral("dog"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QCOMPARE(result.matches.at(0).start, 0);
+        QCOMPARE(result.matches.at(1).start, 12);
+
+        options = FindOptions();
+        options.regex = true;
+        result = findMatches(QStringLiteral("item 12 and item 345"),
+                             QStringLiteral("item\\s+(\\d+)"),
+                             QStringLiteral("[$1]"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QVERIFY(result.error.isEmpty());
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("[12]"));
+        QCOMPARE(result.matches.at(1).replacement, QStringLiteral("[345]"));
+
+        result = findMatches(QStringLiteral("alpha beta"),
+                             QStringLiteral("(?<word>[a-z]+)"),
+                             QStringLiteral("${word}-$&-$$-\\n"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("alpha-alpha-$-\n"));
+
+        // Literal replacements keep dollar signs untouched.
+        options = FindOptions();
+        result = findMatches(QStringLiteral("a a"), QStringLiteral("a"),
+                             QStringLiteral("$1"), options);
+        QCOMPARE(result.matches.size(), 2);
+        QCOMPARE(result.matches.at(0).replacement, QStringLiteral("$1"));
+
+        options.regex = true;
+        result = findMatches(QStringLiteral("text"), QStringLiteral("("),
+                             QString(), options);
+        QVERIFY(result.matches.isEmpty());
+        QVERIFY(!result.error.isEmpty());
+
+        result = findMatches(QStringLiteral("text"), QString(), QString(), options);
+        QVERIFY(result.matches.isEmpty());
+        QVERIFY(result.error.isEmpty());
+    }
+
     void blockQuoteIsRecursive()
     {
         MarkdownParser parser;
@@ -389,6 +459,64 @@ private slots:
         QCOMPARE(insertSpy.count(), 0);
         QCOMPARE(removeSpy.count(), 1);
         QCOMPARE(model.rowCount(), 2);
+    }
+
+    void headingCollapseHidesSectionContent()
+    {
+        MarkdownParser parser;
+        PreviewModel model;
+        const QVariantList blocks = parser.parse(
+            QStringLiteral("# One\n\nintro\n\n## Sub\n\nbody\n\n"
+                           "# Two\n\nend\n\n### Empty tail\n\n## Last\n\nlast body"),
+            darkPalette());
+        QCOMPARE(blocks.size(), 9);
+
+        QVariantList visible = model.applyHeadingCollapse(blocks, QVariantMap());
+        QCOMPARE(visible.size(), 9);
+        QVERIFY(visible.at(0).toMap().value("collapsible").toBool());
+        QCOMPARE(visible.at(0).toMap().value("hiddenCount").toInt(), 3);
+        QVERIFY(visible.at(2).toMap().value("collapsible").toBool());
+        QCOMPARE(visible.at(2).toMap().value("hiddenCount").toInt(), 1);
+        QVERIFY(!visible.at(6).toMap().value("collapsible").toBool());
+        QVERIFY(!visible.at(6).toMap().value("headingKey").toString().isEmpty());
+
+        const QString oneKey = visible.at(0).toMap().value("headingKey").toString();
+        const QString subKey = visible.at(2).toMap().value("headingKey").toString();
+        const QString twoKey = visible.at(4).toMap().value("headingKey").toString();
+
+        // Collapsing an H2 hides only its own body.
+        QVariantMap collapsed;
+        collapsed.insert(subKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 8);
+        QVERIFY(visible.at(2).toMap().value("collapsed").toBool());
+        QVERIFY(blockHtml(visible.at(3)).contains("Two"));
+
+        // Collapsing an H1 hides nested headings and their content until the
+        // next heading at the same or a higher level.
+        collapsed.clear();
+        collapsed.insert(oneKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 6);
+        QVERIFY(visible.at(0).toMap().value("collapsed").toBool());
+        QVERIFY(blockHtml(visible.at(1)).contains("Two"));
+
+        // A nested heading keeps its collapsed state while its parent section
+        // is hidden, and respects it again once the parent expands.
+        collapsed.insert(subKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 6);
+        collapsed.remove(oneKey);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 8);
+        QVERIFY(visible.at(2).toMap().value("collapsed").toBool());
+
+        // Collapsing the last H1 hides everything through the end of the file.
+        collapsed.clear();
+        collapsed.insert(twoKey, true);
+        visible = model.applyHeadingCollapse(blocks, collapsed);
+        QCOMPARE(visible.size(), 5);
+        QVERIFY(blockHtml(visible.at(4)).contains("Two"));
     }
 
     void mixedParagraphDirectionUsesMajority()
@@ -967,6 +1095,215 @@ private slots:
         QVERIFY(pdf.contains("startxref"));
         QVERIFY(pdf.size() > 2000);
         QVERIFY(pdf.contains("/Subtype /Image"));
+    }
+
+    void spellingDictionaryAndProtectedRanges()
+    {
+        SpellChecker checker;
+        QVERIFY(checker.isCorrect(QStringLiteral("hello")));
+        QVERIFY(checker.isCorrect(QStringLiteral("Markdown")));
+        QVERIFY(checker.isCorrect(QStringLiteral("don't")));
+        QVERIFY(checker.isCorrect(QStringLiteral("Eddora")));
+        QVERIFY(!checker.isCorrect(QStringLiteral("tset")));
+        QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
+
+        const QString sample =
+            QStringLiteral("A tset in `tset` and [link](https://tset.example) and قلم.");
+        const int codeStart = sample.indexOf(QStringLiteral("`tset`")) + 1;
+        const int linkStart = sample.indexOf(QStringLiteral("https://tset.example"));
+        const int linkLength = int(QStringLiteral("https://tset.example").size());
+        const QVector<SpellChecker::Issue> issues = checker.findIssues(
+            sample, 0, -1,
+            { { codeStart, codeStart + 4 },
+              { linkStart, linkStart + linkLength } });
+        QStringList issueWords;
+        for (const SpellChecker::Issue &issue : issues)
+            issueWords.append(issue.word);
+        QVERIFY2(issues.size() == 1, qPrintable(issueWords.join(QStringLiteral(","))));
+        QCOMPARE(issues.first().word, QStringLiteral("tset"));
+
+        QTextDocument document;
+        MarkdownHighlighter highlighter(&document);
+        document.setPlainText(QStringLiteral(
+            "# Good heading\n\n"
+            "A tset with `wrongg` and [link](https://exmple.com/bad) and **boldd**.\n\n"
+            "```js\n"
+            "const wrongg = 1;\n"
+            "```\n"));
+        highlighter.rehighlight();
+        QCOMPARE(highlighter.spellingIssueCount(), 2);
+
+        highlighter.setSpellCheckEnabled(false);
+        highlighter.rehighlight();
+        QCOMPARE(highlighter.spellingIssueCount(), 0);
+
+        QVERIFY(!SpellChecker::availableLanguages().isEmpty());
+        QCOMPARE(SpellChecker::languageName(QStringLiteral("auto")),
+                 QStringLiteral("Detect automatically"));
+        QVERIFY(!checker.languageForWord(QStringLiteral("hello")).isEmpty());
+        QVERIFY(!checker.suggestions(QStringLiteral("tset"), 5).isEmpty());
+        checker.setPreferredLanguage(QStringLiteral("ar"));
+        QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
+        checker.setPreferredLanguage(QStringLiteral("auto"));
+
+        QString uniqueSuffix;
+        for (const QChar digit : QString::number(QCoreApplication::applicationPid()))
+            uniqueSuffix.append(QChar(static_cast<ushort>(0x61 + digit.digitValue())));
+        const QString uniqueWord = QStringLiteral("zzqxjv") + uniqueSuffix;
+        QVERIFY(!checker.isCorrect(uniqueWord));
+        SpellChecker::addPersonalWord(uniqueWord);
+        SpellChecker freshChecker;
+        QVERIFY(freshChecker.isCorrect(uniqueWord));
+
+        const QString ignoredWord = QStringLiteral("qwertyzz") + uniqueSuffix;
+        QVERIFY(!freshChecker.isCorrect(ignoredWord));
+        freshChecker.ignoreWord(ignoredWord);
+        QVERIFY(freshChecker.isCorrect(ignoredWord));
+    }
+
+    void spellPreferencesPersist()
+    {
+        AppController app;
+        app.setSpellCheck(false);
+        app.setSpellLanguage(QStringLiteral("fa-IR"));
+        AppController reloaded;
+        QCOMPARE(reloaded.spellCheck(), false);
+        QCOMPARE(reloaded.spellLanguage(), QStringLiteral("fa-IR"));
+        reloaded.setSpellCheck(true);
+        reloaded.setSpellLanguage(QStringLiteral("auto"));
+    }
+
+    void sampleDocumentsAreSpellClean()
+    {
+        for (const QString &name : { QStringLiteral("welcome-en.md"),
+                                     QStringLiteral("welcome-ar.md") }) {
+            QFile file(examplePath(name));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QTextDocument document;
+            MarkdownHighlighter highlighter(&document);
+            document.setPlainText(QString::fromUtf8(file.readAll()));
+            highlighter.rehighlight();
+            if (highlighter.spellingIssueCount() != 0) {
+                // Report where the unexpected flags are for quick diagnosis.
+                QStringList flagged;
+                for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
+                    for (const QTextLayout::FormatRange &range : block.layout()->formats()) {
+                        if (range.format.boolProperty(QTextFormat::UserProperty + 1))
+                            flagged.append(block.text().mid(range.start, range.length));
+                    }
+                }
+                QVERIFY2(false, qPrintable(name + QStringLiteral(": ")
+                                           + QString::fromLatin1(
+                                               flagged.join(QStringLiteral(",")).toUtf8().toHex())));
+            }
+        }
+    }
+
+    void editHistorySnapshotsAndRestore()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("history.md"));
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write("First line\n");
+        }
+
+        DocumentController controller;
+        QVERIFY(controller.openFilePath(path));
+        QCOMPARE(controller.history().size(), 1);
+        const int initialId = controller.history().at(0).toMap().value("id").toInt();
+
+        controller.updateText(QStringLiteral("First line\nSecond line\n"));
+        QTRY_VERIFY_WITH_TIMEOUT(controller.history().size() >= 2, 3000);
+        const QVariantList history = controller.history();
+        QCOMPARE(history.at(0).toMap().value("source").toString(), QStringLiteral("edit"));
+        QCOMPARE(history.at(0).toMap().value("added").toInt(), 1);
+
+        QVERIFY(controller.restoreHistoryRevision(initialId));
+        QCOMPARE(controller.text(), QStringLiteral("First line\n"));
+        QVERIFY(controller.dirty());
+        QCOMPARE(controller.history().at(0).toMap().value("source").toString(),
+                 QStringLiteral("restore"));
+        QVERIFY(controller.history().size() >= 3);
+
+        // File-backed history survives closing and reopening the document.
+        DocumentController reopened;
+        QVERIFY(reopened.openFilePath(path));
+        QVERIFY(reopened.history().size() >= 3);
+        QVERIFY(reopened.historyText(initialId) == QStringLiteral("First line\n"));
+    }
+
+    void exportPdfFetchesExternalImages()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+
+        QImage stamp(24, 12, QImage::Format_ARGB32);
+        stamp.fill(QColor(QStringLiteral("#D4AF37")));
+        QByteArray png;
+        QBuffer buffer(&png);
+        QVERIFY(buffer.open(QIODevice::WriteOnly));
+        QVERIFY(stamp.save(&buffer, "PNG"));
+        buffer.close();
+
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+        QObject::connect(&server, &QTcpServer::newConnection, &server, [&server, png]() {
+            while (QTcpSocket *socket = server.nextPendingConnection()) {
+                auto handleRequest = [socket, png]() {
+                    const QByteArray request =
+                        socket->property("requestBuffer").toByteArray() + socket->readAll();
+                    socket->setProperty("requestBuffer", request);
+                    if (!request.contains("\r\n\r\n"))
+                        return;
+                    QByteArray response = "HTTP/1.1 200 OK\r\n"
+                                          "Content-Type: image/png\r\n"
+                                          "Connection: close\r\n"
+                                          "Content-Length: " + QByteArray::number(png.size())
+                                          + "\r\n\r\n" + png;
+                    socket->write(response);
+                    socket->disconnectFromHost();
+                };
+                QObject::connect(socket, &QTcpSocket::readyRead, socket, handleRequest);
+                if (socket->bytesAvailable() > 0)
+                    handleRequest();
+            }
+        });
+
+        const QString markdown = QStringLiteral(
+            "# Remote image\n\n"
+            "![remote stamp](http://127.0.0.1:%1/stamp.png)\n")
+            .arg(server.serverPort());
+        const QString outputPath = dir.filePath(QStringLiteral("remote.pdf"));
+        DocumentExporter exporter;
+        QVERIFY(exporter.exportPdf(markdown,
+                                   QUrl::fromLocalFile(dir.path() + QLatin1Char('/')),
+                                   QUrl::fromLocalFile(outputPath)));
+        QFile file(outputPath);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray pdf = file.readAll();
+        QVERIFY(pdf.startsWith("%PDF-"));
+        QVERIFY(pdf.contains("/Subtype /Image"));
+
+        // An unreachable external image fails gracefully without blocking the
+        // rest of the document export.
+        const QString brokenPath = dir.filePath(QStringLiteral("broken.pdf"));
+        QTcpServer closedServer;
+        QVERIFY(closedServer.listen(QHostAddress::LocalHost, 0));
+        const quint16 closedPort = closedServer.serverPort();
+        closedServer.close();
+        const QString brokenMarkdown = QStringLiteral(
+            "# Missing image\n\n"
+            "![missing](http://127.0.0.1:%1/missing.png)\n\n"
+            "The rest of the document still exports.\n").arg(closedPort);
+        QVERIFY(exporter.exportPdf(brokenMarkdown,
+                                   QUrl::fromLocalFile(dir.path() + QLatin1Char('/')),
+                                   QUrl::fromLocalFile(brokenPath)));
+        QFile brokenFile(brokenPath);
+        QVERIFY(brokenFile.open(QIODevice::ReadOnly));
+        QVERIFY(brokenFile.readAll().startsWith("%PDF-"));
     }
 };
 

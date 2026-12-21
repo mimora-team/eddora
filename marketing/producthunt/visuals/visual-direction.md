@@ -1,6 +1,6 @@
 # Visual direction — Eddora on Product Hunt
 
-**Prepared:** 2026-12-20 · **Launch baseline:** v1.6.0
+**Prepared:** 2026-12-20 · **Launch baseline:** v1.7.0
 **Related:** [`gallery-storyboard.md`](gallery-storyboard.md) · [`assets/README.md`](assets/README.md) · [`../video/storyboard.md`](../video/storyboard.md) · [`../research/product-audit.md`](../research/product-audit.md)
 
 ---
@@ -94,7 +94,7 @@ Typography files used: `resources/fonts/CormorantGaramond-Bold.ttf`, `Vazirmatn-
 
 ### Why these screenshots
 
-- Only v1.6.0-released UI is shown. `docs/screenshots/dark-menu-rtl.png` and `light-about.png` were refreshed from v1.6.0 and now show the released community links and Copy diagnostics UI, but the gallery cards do not embed them; the seven-card story focuses on the writing workspace.
+- Only v1.7.0-released UI is shown. `docs/screenshots/dark-menu-rtl.png` and `light-about.png` were refreshed from v1.7.0 and now show the released community links and Copy diagnostics UI, but the gallery cards do not embed them; the seven-card story focuses on the writing workspace.
 - Arabic is the RTL reference, matching brand rules; interface chrome stays English. Never create an all-Arabic UI mockup.
 - Real app screenshots are preferred over illustrated mockups. The only new capture is `assets/source/write-mode-light.png`, taken from the built app via the official `--screenshot` flag with a clean demo document; see [`assets/README.md`](assets/README.md).
 

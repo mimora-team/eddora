@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 #include <QVector>
@@ -27,6 +28,7 @@ class DocumentController : public QObject
     Q_PROPERTY(int currentTab READ currentTab NOTIFY currentTabChanged)
     Q_PROPERTY(int tabCount READ tabCount NOTIFY tabsChanged)
     Q_PROPERTY(int dirtyTabCount READ dirtyTabCount NOTIFY tabsChanged)
+    Q_PROPERTY(QVariantList history READ history NOTIFY historyChanged)
 
 public:
     explicit DocumentController(QObject *parent = nullptr);
@@ -46,6 +48,7 @@ public:
     int currentTab() const { return m_current; }
     int tabCount() const { return int(m_tabs.size()); }
     int dirtyTabCount() const;
+    QVariantList history() const;
 
     Q_INVOKABLE void newDocument();
     Q_INVOKABLE void newTab();
@@ -57,13 +60,16 @@ public:
     Q_INVOKABLE bool closeTab(int index);
     Q_INVOKABLE void discardChanges();
     Q_INVOKABLE bool restoreSession();
-    Q_INVOKABLE void saveSession() const;
+    Q_INVOKABLE void saveSession();
     Q_INVOKABLE QUrl suggestedSaveUrl() const;
     Q_INVOKABLE QUrl suggestedExportUrl(const QString &extension) const;
     Q_INVOKABLE bool saveFile(const QUrl &url = QUrl());
     Q_INVOKABLE void updateText(const QString &text);
     Q_INVOKABLE void removeRecent(const QString &path);
     Q_INVOKABLE void clearRecent();
+    Q_INVOKABLE QString historyText(int revisionId) const;
+    Q_INVOKABLE bool restoreHistoryRevision(int revisionId);
+    Q_INVOKABLE void createHistorySnapshot(const QString &label = QString());
 
 signals:
     void textChanged();
@@ -74,10 +80,25 @@ signals:
     void recentFilesChanged();
     void tabsChanged();
     void currentTabChanged();
+    void historyChanged();
+    void historyRestored(int revisionId, const QString &label);
     void errorOccurred(const QString &message);
     void saved(const QString &path);
 
 private:
+    struct HistoryRevision {
+        int id = 0;
+        qint64 timestampMs = 0;
+        QString text;
+        QString label;
+        QString source;
+        int addedLines = 0;
+        int removedLines = 0;
+        int wordCount = 0;
+        int charCount = 0;
+        int lineCount = 1;
+    };
+
     struct Tab {
         int id = 0;
         QString text;
@@ -88,6 +109,8 @@ private:
         int wordCount = 0;
         int charCount = 0;
         int lineCount = 1;
+        QVector<HistoryRevision> history;
+        int nextHistoryId = 1;
     };
 
     Tab &activeTab();
@@ -100,9 +123,17 @@ private:
     void emitActiveDocument();
     void addRecent(const QString &path);
     void persistRecent();
+    void resetHistory(Tab &tab, const QString &label);
+    void recordHistorySnapshot(Tab &tab, const QString &source, const QString &label);
+    void scheduleHistorySnapshot();
+    void flushPendingHistory();
+    void persistHistory(const Tab &tab) const;
+    void loadHistory(Tab &tab) const;
 
     QVector<Tab> m_tabs;
     int m_current = 0;
     int m_nextTabId = 1;
     QStringList m_recentFiles;
+    QTimer m_historyTimer;
+    int m_pendingHistoryTabId = -1;
 };

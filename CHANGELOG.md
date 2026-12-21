@@ -7,6 +7,65 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-21
+
+### Added
+
+- Spell checking in the Write pane through native OS spell services (Windows
+  Spell Checking API, macOS `NSSpellChecker`, Linux Enchant when installed)
+  with bundled English and Arabic word lists as an offline fallback. Language is
+  auto-detected from script plus dictionary-hit scoring, with a persisted
+  language picker for manual override; probable typos are underlined, the
+  status bar reports the typo count, and the formatting bar has a persisted
+  spell-check toggle. Code blocks, inline code, URLs and Markdown syntax are
+  excluded.
+- Clicking or right-clicking an underlined typo opens a suggestion popup with
+  replace, Ignore once and Add to dictionary actions; personal dictionary words
+  persist in QSettings.
+- Git-like local edit history per tab (`Ctrl+Shift+G`): snapshots are captured
+  automatically after typing pauses and on save, manual snapshots can be added,
+  revisions show `+added / −removed` line stats, and earlier versions can be
+  previewed and restored non-destructively from the history dialog. File-backed
+  history persists in the app data folder.
+- A **Recent** submenu in the title-bar menu listing recent documents with
+  per-file removal and a clear-all action.
+- Collapsible headings in the preview: headings with content show a chevron
+  that hides or reveals their section, including nested subsections, while
+  keeping collapse state during live edits.
+- Advanced find and replace in the Write pane (`Ctrl+F` / `Ctrl+H`) with match
+  case, whole word and regular-expression options, live match counts,
+  wrap-around previous/next navigation, replace current and replace all,
+  regex capture replacements, a title-bar menu entry and keyboard shortcuts.
+
+### Changed
+
+- Simplified the title-bar menu into Document, Export and Help groups: removed
+  Close tab, Find and replace, the theme switch and the Community section, and
+  moved community links to the bottom of the About dialog.
+- Kept the Write pane formatting bar fixed left-to-right in RTL documents; its
+  controls, order and horizontal scroll direction no longer mirror.
+- Moved the editor formatting and history controls from the separate window
+  toolbar row into a compact formatting bar at the top of the Write pane, giving
+  the document more vertical room; file actions remain in the title-bar menu
+  and their keyboard shortcuts.
+- Relicensed Eddora application code under the GNU General Public License,
+  version 3 or later (`GPL-3.0-or-later`), with a separate brand and trademark
+  policy in `TRADEMARK.md` covering the Eddora name, logo and visual identity.
+  Updated the README, About dialog notice, website, installer and AppStream
+  metadata, release workflow text and Product Hunt launch package for the
+  open-source positioning.
+
+### Fixed
+
+- The Write pane scroll area now includes its text padding in the content
+  height, so the last wrapped lines at the bottom of long documents can be
+  scrolled fully into view.
+- Menus and dialogs no longer leak mouse-wheel scrolling to the editor or
+  preview pane behind them.
+- PDF and HTML exports now fetch external `http`/`https` images and embed them
+  in the exported file instead of dropping them, with redirect, timeout and
+  response-size limits.
+
 ## [1.6.0] - 2026-12-20
 
 ### Added

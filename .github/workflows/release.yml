@@ -288,7 +288,8 @@ jobs:
 
             Calm Markdown editor shaped by Nordic clarity, with first-class RTL
             support, multi-tab sessions, offline Mermaid diagrams and code blocks
-            that always stay left-to-right.
+            that always stay left-to-right. Eddora application code is free
+            software under the GNU GPL v3.0 or later.
 
             ### Downloads
 
@@ -309,4 +310,4 @@ jobs:
             - macOS builds are ad-hoc signed and not notarized.
             - The Windows installer is not code-signed, so SmartScreen may show a warning.
 
-            Copyright © 2026 [Mimora Team](https://mimora.dev). All rights reserved.
+            Copyright (c) 2026 [Mimora Team](https://mimora.dev). Application code is licensed under [GPL-3.0-or-later](https://github.com/mimora-team/eddora/blob/main/LICENSE); brand assets are covered by [TRADEMARK.md](https://github.com/mimora-team/eddora/blob/main/TRADEMARK.md).

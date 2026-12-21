@@ -1,6 +1,6 @@
 # X / Twitter launch campaign
 
-**Prepared:** 2026-12-20 · **Target launch:** Tuesday, 2027-01-12 (live on Product Hunt at 12:01 AM PT)
+**Prepared:** 2026-12-20 · **Target launch:** Tuesday, 2027-01-26 (live on Product Hunt at 12:01 AM PT)
 **Accounts:** @MimoraDev (studio) and @r_amajd (maker) — both from the verified public profiles
 **Website link (with UTM):** `https://eddora.mimora.dev/?utm_source=x&utm_medium=social&utm_campaign=eddora_ph_2027_01`
 **Launch link placeholder:** `{{PRODUCT_HUNT_URL}}` — replace only after the Product Hunt page is scheduled/public or live.
@@ -15,12 +15,12 @@
 
 | When (PT) | Post | From | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Tue Jan 5, ~9:00 AM PT** | Pre-launch teaser | @MimoraDev + repost/quote from @r_amajd | Start curiosity one week out; link to website only. |
-| **Mon Jan 11, ~9:00 AM PT** | Launch announcement (“Tomorrow”) | @r_amajd (maker voice) + quote from @MimoraDev | Tell people the date; no launch link yet unless the scheduled page is public. |
-| **Tue Jan 12, ~6:00 AM PT / 9:00 AM ET** | Launch day post (“live today”) | @r_amajd + quote/repost from @MimoraDev | Drive to the Product Hunt page after the early-morning wave. (Update in real time if the page goes live cleanly at midnight PT.) |
-| **Tue Jan 12, ~11:00 AM PT** | Reply to own launch post | @r_amajd | Direct download link (website) and invitation to ask questions. |
-| **Tue Jan 12, ~2:00 PM PT or Wed Jan 13, ~8:00 AM PT** | RTL follow-up (with 15s clip) | @MimoraDev (studio voice) or @r_amajd | Highlight the feature people are most likely to share: RTL/LTR + LTR code. |
-| **Thu Jan 14 or Fri Jan 15, ~9:00 AM PT** | Thank-you + feedback request | @r_amajd, reposted by @MimoraDev | Close the loop, collect feedback, keep the conversation alive. |
+| **Tue Jan 19, ~9:00 AM PT** | Pre-launch teaser | @MimoraDev + repost/quote from @r_amajd | Start curiosity one week out; link to website only. |
+| **Mon Jan 25, ~9:00 AM PT** | Launch announcement (“Tomorrow”) | @r_amajd (maker voice) + quote from @MimoraDev | Tell people the date; no launch link yet unless the scheduled page is public. |
+| **Tue Jan 26, ~6:00 AM PT / 9:00 AM ET** | Launch day post (“live today”) | @r_amajd + quote/repost from @MimoraDev | Drive to the Product Hunt page after the early-morning wave. (Update in real time if the page goes live cleanly at midnight PT.) |
+| **Tue Jan 26, ~11:00 AM PT** | Reply to own launch post | @r_amajd | Direct download link (website) and invitation to ask questions. |
+| **Tue Jan 26, ~2:00 PM PT or Wed Jan 27, ~8:00 AM PT** | RTL follow-up (with 15s clip) | @MimoraDev (studio voice) or @r_amajd | Highlight the feature people are most likely to share: RTL/LTR + LTR code. |
+| **Thu Jan 28 or Fri Jan 29, ~9:00 AM PT** | Thank-you + feedback request | @r_amajd, reposted by @MimoraDev | Close the loop, collect feedback, keep the conversation alive. |
 
 If the team is small, schedule only the teaser and announcement ahead of time. Keep launch day and follow-ups manual so replies are human and timely.
 
@@ -28,7 +28,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 
 ## 2. The five posts (copy-ready)
 
-### Post 1 — Pre-launch teaser (T-7; Tue Jan 5, ~9:00 AM PT)
+### Post 1 — Pre-launch teaser (T-7; Tue Jan 19, ~9:00 AM PT)
 
 **Copy:**
 
@@ -36,7 +36,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 >
 > A calm desktop Markdown editor for RTL + LTR writing, offline Mermaid diagrams, and tabs that remember your drafts.
 >
-> Launching on Product Hunt Jan 12. https://eddora.mimora.dev/
+> Launching on Product Hunt Jan 26. https://eddora.mimora.dev/
 
 **Character count:** 262 raw / 259 with t.co weighting (limit 280).
 **Link:** `https://eddora.mimora.dev/?utm_source=x&utm_medium=social&utm_campaign=eddora_ph_2027_01&utm_content=teaser`
@@ -46,7 +46,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 
 ---
 
-### Post 2 — Launch announcement (T-1; Mon Jan 11, ~9:00 AM PT)
+### Post 2 — Launch announcement (T-1; Mon Jan 25, ~9:00 AM PT)
 
 **Copy:**
 
@@ -65,7 +65,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 
 ---
 
-### Post 3 — Launch day (Tue Jan 12, ~6:00 AM PT / 9:00 AM ET)
+### Post 3 — Launch day (Tue Jan 26, ~6:00 AM PT / 9:00 AM ET)
 
 **Copy:**
 
@@ -92,7 +92,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 
 ---
 
-### Post 4 — Follow-up: RTL support (Jan 12 afternoon PT or Jan 13 morning PT)
+### Post 4 — Follow-up: RTL support (Jan 26 afternoon PT or Jan 27 morning PT)
 
 **Copy:**
 
@@ -110,7 +110,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 
 ---
 
-### Post 5 — Post-launch thank-you and feedback request (Jan 14–15, ~9:00 AM PT)
+### Post 5 — Post-launch thank-you and feedback request (Jan 28–29, ~9:00 AM PT)
 
 **Copy:**
 
@@ -139,7 +139,7 @@ If the team is small, schedule only the teaser and announcement ahead of time. K
 | RTL follow-up | 15 s screen clip preferred; fallback `04-direction-control.png` | “Eddora dark theme showing an English document with its editor pane switched to RTL, while the preview shows the same document left-aligned in LTR.” |
 | Thank-you | `visuals/assets/gallery/07-offline-mimora.png` | “Eddora light theme in Write mode with a clean Markdown document, and a footer reading ‘A product of Mimora’ beside the Mimora wordmark.” |
 
-Full-size raw screenshots in `docs/screenshots/` can be posted natively when a single screenshot suits the post better: `dark-rtl.png`, `light-ltr.png`, `light-mermaid.png`. The refreshed `dark-menu-rtl.png` and `light-about.png` now show released v1.6.0 UI as well, but the writing-focused cards are usually the stronger social attachments.
+Full-size raw screenshots in `docs/screenshots/` can be posted natively when a single screenshot suits the post better: `dark-rtl.png`, `light-ltr.png`, `light-mermaid.png`. The refreshed `dark-menu-rtl.png` and `light-about.png` now show released v1.7.0 UI as well, but the writing-focused cards are usually the stronger social attachments.
 
 ---
 
