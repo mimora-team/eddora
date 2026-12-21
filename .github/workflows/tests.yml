@@ -70,6 +70,9 @@ jobs:
             export QT_QPA_PLATFORM=offscreen
           elif [[ "${{ matrix.platform }}" == "macos" ]]; then
             args+=(-DCMAKE_OSX_ARCHITECTURES=x86_64)
+            # The headless runner's NSSpellServer can time out; test the
+            # deterministic bundled dictionaries instead.
+            export EDDORA_FORCE_BUILTIN_SPELL=1
           fi
           cmake "${args[@]}"
           cmake --build build --parallel

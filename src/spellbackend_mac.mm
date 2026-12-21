@@ -33,43 +33,18 @@ NSSpellChecker *sharedChecker()
     return [NSSpellChecker sharedSpellChecker];
 }
 
-bool nativeSpellServiceUsable()
-{
-    static const bool usable = []() {
-        NSSpellChecker *checker = sharedChecker();
-        if (!checker)
-            return false;
-        // A headless session can fail to reach NSSpellServer; the service then
-        // times out and reports no misspelling for every word. Probe with a
-        // word no dictionary accepts so SpellChecker can fall back to the
-        // bundled dictionaries instead of treating every typo as correct.
-        NSString *probe = @"zzqxjvzzq";
-        NSInteger wordCount = 0;
-        const NSRange range = [checker checkSpellingOfString:probe
-                                                  startingAt:0
-                                                    language:@"en"
-                                                        wrap:NO
-                                      inSpellDocumentWithTag:0
-                                                   wordCount:&wordCount];
-        return range.location != NSNotFound && range.length > 0;
-    }();
-    return usable;
-}
-
 } // namespace
 
 namespace SpellNative {
 
 bool available()
 {
-    return sharedChecker() != nil && nativeSpellServiceUsable();
+    return sharedChecker() != nil;
 }
 
 QVector<SpellLanguageInfo> languages()
 {
     QVector<SpellLanguageInfo> result;
-    if (!nativeSpellServiceUsable())
-        return result;
     NSArray<NSString *> *available = [sharedChecker() availableLanguages];
     for (NSString *tag in available) {
         const QString languageTag = fromNSString(tag);
@@ -83,8 +58,6 @@ bool check(const QString &word, const QString &tag)
 {
     if (word.isEmpty())
         return true;
-    if (!nativeSpellServiceUsable())
-        return false;
     NSString *nsWord = toNSString(word);
     NSString *nsLanguage = toNSString(tag);
     NSInteger wordCount = 0;
@@ -101,8 +74,6 @@ QStringList suggest(const QString &word, const QString &tag, int limit)
 {
     QStringList result;
     if (word.isEmpty() || limit <= 0)
-        return result;
-    if (!nativeSpellServiceUsable())
         return result;
     NSString *nsWord = toNSString(word);
     NSString *nsLanguage = toNSString(tag);
