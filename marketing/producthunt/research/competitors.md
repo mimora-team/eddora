@@ -51,7 +51,7 @@ Other editors (Ulysses, Bear, Craft, Left, StackEdit, Notable, Logseq) are adjac
 
 - **Wins on:** free/open-source WYSIWYG editing and a large GitHub community; feature-rich Typora alternative.
 - **Leaves open:** RTL/mixed-direction authoring as a first-class design concern; a native Qt/QML desktop implementation rather than Electron (secondary technical point only); tabbed sessions with draft restore.
-- **Eddora contrast:** Do **not** position against MarkText as an “open-source alternative” while Eddora’s licence is proprietary. When the launch copy is licence-safe, compare on experience: calm interface, bidirectional writing, offline diagrams, tabs. If Mimora later adopts an OSI licence, MarkText becomes a direct open-source comparison set.
+- **Eddora contrast:** Both are free and open source, so compare on experience and licence style: MarkText is MIT-licensed WYSIWYG on Electron; Eddora is GPL-3.0-or-later with a split source+preview view, bidirectional writing, offline diagrams and tabbed sessions. Respect both choices and avoid calling either one “better” without context.
 
 ### Zettlr
 
@@ -103,7 +103,7 @@ Other editors (Ulysses, Bear, Craft, Left, StackEdit, Notable, Logseq) are adjac
 **What Eddora is not:**
 
 - Not a replacement for Obsidian’s vault/plugins, Zettlr’s citation/Pandoc workbench, Joplin’s sync, or Typora’s WYSIWYG approach.
-- Not an open-source project under the current licence (see `research/product-audit.md`, Gate 1).
+- Free and open source under GPL-3.0-or-later (application code; brand assets remain under `TRADEMARK.md`); v1.7.0, planned for 5 January 2027, will ship the licence before open-source claims are used publicly.
 - Not a “best editor for everyone” product. It earns a clear place with people whose writing crosses direction boundaries or who value a quiet split-pane desktop workflow.
 
 ---
@@ -115,8 +115,8 @@ Before publishing any copy, ask:
 1. Does it say **what Eddora is** in the first line (desktop Markdown editor)?
 2. Does it name **one concrete difference** (bidirectional editing + LTR code, offline diagrams, calm split view)?
 3. Could the same sentence be pasted onto Obsidian’s, Typora’s or MarkText’s website? If yes, rewrite it.
-4. Is every feature claim traceable to v1.6.0 (`research/product-audit.md`)?
-5. Does it avoid “open source” unless Gate 1 is resolved?
+4. Is every feature claim traceable to v1.7.0 (`research/product-audit.md`)?
+5. Does it describe the licence accurately — GPL-3.0-or-later for code, separate brand assets — and only after the GPL-licensed release is published?
 
 ---
 

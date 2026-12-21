@@ -34,7 +34,7 @@ Mimora Team is an independent software engineering studio guided by a simple ide
 | What should the audience see first? | Eddora’s name, icon, tagline and the writing experience. |
 | Where does Mimora appear? | Gallery card 7, gallery header microline, maker comment, video end card, About window, website footer, copyright and press boilerplate. |
 | Is Eddora a Mimora service or client project? | No. It is a product made by the studio. Present it as “a product of Mimora Team”, not as a consulting engagement. |
-| Is Mimora open source? | Not a relevant claim here. Do not describe Mimora or Eddora as open source under the current licence. |
+| Is Mimora open source? | Do not make open-source claims about the Mimora studio itself. Eddora’s application code is GPL-3.0-or-later, while the Eddora name, logo and visual identity remain Mimora Team brand assets covered by `TRADEMARK.md` (never imply the brand assets are GPL-licensed). |
 
 **One-line relationship statement**
 
@@ -106,7 +106,7 @@ Mimora Team is an independent software engineering studio. “Wisdom meets engin
 
 ### Copyright line
 
-© 2026 Mimora Team. All rights reserved. Eddora is a product of Mimora Team (https://mimora.dev).
+© 2026 Mimora Team. Application code licensed under GPL-3.0-or-later; Eddora brand assets covered by TRADEMARK.md. Eddora is a product of Mimora Team (https://mimora.dev).
 
 ---
 

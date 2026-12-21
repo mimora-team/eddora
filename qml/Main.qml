@@ -1591,7 +1591,7 @@ Window {
 
                     Text {
                         width: parent.width
-                        text: "Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0). Spell checking uses the public-domain english-words list and the Hunspell Arabic dictionary (GPL-2.0 / LGPL-2.1 / MPL-1.1)."
+                        text: "Eddora is free software under the GNU GPL v3.0 or later. Icons by Lucide (ISC). Vazirmatn, Cormorant Garamond and JetBrains Mono are bundled under the SIL Open Font License. Mermaid diagrams render with beautiful-mermaid (MIT) and ELK (EPL-2.0). Spell checking uses the public-domain english-words list and the Hunspell Arabic dictionary (GPL-2.0 / LGPL-2.1 / MPL-1.1)."
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignLeft
                         LayoutMirroring.enabled: false

@@ -1,6 +1,6 @@
 # Reddit campaign
 
-**Prepared:** 2026-12-20 · **Launch:** 2027-01-12
+**Prepared:** 2026-12-20 · **Launch:** 2027-01-26
 **Critical note on rule checks:** Reddit blocked automated access from the research environment on 2026-12-20, so the current rule pages could not be retrieved programmatically. **Open each subreddit’s rules/sidebar and wiki in a browser before posting.** The guidance below reflects how these communities generally treat maker posts and flags where rules commonly vary; it is not a substitute for reading the live rules. If a subreddit does not allow self-promotion, do not post — ask the moderators via modmail first, or skip it.
 
 **Universal rules for this campaign**
@@ -10,7 +10,7 @@
 - No vote requests, no “support us”, no referral/reward schemes, no alt accounts, no comment farming.
 - Prefer a real discussion question over a product link. If a subreddit bans links in promotional posts, leave the link out of the post and let people ask.
 - Read the rules on flair, account age/karma minimums, weekly promo threads and title formats. Some subreddits auto-remove first-time promoter posts.
-- Do not claim Eddora is open source while the licence is “All rights reserved”. Open-source-only communities are **conditional** (Gate 1 in [`../research/product-audit.md`](../research/product-audit.md)).
+- Eddora application code is GPL-3.0-or-later with brand assets under `TRADEMARK.md`; do not claim the licence in public posts until the GPL-licensed release (next tag after v1.7.0) is published. Open-source-only communities are eligible only once that release is live and their rules allow it.
 
 ---
 
@@ -23,8 +23,8 @@
 | [r/software](https://www.reddit.com/r/software/) | General software discovery audience across Windows/macOS/Linux. | Strictly moderated. Check rules on self-promotion, “I made this” posts, monthly/weekly promo threads and title formats. Some periods require prior participation. | Ask mods whether a maker feedback post is welcome; if allowed, adapt the SideProject post with a plain title and no hype. | Medium |
 | [r/technicalwriting](https://www.reddit.com/r/technicalwriting/) | Technical writers deal with RTL documentation, code samples and Markdown pipelines — a strong fit for the real problem Eddora solves. | Likely restricts promotional posts; check rules and weekly threads. Do not drop a link on a first visit. | Participate for 1–2 weeks, then post a discussion question about RTL docs/code samples. Only share Eddora if asked or if mods approve. | Medium (relationship-first) |
 | [r/macapps](https://www.reddit.com/r/macapps/) | macOS users looking for focused desktop apps; Eddora ships arm64 and x64 DMGs. | Check rules on developer self-promotion, flair (“Developer”, “Free”), and disclosure. Some macOS subs require the app to be Mac-first or have a clear Mac feature. | Only post if the macOS build is tested and you disclose the ad-hoc/not-notarized status. Use a macOS-specific screenshot; do not hide the Gatekeeper prompt. | Medium–Low |
-| [r/opensource](https://www.reddit.com/r/opensource/) | Open-source enthusiasts who value source, licence and transparency. | **Conditional:** only relevant after an OSI licence is published. Posting a proprietary app here will be removed and can damage trust. Check rules on self-promo and launch posts. | Do **not** post until Gate 1 is resolved. Then use the conditional draft below. | Conditional |
-| [r/coolgithubprojects](https://www.reddit.com/r/coolgithubprojects/) | Discovery for interesting GitHub repositories. | **Conditional:** community expects open source; check rules on self-promotion and repository licences. | Do not post while Eddora is proprietary. After Gate 1, share the repo with the conditional draft adapted to repo focus. | Conditional |
+| [r/opensource](https://www.reddit.com/r/opensource/) | Open-source enthusiasts who value source, licence and transparency. | **Eligible once the GPL-licensed release is live.** Check rules on self-promo and launch posts; do not post before the GPL release is published. | After the GPL release, use the open-source draft below adapted to the community and link the repo/licence. | Conditional on GPL release |
+| [r/coolgithubprojects](https://www.reddit.com/r/coolgithubprojects/) | Discovery for interesting GitHub repositories. | **Eligible once the GPL-licensed release is live.** Check rules on self-promotion and repository licences. | After the GPL release, share the repo with the open-source draft adapted to repo focus. | Conditional on GPL release |
 
 **Communities to skip for launch**
 
@@ -66,7 +66,7 @@
 
 > Hi r/SideProject,
 >
-> I'm Reza, a maker at Mimora Team, an independent software studio. I've just released Eddora 1.6.0, a desktop Markdown editor for Windows, macOS and Linux.
+> I'm Reza, a maker at Mimora Team, an independent software studio. I've just released Eddora 1.7.0, a desktop Markdown editor for Windows, macOS and Linux.
 >
 > **What it is:** a focused split-view Markdown editor. Markdown source stays visible on one side; the rendered page is on the other. It is free to download and works completely offline — no account, no telemetry.
 >
@@ -77,7 +77,7 @@
 >
 > **What it isn't:** a vault, plugin platform or cloud sync app. It's deliberately a small editor for local Markdown files.
 >
-> **Honest caveats:** it's not open source under the current licence (the repo is public, licence is all rights reserved — I'm not going to call it open source when it isn't); Windows/macOS builds aren't code-signed/notarized yet, so you may see a SmartScreen/Gatekeeper prompt; Linux Flatpak is the smoothest install.
+> **Honest caveats:** Eddora’s application code is free software under GPL-3.0-or-later, with Eddora’s brand assets covered by a separate Mimora Team trademark policy; Windows/macOS builds aren’t code-signed/notarized yet, so you may see a SmartScreen/Gatekeeper prompt; Linux Flatpak is the smoothest install. (Only use this line once the GPL-licensed release is live.)
 >
 > Downloads and details: https://eddora.mimora.dev/  
 > GitHub (issues/Discussions are open): https://github.com/mimora-team/eddora
@@ -111,15 +111,15 @@
 
 ---
 
-## 5. Draft 4 — conditional open-source post (ONLY after Gate 1 is resolved)
+## 5. Draft 4 - open-source post (eligible once the GPL-licensed release is live; verify community rules)
 
-Use only after an OSI-approved licence is published and GitHub detects it.
+Use only after the GPL-licensed release (next tag after v1.7.0) is published and GitHub detects the GPL-3.0-or-later licence; check the subreddit rules first.
 
-**Title:** Eddora – a calm desktop Markdown editor for RTL/LTR writing (now open source under [LICENCE])
+**Title:** Eddora – a calm desktop Markdown editor for RTL/LTR writing (now open source under GPL-3.0-or-later)
 
 **Body (r/opensource; adapt for r/coolgithubprojects):**
 
-> Hi all — I'm Reza, maker of Eddora at Mimora Team. Eddora is a desktop Markdown editor for Windows, macOS and Linux, and it is now open source under [LICENCE NAME].
+> Hi all — I'm Reza, maker of Eddora at Mimora Team. Eddora is a desktop Markdown editor for Windows, macOS and Linux, and its application code is now open source under the GNU GPL v3.0 or later (brand assets remain Mimora Team trademarks under TRADEMARK.md).
 >
 > A few things it does:
 > - split Markdown source + live preview
@@ -133,7 +133,7 @@ Use only after an OSI-approved licence is published and GitHub detects it.
 >
 > It's a small, focused editor — not a PKM/vault system. Issues and ideas are welcome. If you try it, I'd love feedback on the RTL/LTR workflow and the codebase structure. What would you want to see next in a Markdown editor like this?
 
-**Before posting:** confirm the repository has the OSI licence file and GitHub detects it. Do not post this draft while the current “All rights reserved” licence is in effect.
+**Before posting:** confirm the GPL-licensed release is published and GitHub detects GPL-3.0-or-later, read the subreddit rules, and keep the brand-asset carve-out clear (code is GPL; name/logo/visual identity remain Mimora Team trademarks). Do not post before the GPL-licensed release is live.
 
 ---
 

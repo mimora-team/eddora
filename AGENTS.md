@@ -240,7 +240,7 @@ aligned with it.
   in the about dialog, README, package metadata, installers, website footer
   and `LICENSE`. Use only official Mimora assets from
   https://github.com/mimora-team/website (never redraw or stretch them), and
-  preserve the third-party license notices listed in `LICENSE`.
+  preserve the third-party license notices listed in README.md. Eddora application code is free software under GPL-3.0-or-later (`LICENSE`); the Eddora name, logo, icons and visual identity are brand assets covered by `TRADEMARK.md`.
 - Logo: the serif **E** crossed by a quill inside a rounded square. Use the
   bundled `eddora-icon-dark` / `eddora-icon-light` assets (and monochrome mark
   where a neutral glyph is needed); do not draw an unrelated book icon or use
@@ -537,6 +537,9 @@ Implementation guardrails:
 
 ## Eddora deviations from shared defaults
 
-- None. Eddora follows the shared baseline; the sections above record the
-  product-specific implementation. Add an entry here if a later product
-  decision adapts or omits a strong default, with the reason.
+- Eddora application code is licensed under **GPL-3.0-or-later** (see
+  `LICENSE`) instead of the shared baseline's default proprietary notice,
+  while the Eddora name, logo, icons and visual identity remain Mimora Team
+  brand assets governed by `TRADEMARK.md`. This supports open-source
+  distribution and community contributions; Mimora Team remains the copyright
+  holder and brand owner.
