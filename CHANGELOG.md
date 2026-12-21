@@ -7,6 +7,15 @@ and Eddora uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-21
+
+### Fixed
+
+- Updated the spell-check integration test to use an unambiguous misspelling
+  (`recieve`) instead of `tset`, which some native dictionaries accept as a
+  valid word. The release test suite now passes on macOS and packaging can
+  complete; application behavior is unchanged from 1.7.0.
+
 ## [1.7.0] - 2026-12-21
 
 ### Added

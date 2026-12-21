@@ -47,6 +47,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.7.1" date="2026-12-21">
+      <description>
+        <p>Maintenance release that makes the spell-check test independent of native dictionary coverage so release packaging completes on macOS. Application behavior and landing-page content are unchanged from 1.7.0.</p>
+      </description>
+    </release>
     <release version="1.7.0" date="2026-12-21">
       <description>
         <p>Open-source GPL-3.0-or-later release with native spell checking and suggestions, local edit history per tab, advanced find and replace, collapsible preview headings, a streamlined title-bar menu with recent documents, and expanded landing-page documentation.</p>
