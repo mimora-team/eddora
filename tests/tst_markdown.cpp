@@ -1104,32 +1104,37 @@ private slots:
         QVERIFY(checker.isCorrect(QStringLiteral("Markdown")));
         QVERIFY(checker.isCorrect(QStringLiteral("don't")));
         QVERIFY(checker.isCorrect(QStringLiteral("Eddora")));
-        QVERIFY(!checker.isCorrect(QStringLiteral("tset")));
+        // Use a misspelling that is not a valid word in another Latin-script
+        // dictionary: native macOS spell services check all auto-detected
+        // language candidates, and a short typo like "tset" is valid in some.
+        const QString misspelled = QStringLiteral("recieve");
+        QVERIFY(!checker.isCorrect(misspelled));
         QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
 
         const QString sample =
-            QStringLiteral("A tset in `tset` and [link](https://tset.example) and قلم.");
-        const int codeStart = sample.indexOf(QStringLiteral("`tset`")) + 1;
-        const int linkStart = sample.indexOf(QStringLiteral("https://tset.example"));
-        const int linkLength = int(QStringLiteral("https://tset.example").size());
+            QStringLiteral("A %1 in `%1` and [link](https://%1.example) and قلم.").arg(misspelled);
+        const int codeStart = sample.indexOf(QStringLiteral("`%1`").arg(misspelled)) + 1;
+        const QString linkText = QStringLiteral("https://%1.example").arg(misspelled);
+        const int linkStart = sample.indexOf(linkText);
+        const int linkLength = int(linkText.size());
         const QVector<SpellChecker::Issue> issues = checker.findIssues(
             sample, 0, -1,
-            { { codeStart, codeStart + 4 },
+            { { codeStart, codeStart + int(misspelled.size()) },
               { linkStart, linkStart + linkLength } });
         QStringList issueWords;
         for (const SpellChecker::Issue &issue : issues)
             issueWords.append(issue.word);
         QVERIFY2(issues.size() == 1, qPrintable(issueWords.join(QStringLiteral(","))));
-        QCOMPARE(issues.first().word, QStringLiteral("tset"));
+        QCOMPARE(issues.first().word, misspelled);
 
         QTextDocument document;
         MarkdownHighlighter highlighter(&document);
         document.setPlainText(QStringLiteral(
             "# Good heading\n\n"
-            "A tset with `wrongg` and [link](https://exmple.com/bad) and **boldd**.\n\n"
+            "A %1 with `wrongg` and [link](https://exmple.com/bad) and **boldd**.\n\n"
             "```js\n"
             "const wrongg = 1;\n"
-            "```\n"));
+            "```\n").arg(misspelled));
         highlighter.rehighlight();
         QCOMPARE(highlighter.spellingIssueCount(), 2);
 
@@ -1141,7 +1146,7 @@ private slots:
         QCOMPARE(SpellChecker::languageName(QStringLiteral("auto")),
                  QStringLiteral("Detect automatically"));
         QVERIFY(!checker.languageForWord(QStringLiteral("hello")).isEmpty());
-        QVERIFY(!checker.suggestions(QStringLiteral("tset"), 5).isEmpty());
+        QVERIFY(!checker.suggestions(misspelled, 5).isEmpty());
         checker.setPreferredLanguage(QStringLiteral("ar"));
         QVERIFY(checker.isCorrect(QStringLiteral("كتاب")));
         checker.setPreferredLanguage(QStringLiteral("auto"));
