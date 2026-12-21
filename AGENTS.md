@@ -464,7 +464,9 @@ Implementation guardrails:
   spell-check and language popups, and clicking/right-clicking a flagged word
   opens suggestions with Ignore once and Add to dictionary (personal words
   persist in QSettings `spellPersonalWords`). The bundled sample documents
-  must stay free of spelling flags.
+  must stay free of spelling flags. Set `EDDORA_FORCE_BUILTIN_SPELL=1` to skip
+  native OS spell services and use the bundled dictionaries; the macOS CI test
+  job sets it because `NSSpellServer` can time out on headless runners.
 - Edit history lives in `DocumentController`: per-tab bounded snapshots,
   debounced auto snapshots after edits, save/open/initial/restore snapshots,
   line diff stats via LCS, non-destructive restore (`restoreHistoryRevision`

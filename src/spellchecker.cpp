@@ -156,7 +156,11 @@ const LanguagePool &languagePool()
 {
     static const LanguagePool pool = []() {
         LanguagePool result;
-        const QVector<SpellLanguageInfo> native = SpellNative::languages();
+        const QString forceBuiltin = qEnvironmentVariable("EDDORA_FORCE_BUILTIN_SPELL").trimmed().toLower();
+        const bool skipNative = forceBuiltin == QLatin1String("1")
+                                || forceBuiltin == QLatin1String("true");
+        const QVector<SpellLanguageInfo> native =
+            skipNative ? QVector<SpellLanguageInfo>() : SpellNative::languages();
         for (const SpellLanguageInfo &language : native) {
             const QString lower = language.tag.toLower();
             if (lower.isEmpty() || result.nativeTags.contains(lower))
