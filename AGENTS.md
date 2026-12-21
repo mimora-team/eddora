@@ -165,6 +165,9 @@ git push origin dev main --tags
 ```
 
 - Create the annotated tag on the release merge commit on `main`.
+- Do not tag or publish a release until the `Tests` workflow is green on `dev`;
+  `release.yml` also calls that workflow and waits for every platform test to
+  pass before packaging or publishing.
 - Never rewrite published history or force-push `main`.
 - If `origin` is unavailable, stop after creating local commits and report that
   nothing could be pushed.
@@ -352,7 +355,8 @@ packaging/linux/          dev.mimora.eddora.desktop + launcher PNG for AppImage
 packaging/flatpak/        dev.mimora.eddora.metainfo.xml for AppStream
 dev.mimora.eddora.yml     Flatpak manifest on org.kde.Sdk//6.9
 site/                     Static landing page for https://eddora.mimora.dev
-.github/workflows/        release.yml (tag packaging), release-retry.yml, pages.yml and pages-retry.yml
+.github/workflows/        tests.yml (dev/PR/release tests), release.yml (tag packaging),
+                          release-retry.yml, pages.yml and pages-retry.yml
 docs/mimora-agents-template.md  Shared Mimora Team app AGENTS.md baseline
 docs/screenshots/         Curated release screenshots
 docs/landing-preview/     Desktop and mobile preview captures of site/
@@ -501,6 +505,10 @@ Implementation guardrails:
 
 ## Release automation and landing page
 
+- `.github/workflows/tests.yml` runs the Qt Test suite on Linux, Windows and
+  macOS on pushes to `dev`, pull requests and manual dispatch. `release.yml`
+  calls it as the `tests` job; every packaging job needs that job and the
+  publish job waits for both, so a failing platform test blocks a release.
 - `.github/workflows/release.yml` runs on `v*` tags (and manual dispatch) and
   publishes the Windows installer (`Eddora-<version>-windows-x64-setup.exe`),
   macOS arm64/x64 DMGs, Linux AppImage and Flatpak bundle plus
