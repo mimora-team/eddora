@@ -1,13 +1,13 @@
 ; Inno Setup installer for Eddora (Mimora Team)
 ; Build with:
-;   ISCC.exe /DAppVersion=1.7.1 /DStageDir=<abs stage> /DOutputDir=<abs dist> ^
+;   ISCC.exe /DAppVersion=1.7.2 /DStageDir=<abs stage> /DOutputDir=<abs dist> ^
 ;            /DIconPath=<abs eddora.ico> /DLicensePath=<abs LICENSE> packaging\windows\eddora.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.7.1"
+  #define AppVersion "1.7.2"
 #endif
 #ifndef VersionInfoVersion
-  #define VersionInfoVersion "1.7.1.0"
+  #define VersionInfoVersion "1.7.2.0"
 #endif
 #ifndef StageDir
   #define StageDir "..\..\build\stage"
