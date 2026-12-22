@@ -1,7 +1,7 @@
 {
   "name": "Eddora — A Thoughtful Markdown Editor",
   "short_name": "Eddora",
-  "description": "Write your own saga with Eddora, a focused open-source offline desktop Markdown editor with live preview, Mermaid diagrams, spell checking, find and replace, local edit history, and RTL and LTR support.",
+  "description": "Write your own saga with Eddora, a focused open-source desktop Markdown editor with live preview, diagrams, spell checking, document history, PDF and HTML export, and RTL and LTR support.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#071B2D",
