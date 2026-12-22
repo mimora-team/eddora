@@ -1361,6 +1361,11 @@ html[data-theme="light"] .section-offline {
   line-height: 1.75;
 }
 
+.download-aside .release-lead strong {
+  color: var(--heading);
+  font-weight: 600;
+}
+
 .download-aside .release-line {
   margin-bottom: 0;
   color: var(--faint);

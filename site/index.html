@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eddora — A Thoughtful Markdown Editor</title>
-  <meta name="description" content="Write your own saga with Eddora, a focused open-source desktop Markdown editor with live preview, diagrams, spell checking, edit history, PDF and HTML export, and RTL and LTR support.">
+  <meta name="description" content="Write your own saga with Eddora, a focused open-source desktop Markdown editor with live preview, diagrams, spell checking, document history, PDF and HTML export, and RTL and LTR support.">
   <meta name="author" content="Mimora Team">
   <meta name="theme-color" content="#071B2D">
   <link rel="canonical" href="https://eddora.mimora.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Eddora">
   <meta property="og:title" content="Eddora — Write your own saga.">
-  <meta property="og:description" content="A thoughtful open-source desktop Markdown editor with live preview, Mermaid diagrams, spell checking, find and replace, local edit history, and RTL and LTR support on Windows, macOS, and Linux.">
+  <meta property="og:description" content="A thoughtful open-source desktop Markdown editor with live preview, Mermaid diagrams, spell checking, find and replace, document history, and RTL and LTR support on Windows, macOS, and Linux.">
   <meta property="og:url" content="https://eddora.mimora.dev/">
   <meta property="og:image" content="https://eddora.mimora.dev/assets/og-image.png?v=20261220c">
   <meta property="og:image:width" content="1200">
@@ -19,16 +19,16 @@
   <meta property="og:image:alt" content="Eddora — Write your own saga. A thoughtful desktop Markdown editor shown in its dark theme with the editor and rendered preview side by side.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Eddora — A Thoughtful Markdown Editor">
-  <meta name="twitter:description" content="Write your own saga with a focused open-source desktop Markdown editor: live preview, Mermaid diagrams, spell checking, find and replace, local edit history, PDF and HTML export, and RTL and LTR support.">
+  <meta name="twitter:description" content="Write your own saga with a focused open-source desktop Markdown editor: live preview, Mermaid diagrams, spell checking, find and replace, document history, PDF and HTML export, and RTL and LTR support.">
   <meta name="twitter:image" content="https://eddora.mimora.dev/assets/og-image.png?v=20261220c">
   <meta name="twitter:image:alt" content="Eddora — Write your own saga. A thoughtful desktop Markdown editor shown in its dark theme.">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest?v=20261221d">
+  <link rel="manifest" href="site.webmanifest?v=20261222a">
   <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=20261221d">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261222a">
   <script>
     (() => {
       const root = document.documentElement;
@@ -116,9 +116,9 @@
           <p class="hero-subtitle">A thoughtful space for writing, editing, and exploring ideas.</p>
           <p class="lede">
             Eddora is a focused desktop Markdown editor that brings writing and reading together.
-            Watch your words take shape in a live rendered preview, write comfortably in either
-            direction, and pick up exactly where you left off — with your tabs, drafts, and edit
-            history close at hand.
+            Shape your document in a live preview, write comfortably in either direction, and
+            keep your words on your own computer — offline, without an account, and ready to
+            export as PDF or HTML.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#download">
@@ -139,6 +139,7 @@
             <li>Works completely offline</li>
             <li>Light and dark themes</li>
             <li>Right-to-left and left-to-right support</li>
+            <li>PDF and HTML export</li>
             <li>Open source (GPL-3.0-or-later)</li>
           </ul>
         </div>
@@ -168,19 +169,17 @@
           <div class="experience-copy">
             <p>
               Eddora keeps the writing in front of you. Markdown markers stay visible while
-              headings, emphasis, links, and code blocks take on their shape in place. The
-              formatting bar sits right above the Write pane, so the tools you reach for are
-              always close at hand.
+              headings, emphasis, links, and code blocks take their shape in place, and the
+              formatting bar sits right above the Write pane so the tools you need are always
+              within reach.
             </p>
             <ul class="check-list">
               <li>Live Markdown styling as you type</li>
-              <li>Formatting bar for headings, bold, italic, links, lists, tables, quotes, and code</li>
-              <li>Bullet, numbered, and task lists that continue on Enter</li>
-              <li>Readable, syntax-highlighted code blocks</li>
+              <li>Formatting bar for headings, emphasis, links, lists, tables, quotes, and code</li>
+              <li>Lists that continue naturally as you write</li>
+              <li>Readable code blocks with one-click copying</li>
               <li>Undo and redo with familiar shortcuts</li>
               <li>Adjustable text size and optional line wrapping</li>
-              <li>Comfortable typography for long writing sessions</li>
-              <li>Markdown markers stay visible while you write</li>
             </ul>
           </div>
         </div>
@@ -205,7 +204,7 @@
           <h2 id="modes-title">Three ways to work <span class="title-accent">with your document.</span></h2>
           <p>
             Move between a focused editor, a side-by-side workspace, and a calm reading view.
-            Eddora adapts to what you need in the moment.
+            Each mode keeps the same document close at hand.
           </p>
         </div>
 
@@ -222,9 +221,9 @@
             <span class="mode-card-label">Split</span>
             <h3>See both sides</h3>
             <p>
-              Your source and rendered document together. The live preview updates as you type,
-              scroll sync keeps both panes aligned, and a draggable splitter lets either side
-              take the lead.
+              Your Markdown source and rendered document together. The live preview updates as
+              you type, scroll sync keeps both panes aligned, and a draggable splitter lets
+              either side take the lead.
             </p>
           </article>
           <article class="mode-card">
@@ -264,22 +263,22 @@
           <li>
             <span class="cap-num">01</span>
             <h3>Mermaid diagrams</h3>
-            <p>Turn fenced Mermaid blocks into crisp flowcharts, sequence diagrams, and more — directly inside your document, even offline.</p>
+            <p>Turn fenced Mermaid blocks into flowcharts, sequence diagrams, and more — directly inside your document, even offline.</p>
           </li>
           <li>
             <span class="cap-num">02</span>
             <h3>Tables</h3>
-            <p>Write GFM tables that render with clear headers, aligned columns, and comfortable spacing.</p>
+            <p>Add tables with clear headers and aligned columns that stay easy to read.</p>
           </li>
           <li>
             <span class="cap-num">03</span>
             <h3>Task lists</h3>
-            <p>Keep track of what is done with interactive checkboxes that update the Markdown source when clicked.</p>
+            <p>Track what is done with checkboxes you can click right in the preview; the Markdown updates to match.</p>
           </li>
           <li>
             <span class="cap-num">04</span>
             <h3>Nested blockquotes</h3>
-            <p>Set text apart with blockquotes that nest naturally and keep their own writing direction.</p>
+            <p>Set text apart with blockquotes that nest naturally and follow their own writing direction.</p>
           </li>
           <li>
             <span class="cap-num">05</span>
@@ -288,8 +287,18 @@
           </li>
           <li>
             <span class="cap-num">06</span>
-            <h3>Syntax-highlighted code blocks</h3>
+            <h3>Code blocks</h3>
             <p>Readable code with language labels, comfortable spacing, and one-click copying.</p>
+          </li>
+          <li>
+            <span class="cap-num">07</span>
+            <h3>PDF export</h3>
+            <p>Turn your document into a clean A4 PDF for printing or sharing, with formatting and diagrams preserved.</p>
+          </li>
+          <li>
+            <span class="cap-num">08</span>
+            <h3>Self-contained HTML</h3>
+            <p>Save one HTML file with styling, images, and diagrams embedded, ready to open in any browser or publish on the web.</p>
           </li>
         </ol>
 
@@ -318,24 +327,24 @@
 
           <ul class="direction-points">
             <li>
-              <h3>Multi-tab editing</h3>
-              <p>Keep several documents open in a calm tab strip. Each tab remembers its own file, unsaved changes, and writing direction.</p>
+              <h3>Several documents at once</h3>
+              <p>Keep your work in separate tabs, each remembering its own file, unsaved changes, and writing direction.</p>
             </li>
             <li>
-              <h3>Session restore</h3>
-              <p>Reopen Eddora and find your previous tabs waiting, including unsaved drafts; saved files load their latest content.</p>
+              <h3>Reopen where you left off</h3>
+              <p>Your previous tabs are waiting when you return, including unsaved drafts. Saved files open with their latest content.</p>
             </li>
             <li>
               <h3>Recent documents</h3>
               <p>Jump back to recent files from a tidy submenu, with per-file removal and a clear-all option.</p>
             </li>
             <li>
-              <h3>Local edit history</h3>
-              <p>Eddora quietly saves snapshots as you write and when you save, with manual snapshots whenever you want to mark a moment.</p>
+              <h3>Document history</h3>
+              <p>Eddora saves versions as you write and when you save, and you can add a snapshot whenever you want to mark a moment.</p>
             </li>
             <li>
-              <h3>Revision preview</h3>
-              <p>Browse earlier revisions with added and removed line counts, then preview any snapshot before restoring it.</p>
+              <h3>See what changed</h3>
+              <p>Compare revisions to see what was added or removed, then preview any version before restoring it.</p>
             </li>
             <li>
               <h3>Restore without worry</h3>
@@ -362,13 +371,14 @@
       <div class="wrap">
         <div class="section-heading section-heading--split">
           <div>
-            <p class="section-kicker"><span class="section-num">05</span> Write with confidence</p>
-            <h2 id="confidence-title">A second pair of eyes, <span class="title-accent">close at hand.</span></h2>
+            <p class="section-kicker"><span class="section-num">05</span> Writing assistance</p>
+            <h2 id="confidence-title">Write with <span class="title-accent">confidence.</span></h2>
           </div>
           <div class="section-aside">
             <p>
-              Spell checking and thoughtful search tools help you polish your writing without
-              leaving the page.
+              Check your spelling as you write, get correction suggestions, ignore words when
+              needed, and build your own personal dictionary. Thoughtful find and replace helps
+              you polish the rest.
             </p>
           </div>
         </div>
@@ -376,33 +386,23 @@
         <ol class="capability-list">
           <li>
             <span class="cap-num">01</span>
-            <h3>Spell checking as you write</h3>
-            <p>Likely typos are underlined in the Write pane, and the status bar shows how many need a look. Code blocks, inline code, URLs, and Markdown syntax are left alone.</p>
+            <h3>Check spelling as you write</h3>
+            <p>Likely typos are underlined in the Write pane, and the status bar shows how many need a look. Code blocks, inline code, URLs, and Markdown formatting are left alone.</p>
           </li>
           <li>
             <span class="cap-num">02</span>
-            <h3>Language detection and choice</h3>
-            <p>Eddora detects the language of your text automatically and lets you choose a preferred language whenever you want.</p>
+            <h3>Suggestions and personal words</h3>
+            <p>Click or right-click a flagged word to see correction suggestions, replace it, ignore it once, or add it to your personal dictionary.</p>
           </li>
           <li>
             <span class="cap-num">03</span>
-            <h3>Corrections at a click</h3>
-            <p>Click or right-click a flagged word to see suggestions, replace it in a click, ignore it once, or add it to your personal dictionary.</p>
+            <h3>Language and preferences that stay</h3>
+            <p>Eddora detects the language of your text automatically, lets you choose a preferred language, and remembers your spelling preferences between sessions.</p>
           </li>
           <li>
             <span class="cap-num">04</span>
-            <h3>Preferences that stay</h3>
-            <p>Your spell-check setting, chosen language, and personal words are remembered between sessions.</p>
-          </li>
-          <li>
-            <span class="cap-num">05</span>
-            <h3>Find and replace</h3>
-            <p>Open Find with Ctrl+F or Replace with Ctrl+H, move through matches with wrap-around navigation, and follow the live match count.</p>
-          </li>
-          <li>
-            <span class="cap-num">06</span>
-            <h3>Options for precision</h3>
-            <p>Match case, match whole words, or use regular expressions, then replace one match or all of them at once.</p>
+            <h3>Find and replace with regular expressions</h3>
+            <p>Open Find with Ctrl+F or Replace with Ctrl+H. Search with match case, whole words, or regular expressions, follow live match counts, move through matches with wrap-around navigation, and replace one match or all of them at once.</p>
           </li>
         </ol>
       </div>
@@ -414,34 +414,34 @@
           <p class="section-kicker"><span class="section-num">06</span> Export &amp; share</p>
           <h2 id="export-title">Take your writing <span class="title-accent">anywhere.</span></h2>
           <p>
-            Export your document as a polished PDF or a single self-contained HTML file.
+            Your document does not have to stay inside Eddora. Export it as a polished PDF for
+            printing and sharing, or as a single self-contained HTML file for the web.
             Formatting, images, tables, code blocks, and Mermaid diagrams come along for the
-            ride — and recipients do not need Eddora to read them.
+            ride — and recipients do not need Eddora to open them.
           </p>
         </div>
 
         <div class="export-grid">
           <article class="export-card">
             <span class="export-card-label">PDF</span>
-            <h3>Print-ready pages</h3>
+            <h3>For printing and sharing</h3>
             <p>
-              Export a clean A4 PDF that keeps headings, tables, code blocks, images, and
-              rendered Mermaid diagrams in place. Share it, print it, or send it as a finished
-              document.
+              Create a clean A4 PDF with headings, tables, code blocks, images, and rendered
+              Mermaid diagrams in place. Share it, print it, or send it as a finished document.
             </p>
             <ul class="export-points">
               <li>A4 pages ready to print or share</li>
-              <li>Code blocks, tables, and diagrams preserved</li>
+              <li>Formatting, code, tables, and diagrams preserved</li>
               <li>RTL and LTR paragraphs keep their direction</li>
             </ul>
           </article>
           <article class="export-card">
             <span class="export-card-label">HTML</span>
-            <h3>Self-contained web page</h3>
+            <h3>For the web</h3>
             <p>
               Save one HTML file with inline styling, embedded images, and rendered Mermaid
-              diagrams. Open it in any browser, publish it to the web, or send it to a reader —
-              no Eddora required.
+              diagrams. Open it in any browser, publish it, or send it to a reader — no Eddora
+              required.
             </p>
             <ul class="export-points">
               <li>One file with styling and images included</li>
@@ -458,37 +458,37 @@
     <section class="section section-direction" id="direction" aria-labelledby="direction-title">
       <div class="wrap direction-grid">
         <div class="direction-copy">
-          <p class="section-kicker"><span class="section-num">07</span> Designed for your writing</p>
+          <p class="section-kicker"><span class="section-num">07</span> Writing direction</p>
           <h2 id="direction-title">Your writing direction. <span class="title-accent">Your way.</span></h2>
           <p class="section-lede">
-            Write naturally in either direction. Eddora provides first-class RTL and LTR support
-            throughout the editor and rendered preview, while keeping code blocks correctly
-            formatted and left-to-right.
+            Write naturally in either direction. Eddora brings first-class right-to-left and
+            left-to-right support to the editor and rendered preview, while keeping code blocks
+            properly formatted and left-to-right.
           </p>
 
           <ul class="direction-points">
             <li>
-              <h3>Paragraph-based preview direction</h3>
-              <p>Each heading, paragraph, list item, quote, and table picks RTL or LTR automatically from its own text, so mixed documents read naturally.</p>
+              <h3>Automatic text direction</h3>
+              <p>Each heading, paragraph, list item, quote, and table takes its direction from the text itself, so mixed documents read naturally.</p>
             </li>
             <li>
-              <h3>Manual editor direction</h3>
+              <h3>Choose the editor direction</h3>
               <p>Switch the editor pane between RTL and LTR whenever you choose; the preview always follows automatic detection.</p>
             </li>
             <li>
-              <h3>Focused pane layouts</h3>
-              <p>Only the document panes follow RTL while the surrounding window controls stay fixed and predictable.</p>
+              <h3>Calm, predictable controls</h3>
+              <p>Only the document panes follow the text direction; the surrounding window controls stay fixed and familiar.</p>
             </li>
             <li>
-              <h3>Correct text alignment</h3>
-              <p>Prose, headings, lists, quotes, and tables align naturally for their direction.</p>
+              <h3>Natural alignment</h3>
+              <p>Prose, headings, lists, quotes, and tables align the way each direction expects.</p>
             </li>
             <li>
-              <h3>Code blocks remain LTR</h3>
-              <p>Code stays left-to-right and left-aligned, even inside an RTL document.</p>
+              <h3>Code stays left-to-right</h3>
+              <p>Code blocks remain left-to-right and left-aligned, even inside an RTL document.</p>
             </li>
             <li>
-              <h3>Mixed-direction documents</h3>
+              <h3>Mixed writing, one document</h3>
               <p>Inline code, links, and text in another direction sit comfortably alongside RTL prose.</p>
             </li>
           </ul>
@@ -515,9 +515,9 @@
           <p class="section-kicker"><span class="section-num">08</span> Themes &amp; typography</p>
           <h2 id="themes-title">A workspace that feels right.</h2>
           <p>
-            Choose between carefully designed light and dark themes. Eddora pairs a Nordic-inspired
+            Choose between carefully designed light and dark themes. Both pair a Nordic-inspired
             palette with comfortable typography, balanced contrast, and a calm ivory-paper preview
-            for long writing sessions.
+            built for long writing sessions.
           </p>
         </div>
 
@@ -546,12 +546,9 @@
         </div>
 
         <ul class="theme-facts">
-          <li>Nordic-inspired palette</li>
-          <li>Dark and light themes</li>
-          <li>Persistent theme preference</li>
-          <li>Ivory-paper document preview</li>
-          <li>Comfortable, carefully chosen typography</li>
-          <li>Consistent in RTL and LTR</li>
+          <li>Theme choice remembered between sessions</li>
+          <li>Ivory-paper preview in both themes</li>
+          <li>Consistent presentation in RTL and LTR</li>
         </ul>
       </div>
     </section>
@@ -562,9 +559,9 @@
           <p class="section-kicker"><span class="section-num">09</span> Offline &amp; private</p>
           <h2 id="offline-title">Your writing stays with you.</h2>
           <p>
-            Eddora is a self-contained desktop application. Its typography, icons, diagrams, and
-            writing tools travel with the app, so you can work offline without relying on remote
-            services.
+            Eddora is a self-contained desktop application. Its typography, diagrams, spelling
+            tools, and example documents are included, so you can write and read your work
+            without relying on remote services.
           </p>
           <p>
             Write on a plane, in a cabin, or anywhere the signal drops. There is no account to
@@ -584,7 +581,7 @@
             <span class="ledger-num">03</span>
             <span class="ledger-text">No connection needed to write</span>
           </div>
-          <p class="ledger-foot">Typography, diagrams, spell checking, and example documents travel with the installer.</p>
+          <p class="ledger-foot">Your documents, preferences, and writing history stay on your own computer.</p>
         </div>
       </div>
     </section>
@@ -621,7 +618,7 @@
             </div>
             <figcaption>
               <span class="gallery-index">02</span>
-              <div><strong>Diagrams without leaving Eddora</strong><p>Fenced Mermaid flowcharts and sequence diagrams render offline with copyable source.</p></div>
+              <div><strong>Diagrams without leaving Eddora</strong><p>Mermaid flowcharts and sequence diagrams rendered offline beside the source.</p></div>
             </figcaption>
           </figure>
 
@@ -631,7 +628,7 @@
             </div>
             <figcaption>
               <span class="gallery-index">03</span>
-              <div><strong>RTL in the dark theme</strong><p>Right-to-left panes, ivory paper, and a calm Nordic night workspace.</p></div>
+              <div><strong>RTL in the dark theme</strong><p>Right-to-left writing in the Nordic night workspace.</p></div>
             </figcaption>
           </figure>
 
@@ -651,7 +648,7 @@
             </div>
             <figcaption>
               <span class="gallery-index">05</span>
-              <div><strong>Rich Markdown after dark</strong><p>The same document elements in the deep Nordic dark theme.</p></div>
+              <div><strong>Rich Markdown after dark</strong><p>The same document elements in the dark theme.</p></div>
             </figcaption>
           </figure>
 
@@ -661,7 +658,7 @@
             </div>
             <figcaption>
               <span class="gallery-index">06</span>
-              <div><strong>A light RTL workspace</strong><p>Writing in RTL with the light theme's warm ivory surfaces.</p></div>
+              <div><strong>A light RTL workspace</strong><p>Right-to-left writing with warm ivory surfaces.</p></div>
             </figcaption>
           </figure>
 
@@ -671,17 +668,17 @@
             </div>
             <figcaption>
               <span class="gallery-index">07</span>
-              <div><strong>Manual editor direction</strong><p>The editor pane can switch direction on demand while the preview follows each block automatically.</p></div>
+              <div><strong>Manual editor direction</strong><p>The editor pane switched to RTL while the preview follows each block automatically.</p></div>
             </figcaption>
           </figure>
 
           <figure class="gallery-card">
             <div class="gallery-frame">
-              <img src="assets/screenshots/light-history.webp" alt="Eddora light theme edit history dialog showing a timeline of snapshots with added and removed line counts, a revision preview, and a Restore this version button" width="1700" height="1075" loading="lazy">
+              <img src="assets/screenshots/light-history.webp" alt="Eddora light theme edit history dialog showing a timeline of saved versions with change counts, a revision preview, and a Restore this version button" width="1700" height="1075" loading="lazy">
             </div>
             <figcaption>
               <span class="gallery-index">08</span>
-              <div><strong>Earlier versions, close at hand</strong><p>Browse snapshots with added and removed line counts, preview any revision, and restore it without losing newer work.</p></div>
+              <div><strong>Earlier versions, close at hand</strong><p>Browse saved versions, see what changed, preview a revision, and restore it safely.</p></div>
             </figcaption>
           </figure>
 
@@ -691,7 +688,7 @@
             </div>
             <figcaption>
               <span class="gallery-index">09</span>
-              <div><strong>Corrections when you want them</strong><p>Underlined typos open suggestions with replace, Ignore once, and Add to dictionary, while the status bar keeps count.</p></div>
+              <div><strong>Corrections when you want them</strong><p>Click an underlined word for suggestions, Ignore once, or Add to dictionary.</p></div>
             </figcaption>
           </figure>
 
@@ -701,7 +698,7 @@
             </div>
             <figcaption>
               <span class="gallery-index">10</span>
-              <div><strong>Find and replace</strong><p>Search with whole-word, match-case, and regular-expression options, follow live match counts, and replace one or all.</p></div>
+              <div><strong>Find and replace</strong><p>Whole-word search, live match counts, and replace one or all.</p></div>
             </figcaption>
           </figure>
 
@@ -711,7 +708,7 @@
             </div>
             <figcaption>
               <span class="gallery-index">11</span>
-              <div><strong>Everything within reach</strong><p>Open, save, export, and browse recent documents from a focused title-bar menu.</p></div>
+              <div><strong>Everything within reach</strong><p>Open, save, export, and browse recent files from one quiet menu.</p></div>
             </figcaption>
           </figure>
 
@@ -741,12 +738,13 @@
               own. Available for Windows, macOS, and Linux — free and open source under
               GPL-3.0-or-later.
             </p>
-            <p class="release-line">Latest release on GitHub: <strong id="release-version">v1.7.2</strong></p>
-            <p>
-              The latest release includes spell checking with suggestions, local edit history per
-              tab, advanced find and replace, collapsible preview headings, offline Mermaid
-              diagrams, and multi-tab editing with session restore.
+            <p class="release-lead">
+              <strong>A better writing experience, with every release.</strong> Eddora brings
+              together spell checking with suggestions, personal dictionaries, local document
+              history, advanced find and replace, collapsible preview sections, and a comfortable
+              workspace for writing and reading Markdown.
             </p>
+            <p class="release-line">Latest release on GitHub: <strong id="release-version">v1.7.2</strong></p>
           </div>
         </div>
 
@@ -764,7 +762,7 @@
               Download for Windows
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
             </a>
-            <p class="fine-print">Includes Start Menu shortcuts, a bundled runtime and example documents in the examples folder. The installer is not code-signed, so SmartScreen may ask for confirmation.</p>
+            <p class="fine-print">Includes Start Menu shortcuts and example documents in the examples folder. The installer is not code-signed, so SmartScreen may ask for confirmation.</p>
           </article>
 
           <article class="download-card">
@@ -776,7 +774,7 @@
             <h3>macOS Apple silicon</h3>
             <p class="platform-meta">ARM64 · DMG</p>
             <a class="btn btn-primary btn-block" href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-macos-arm64.dmg" rel="noopener">Download Apple silicon</a>
-            <p class="fine-print">Drag Eddora into Applications. Ad-hoc signed; not notarized by Apple.</p>
+            <p class="fine-print">Drag Eddora into Applications. Ad-hoc signed and not notarized by Apple, so macOS may ask for confirmation.</p>
           </article>
 
           <article class="download-card">
@@ -788,7 +786,7 @@
             <h3>macOS Intel</h3>
             <p class="platform-meta">x86_64 · DMG</p>
             <a class="btn btn-secondary btn-block" href="https://github.com/mimora-team/eddora/releases/latest" data-asset-suffix="-macos-x64.dmg" rel="noopener">Download Intel</a>
-            <p class="fine-print">Drag Eddora into Applications. Ad-hoc signed; not notarized by Apple.</p>
+            <p class="fine-print">Drag Eddora into Applications. Ad-hoc signed and not notarized by Apple, so macOS may ask for confirmation.</p>
           </article>
 
           <article class="download-card download-card--wide">
